@@ -13,7 +13,7 @@
 
 **Not yet tested:** the media and page screens while signed in; staff invitations by email.
 
-**Next:** match the xhenvolt look once screenshots arrive; connect the home page; then the rest of Phase 3 (templates, theme studio, menus, shared sections).
+**Next:** match the xhenvolt look once screenshots arrive; then the rest of Phase 3 (templates, theme studio, menus, shared sections).
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.
@@ -23,4 +23,3 @@
 - Deleting trash for good after 30 days needs a scheduled job.
 - Some hosts limit upload size (Vercel: about 4.5 MB). Large photos are shrunk on the device first, but PDFs are not.
 - Resized pictures are made on request; add a CDN or stored copies if traffic grows.
-- The public navigation bar is drawn by the root layout, so the admin area covers it. Moving it into a public-only layout is cleaner.

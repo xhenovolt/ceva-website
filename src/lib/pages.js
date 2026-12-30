@@ -4,7 +4,9 @@ import { audit } from "./audit";
 import { mediaIds, parsePage, publishProblems } from "./blocks/data";
 import { UserError } from "./errors";
 import { isPublic } from "./media/rules";
+import { buildMenu } from "./menu";
 import { prisma } from "./prisma";
+import { siteSettingsSchema } from "./settings";
 import { PRESETS, themeToCss } from "./theme";
 
 /** Addresses the website itself needs. */
@@ -191,6 +193,18 @@ export async function getLivePage(path) {
 export async function getLivePaths() {
   const pages = await prisma.page.findMany({ where: { status: "PUBLISHED", deletedAt: null, path: { not: "/" } }, select: { path: true } });
   return pages.map((page) => page.path);
+}
+
+/** The header menu and the contact details in the footer. */
+export async function getSiteFrame() {
+  "use cache";
+  cacheTag("pages", "settings");
+  cacheLife("hours");
+  const pages = await prisma.page.findMany({
+    where: { deletedAt: null, OR: [{ status: "PUBLISHED" }, { status: "SCHEDULED", publishAt: { lte: new Date() } }] }, select: { path: true },
+  });
+  const saved = await prisma.setting.findUnique({ where: { key: "site" } });
+  return { menu: buildMenu(pages.map((p) => p.path)), settings: siteSettingsSchema.safeParse(saved?.value ?? {}).data ?? {} };
 }
 
 /** Public files only. Kept separate so that withdrawing consent refreshes every page at once. */

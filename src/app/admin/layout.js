@@ -10,8 +10,8 @@ export const instant = false;
 
 export default function AdminLayout({ children }) {
   return (
-    // Covers the public navigation bar, which the root layout draws on every page.
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-50 text-slate-900">
+    // Scrolls inside its own frame, which the page editor needs.
+    <div className="fixed inset-0 overflow-y-auto bg-slate-50 text-slate-900">
       <Suspense fallback={<p className="p-6">Loading…</p>}>{children}</Suspense>
     </div>
   );

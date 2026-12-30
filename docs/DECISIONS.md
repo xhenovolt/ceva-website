@@ -30,3 +30,4 @@
 | 26 | Carousels scroll natively and have buttons; any that move alone have Pause | They work by touch and keyboard, and respect reduced-motion settings |
 | 27 | Database reads are retried once after a dropped connection; writes never are | The database closes idle connections, and repeating a write could save it twice |
 | 28 | CEVA's first pages are live with words only; their drafts hold the photos | Consent has not been confirmed for any photo |
+| 29 | The header, footer and menu belong to the public pages only | The admin area no longer loads them. Links to pages that are not live are left out |

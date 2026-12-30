@@ -19,3 +19,7 @@
 | 15 | Staff set their own password with an emailed code | No password is ever created, shown or sent by another person |
 | 16 | Staff can sign in with Google as well as a password | Google's 2-Step Verification partly covers the missing two-factor login. Only people on the staff list get in |
 | 17 | `suppressHydrationWarning` on admin form controls | Password managers add attributes to them before React starts, which is harmless |
+| 18 | New pictures are private until described and consent is settled | Photos of children must never appear by accident. The rule is checked each time the server sends a file |
+| 19 | Uploads are re-encoded and the original is not kept | Removes GPS and other hidden data, and anything harmful inside the file |
+| 20 | Browsers may keep a public picture for one hour | Withdrawing consent must take effect quickly |
+| 21 | Cropping uses a focal point, not a permanent cut | One picture fits every layout, and the choice can be changed later |

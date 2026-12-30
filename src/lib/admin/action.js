@@ -1,8 +1,6 @@
 import "server-only";
+import { UserError } from "../errors";
 import { AccessError, requireStaff } from "../auth/staff";
-
-/** An error whose message is safe and useful to show to staff. */
-export class UserError extends Error {}
 
 /**
  * Wraps a server action: checks the session and role, validates input, then runs it.

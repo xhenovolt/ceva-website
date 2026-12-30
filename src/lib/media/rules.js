@@ -1,0 +1,43 @@
+/** Rules shared by the server and the admin screens. No secrets or server code here. */
+
+export const WIDTHS = [320, 640, 960, 1280, 1920];
+export const RATIOS = { "1x1": 1, "4x3": 4 / 3, "16x9": 16 / 9, "3x4": 3 / 4 };
+export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+export const CONSENT_LABELS = {
+  UNCONFIRMED: "Not confirmed yet",
+  CONFIRMED: "Consent given and on file",
+  REFUSED: "Consent refused or withdrawn",
+  NOT_NEEDED: "Nobody can be recognised",
+};
+
+/**
+ * The single rule for what visitors may see. An image needs a description, and
+ * consent that is either on file or not needed. Anything else stays private.
+ */
+export function isPublic(media) {
+  if (!media || media.deletedAt) return false;
+  if (media.mimeType === "application/pdf") return true;
+  return Boolean(media.alt?.trim()) && (media.consent === "CONFIRMED" || media.consent === "NOT_NEEDED");
+}
+
+/** Says in plain words what still keeps a file private. */
+export function whyPrivate(media) {
+  if (isPublic(media)) return null;
+  if (media.deletedAt) return "It is in the trash.";
+  if (media.consent === "REFUSED") return "Consent was refused, so it cannot be used.";
+  const todo = [];
+  if (!media.alt?.trim()) todo.push("a description");
+  if (media.consent === "UNCONFIRMED") todo.push("a consent decision");
+  return `It needs ${todo.join(" and ")}.`;
+}
+
+/** Address of an image at a given size, optionally cropped around its focal point. */
+export function mediaUrl(id, { w, ratio, v } = {}) {
+  const query = new URLSearchParams();
+  if (w) query.set("w", w);
+  if (ratio) query.set("ratio", ratio);
+  if (v) query.set("v", v);
+  const text = query.toString();
+  return `/media/${id}${text ? `?${text}` : ""}`;
+}

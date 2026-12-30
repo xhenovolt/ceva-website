@@ -26,7 +26,7 @@ export function AdminNav({ links, name, roleLabel }) {
           <ul>
             {links.map((link) => (
               <li key={link.href}>
-                <Link href={link.href} onClick={() => setOpen(false)} aria-current={pathname === link.href ? "page" : undefined} className="block rounded px-3 py-2.5 hover:bg-slate-700 aria-[current=page]:bg-blue-800 aria-[current=page]:font-semibold">
+                <Link href={link.href} onClick={() => setOpen(false)} aria-current={pathname === link.href || (link.href !== "/admin" && pathname.startsWith(`${link.href}/`)) ? "page" : undefined} className="block rounded px-3 py-2.5 hover:bg-slate-700 aria-[current=page]:bg-blue-800 aria-[current=page]:font-semibold">
                   {link.label}
                 </Link>
               </li>

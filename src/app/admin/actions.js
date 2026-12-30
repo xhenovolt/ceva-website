@@ -3,9 +3,10 @@
 import { randomBytes } from "node:crypto";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
-import { runStaffAction, UserError } from "@/lib/admin/action";
+import { runStaffAction } from "@/lib/admin/action";
 import { audit } from "@/lib/audit";
 import { getAuth } from "@/lib/auth/server";
+import { UserError } from "@/lib/errors";
 import { ROLE_LABELS, ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { siteSettingsSchema } from "@/lib/settings";

@@ -5,13 +5,19 @@
 - Neon: database, auth, private storage and AI gateway wired in. First migration applied. Public sign-up closed.
 - Phase 2, first part: staff login, password by emailed code, roles checked on the server, staff list, site settings, activity log, dashboard.
 
-**Not yet tested:** the admin area while signed in, because no staff account exists yet. Create the first one with `npm run admin:create -- person@example.org "Their Name"`.
+- Google sign-in, tested by the owner.
+- Media library: upload, folders, search, trash, alt text, consent, focal point, "where is this used".
 
-**Next:** media library, then shadcn/ui and the page builder (Phase 3).
+**Not yet tested:** the media screens while signed in; staff invitations by email.
+
+**Next:** the page builder (Phase 3): blocks, drafts, publishing and versions.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.
 - Pushing: no GitHub remote is configured in this folder.
 
 **To settle later**
+- Deleting trash for good after 30 days needs a scheduled job.
+- Some hosts limit upload size (Vercel: about 4.5 MB). Large photos are shrunk on the device first, but PDFs are not.
+- Resized pictures are made on request; add a CDN or stored copies if traffic grows.
 - The public navigation bar is drawn by the root layout, so the admin area covers it. Moving it into a public-only layout is cleaner.

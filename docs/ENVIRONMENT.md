@@ -14,6 +14,8 @@ The services run on Neon. `neon env pull` writes every variable below into `.env
 
 `npm run test:services` checks the live database, storage and AI gateway.
 
+`npm run build` first checks that the settings it needs exist. For Vercel, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
 ## Known gaps
 
 - **AI gateway:** no model is enabled until the Neon account has AI credits.

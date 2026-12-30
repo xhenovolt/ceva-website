@@ -1,0 +1,35 @@
+import { BLOCKS } from ".";
+import { Section } from "./parts";
+
+const PUCK = { isEditing: false };
+
+/** Replaces file references with live details from the database, or removes them. */
+function resolve(values, fields, media) {
+  const out = { ...values };
+  for (const [name, f] of Object.entries(fields)) {
+    const value = values[name];
+    if (f.kind === "image" || f.kind === "file") out[name] = (value && media.get(value.id)) ?? null;
+    if (f.kind === "list") out[name] = value.map((item) => resolve(item, f.fields, media));
+    if (f.kind === "richText") out[name] = value ? <div dangerouslySetInnerHTML={{ __html: value }} /> : null;
+    if (f.kind === "slot") {
+      out[name] = function Slot({ className }) {
+        return <div className={className}><Blocks content={value} media={media} nested /></div>;
+      };
+    }
+  }
+  return out;
+}
+
+/**
+ * Draws checked page data. Rich text was cleaned by `parsePage`, which every caller must use.
+ * @param {{ content: object[], media: Map<string, object> }} props `media` holds only files this reader may see
+ */
+export function Blocks({ content, media, nested = false }) {
+  const visible = content.filter((b) => !b.props.look.hidden);
+  const opening = nested ? undefined : visible.find((b) => b.type === "Hero" || b.type === "Slides");
+  return visible.map((block) => {
+    const { render: Render, fields } = BLOCKS[block.type];
+    const props = resolve(block.props, fields, media);
+    return <Section key={props.id} look={props.look} puck={PUCK}><Render {...props} secondary={block !== opening} puck={PUCK} /></Section>;
+  });
+}

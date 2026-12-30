@@ -1,0 +1,33 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { SitePage } from "@/components/blocks/site-page";
+import { requirePageStaff } from "@/lib/admin/page";
+import { mediaIds, parsePage } from "@/lib/blocks/data";
+import { getThemeCss, loadMedia } from "@/lib/pages";
+import { prisma } from "@/lib/prisma";
+
+export const metadata = { title: "Preview" };
+export const instant = false;
+
+export default async function PreviewPage({ params, searchParams }) {
+  await requirePageStaff();
+  const { id } = await params;
+  const { version } = await searchParams;
+  const page = await prisma.page.findFirst({ where: { id, deletedAt: null } });
+  if (!page) notFound();
+  let content = { title: page.title, data: page.draft };
+  if (typeof version === "string") {
+    content = (await prisma.version.findFirst({ where: { id: version, entityType: "page", entityId: id } }))?.data ?? notFound();
+  }
+  const data = parsePage(content.data);
+  const [media, themeCss] = await Promise.all([loadMedia(mediaIds(data.content), { publicOnly: false }), getThemeCss()]);
+  return (
+    <>
+      <p className="bg-slate-900 px-4 py-2 text-white">
+        {version ? "An earlier version" : "Preview of the draft"}. Private pictures show here but not to visitors.{" "}
+        <Link href={`/admin/pages/${id}`} className="underline">Settings and history</Link>
+      </p>
+      <SitePage title={content.title} data={data} media={media} themeCss={themeCss} />
+    </>
+  );
+}

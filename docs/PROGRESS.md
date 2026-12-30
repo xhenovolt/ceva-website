@@ -8,9 +8,12 @@
 - Google sign-in, tested by the owner.
 - Media library: upload, folders, search, trash, alt text, consent, focal point, "where is this used".
 
-**Not yet tested:** the media screens while signed in; staff invitations by email.
+- Page builder: 16 blocks, visual editor, autosave, preview, publishing, scheduling, history, redirects, trash.
+- CEVA's first 15 pages: 13 live, and Gallery and Donate as drafts. 18 photos imported as private.
 
-**Next:** the page builder (Phase 3): blocks, drafts, publishing and versions.
+**Not yet tested:** the media and page screens while signed in; staff invitations by email.
+
+**Next:** match the xhenvolt look once screenshots arrive; connect the home page; then the rest of Phase 3 (templates, theme studio, menus, shared sections).
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.

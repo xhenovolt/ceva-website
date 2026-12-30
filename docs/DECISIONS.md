@@ -23,3 +23,10 @@
 | 19 | Uploads are re-encoded and the original is not kept | Removes GPS and other hidden data, and anything harmful inside the file |
 | 20 | Browsers may keep a public picture for one hour | Withdrawing consent must take effect quickly |
 | 21 | Cropping uses a focal point, not a permanent cut | One picture fits every layout, and the choice can be changed later |
+| 22 | Visitors' pages are drawn by our own small renderer, not Puck | Keeps the editor's code out of public pages, and lets the server recheck consent for each picture |
+| 23 | A page cannot be published with empty required settings, broken links or private pictures | Staff see what to fix, and placeholders never go live |
+| 24 | Scheduled pages go live when their time passes, without a timer job | Works on any host. Only pages that are not live yet can be scheduled |
+| 25 | Public pages are prepared whole (`ensureStatic`) | Missing pages answer 404 and moved pages redirect properly |
+| 26 | Carousels scroll natively and have buttons; any that move alone have Pause | They work by touch and keyboard, and respect reduced-motion settings |
+| 27 | Database reads are retried once after a dropped connection; writes never are | The database closes idle connections, and repeating a write could save it twice |
+| 28 | CEVA's first pages are live with words only; their drafts hold the photos | Consent has not been confirmed for any photo |

@@ -1,0 +1,52 @@
+import { safeHref } from "@/lib/blocks/fields";
+import { mediaUrl, RATIOS, WIDTHS } from "@/lib/media/rules";
+
+/** Shown only in the editor, so an empty setting never reaches visitors. */
+export function Hint({ puck, children }) {
+  return puck?.isEditing ? <span className="b-hint">{children}</span> : null;
+}
+
+export function Heading({ as: Tag = "h2", puck, hint = "Write a heading", children, className }) {
+  if (!children && !puck?.isEditing) return null;
+  return <Tag className={className}>{children || <Hint puck={puck}>{hint}</Hint>}</Tag>;
+}
+
+export function Button({ href, label, tone = "main" }) {
+  const target = safeHref(href);
+  if (!label || !target) return null;
+  return <a className={`b-button b-button-${tone}`} href={target}>{label}</a>;
+}
+
+/** A responsive picture. `sizes` tells the browser how wide it will be drawn. */
+export function Picture({ media, ratio, sizes = "100vw", priority = false, decorative = false, puck, className }) {
+  if (!media) return puck?.isEditing ? <span className="b-hint b-hint-picture">Choose a picture</span> : null;
+  const crop = RATIOS[ratio];
+  const natural = media.width && media.height ? media.width / media.height : 4 / 3;
+  const widths = WIDTHS.filter((w, i) => i === 0 || !media.width || w <= media.width);
+  const url = (w) => mediaUrl(media.id, { w, ratio, v: media.v });
+  return (
+    // eslint-disable-next-line @next/next/no-img-element -- sizes and crops come from our own media route
+    <img
+      src={url(widths.at(-1) > 960 ? 960 : widths.at(-1))}
+      srcSet={widths.map((w) => `${url(w)} ${w}w`).join(", ")}
+      sizes={sizes}
+      width={960}
+      height={Math.round(960 / (crop ?? natural))}
+      alt={decorative ? "" : media.alt}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      className={className}
+    />
+  );
+}
+
+/** The band around every block, with the common appearance settings. */
+export function Section({ look, puck, children }) {
+  const { background, spacing, width, align, show, hidden } = look;
+  return (
+    <section className={`b-section b-bg-${background} b-space-${spacing} b-width-${width} b-align-${align} b-show-${show}${hidden ? " b-is-hidden" : ""}`}>
+      {hidden && <Hint puck={puck}>Hidden from visitors</Hint>}
+      <div className="b-inner">{children}</div>
+    </section>
+  );
+}

@@ -31,6 +31,23 @@ Photography available today is small (1040 x 780) and the strongest images show 
 
 Layouts vary by section: a numbered programme list, a results band, an image-and-text pairing, a leadership list. Card grids are used only where items are truly equal.
 
+## What we learned from World Vision
+
+Studied on 30 December 2026 for structure only: the home page, 14 section pages and one story. No wording, figures, stories or pictures were taken.
+
+| What works there | How CEVA uses it |
+|---|---|
+| One clear request at the top | Opening carousel, one message and one button per slide |
+| Each area of work: promise, results, approach, related stories | Each programme page: promise, what CEVA does, a way to help, a carousel of other work |
+| A few large numbers with a date or source | Impact numbers with a source line |
+| Stories repeated across the site | Cards and Testimonials carousels, once CEVA supplies real ones |
+| History told by decade | A short timeline on the About page |
+| Every page ends with a next step | A call to action closes the pages |
+
+Left out on purpose: country menus, publication libraries and child sponsorship. CEVA does not offer them.
+
+The second reference, xhenvolt-main.vercel.app, could not be reached from this network, so nothing here claims to follow it yet.
+
 ## CMS plan
 
 - Pages are JSON documents of blocks, with a draft and a separate published copy.

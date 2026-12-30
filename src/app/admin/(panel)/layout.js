@@ -4,6 +4,7 @@ import { can, ROLE_LABELS } from "@/lib/permissions";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard", needs: "admin.view" },
+  { href: "/admin/pages", label: "Pages", needs: "admin.view" },
   { href: "/admin/media", label: "Media", needs: "admin.view" },
   { href: "/admin/settings", label: "Site settings", needs: "settings.manage" },
   { href: "/admin/staff", label: "Staff", needs: "user.manage" },

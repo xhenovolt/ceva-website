@@ -1,0 +1,24 @@
+# Adding a block
+
+Staff can rearrange and restyle existing blocks. A new kind of block needs a developer: one file and one line.
+
+1. In `src/components/blocks/`, export an object with a `label`, a `category` (a key of `CATEGORIES`), `fields` and a `render` function.
+2. Add it to `BLOCKS` in `src/components/blocks/index.js`. The key is stored in page data, so never rename it later.
+
+```jsx
+export const Notice = {
+  label: "Notice",
+  category: "main",
+  fields: { words: text("Words", { required: true, max: 200 }) },
+  render: ({ words, puck }) => <p className="b-notice">{words || <Hint puck={puck}>Write the notice</Hint>}</p>,
+};
+```
+
+Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `link`, `image`, `file`, `choice`, `toggle`, `list`, `group`, `slot`. The editor form, server checks, starting values and publishing checks all come from them.
+
+- `render` runs on the server and in the editor, so it cannot use hooks. Put interactive parts in a separate `"use client"` file, as `carousel.jsx` does.
+- Leave text settings empty at first and use `Hint` for prompts. Hints never reach visitors.
+- Put styles in `blocks.css` and use only the theme variables (`--c-…`, `--f-…`, `--radius`, `--space`).
+- If you change the shape of a block already in use, raise `SCHEMA_VERSION` in `src/lib/blocks/data.js` and add an entry to `UPGRADES`.
+
+`npm test` checks that every block draws with nothing filled in.

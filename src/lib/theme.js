@@ -109,6 +109,7 @@ const PAIRS = [
   ["primary", "surface", "Links on shaded sections"],
   ["onPrimary", "primary", "Text on main buttons"],
   ["onDonate", "donate", "Text on the donate button"],
+  ["onPrimary", "donate", "Text on the deep gradient"],
   ["onAccent", "accent", "Text on highlights"],
 ];
 

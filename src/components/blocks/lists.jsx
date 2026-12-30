@@ -1,0 +1,183 @@
+import { autoplay, choice, file, image, link, list, longText, text } from "@/lib/blocks/fields";
+import { mediaUrl } from "@/lib/media/rules";
+import { Carousel } from "./carousel";
+import { Button, Heading, Hint, Picture } from "./parts";
+
+const heading = text("Heading");
+
+export const Cards = {
+  label: "Cards",
+  category: "lists",
+  fields: {
+    heading,
+    layout: choice("Layout", { grid: "Side by side", carousel: "Carousel", rows: "One per row" }),
+    seconds: autoplay,
+    items: list("Cards", {
+      title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), picture: image("Picture"),
+      linkLabel: text("Link words", { max: 60 }), href: link("Link"),
+    }, { required: true, max: 12 }),
+  },
+  render: ({ heading: title, layout, seconds, items, puck }) => {
+    const cards = items.map((item, i) => (
+          <article key={i} className="b-card">
+            {item.picture && <Picture media={item.picture} ratio="4x3" sizes="(min-width: 48rem) 24rem, 100vw" />}
+            <div>
+              <Heading as="h3" puck={puck} hint="Card title">{item.title}</Heading>
+              {item.body && <p>{item.body}</p>}
+              <Button href={item.href} label={item.linkLabel} tone="link" />
+            </div>
+          </article>
+    ));
+    return (
+      <>
+        {title && <h2>{title}</h2>}
+        {!items.length && <Hint puck={puck}>Add a card in the panel on the right</Hint>}
+        {layout === "carousel"
+          ? <Carousel label={title || "Cards"} seconds={puck?.isEditing ? 0 : Number(seconds)}>{cards}</Carousel>
+          : <ul className={`b-cards b-cards-${layout}`}>{cards.map((card, i) => <li key={i}>{card}</li>)}</ul>}
+      </>
+    );
+  },
+};
+
+export const Numbers = {
+  label: "Impact numbers",
+  category: "lists",
+  fields: {
+    heading,
+    items: list("Numbers", {
+      value: text("Number", { required: true, max: 20 }), label: text("What it counts", { required: true, max: 140 }),
+    }, { required: true, max: 8 }),
+    source: text("Where the numbers come from", { max: 200 }),
+  },
+  render: ({ heading: title, items, source, puck }) => (
+    <>
+      {title && <h2>{title}</h2>}
+      {!items.length && <Hint puck={puck}>Add a number CEVA can prove</Hint>}
+      <dl className="b-numbers">
+        {items.map((item, i) => <div key={i}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
+      </dl>
+      {source && <p className="b-note">{source}</p>}
+    </>
+  ),
+};
+
+export const Timeline = {
+  label: "Timeline",
+  category: "lists",
+  fields: {
+    heading,
+    items: list("Moments", {
+      when: text("When", { required: true, max: 40 }), title: text("What happened", { required: true, max: 120 }), body: longText("Details", { max: 500 }),
+    }, { required: true }),
+  },
+  render: ({ heading: title, items, puck }) => (
+    <>
+      {title && <h2>{title}</h2>}
+      {!items.length && <Hint puck={puck}>Add a moment in the panel on the right</Hint>}
+      <ol className="b-timeline">
+        {items.map((item, i) => (
+          <li key={i}><span className="b-when">{item.when}</span><h3>{item.title}</h3>{item.body && <p>{item.body}</p>}</li>
+        ))}
+      </ol>
+    </>
+  ),
+};
+
+export const Questions = {
+  label: "Questions and answers",
+  category: "lists",
+  fields: {
+    heading,
+    items: list("Questions", {
+      question: text("Question", { required: true, max: 200 }), answer: longText("Answer", { required: true, max: 2000 }),
+    }, { required: true }),
+  },
+  render: ({ heading: title, items, puck }) => (
+    <>
+      {title && <h2>{title}</h2>}
+      {!items.length && <Hint puck={puck}>Add a question in the panel on the right</Hint>}
+      <div className="b-questions">
+        {items.map((item, i) => <details key={i}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
+      </div>
+    </>
+  ),
+};
+
+export const Gallery = {
+  label: "Gallery",
+  category: "media",
+  fields: {
+    heading,
+    layout: choice("Layout", { carousel: "Carousel", grid: "Grid" }),
+    seconds: autoplay,
+    items: list("Pictures", { picture: image("Picture", { required: true }), caption: text("Caption", { max: 200 }) }, { required: true, max: 40 }),
+  },
+  render: ({ heading: title, layout, seconds, items, puck }) => {
+    const pictures = items.filter((item) => item.picture || puck?.isEditing).map((item, i) => (
+            <figure key={i}>
+              <Picture media={item.picture} ratio="4x3" puck={puck} sizes="(min-width: 48rem) 24rem, 80vw" />
+              {item.caption && <figcaption>{item.caption}</figcaption>}
+            </figure>
+    ));
+    return (
+      <>
+        {title && <h2>{title}</h2>}
+        {!items.length && <Hint puck={puck}>Add pictures in the panel on the right</Hint>}
+        {layout === "carousel"
+          ? <Carousel label={title || "Pictures"} seconds={puck?.isEditing ? 0 : Number(seconds)}>{pictures}</Carousel>
+          : <ul className="b-gallery">{pictures.map((picture, i) => <li key={i}>{picture}</li>)}</ul>}
+      </>
+    );
+  },
+};
+
+export const Testimonials = {
+  label: "Testimonials",
+  category: "lists",
+  fields: {
+    heading,
+    seconds: autoplay,
+    items: list("Testimonials", {
+      quote: longText("Their words", { required: true, max: 700 }),
+      name: text("Name", { required: true, max: 80 }), role: text("About them", { max: 120 }), picture: image("Picture"),
+    }, { required: true }),
+  },
+  render: ({ heading: title, seconds, items, puck }) => (
+    <>
+      {title && <h2>{title}</h2>}
+      {!items.length && <Hint puck={puck}>Add words someone really gave CEVA, with their agreement</Hint>}
+      <Carousel label={title || "Testimonials"} seconds={puck?.isEditing ? 0 : Number(seconds)} variant="quotes">
+        {items.map((item, i) => (
+          <figure key={i} className="b-testimonial">
+            <blockquote>{item.quote}</blockquote>
+            <figcaption>
+              {item.picture && <Picture media={item.picture} ratio="1x1" sizes="4rem" />}
+              <span><strong>{item.name}</strong>{item.role && <span>{item.role}</span>}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </Carousel>
+    </>
+  ),
+};
+
+export const Downloads = {
+  label: "Documents",
+  category: "media",
+  fields: {
+    heading,
+    items: list("Documents", { title: text("Title", { required: true, max: 140 }), document: file("PDF", { required: true }) }, { required: true }),
+  },
+  render: ({ heading: title, items, puck }) => (
+    <>
+      {title && <h2>{title}</h2>}
+      {!items.length && <Hint puck={puck}>Add a document in the panel on the right</Hint>}
+      <ul className="b-downloads">
+        {items.map((item, i) => item.document
+          ? <li key={i}><a href={mediaUrl(item.document.id)}>{item.title || item.document.filename} <span>(PDF)</span></a></li>
+          : <li key={i}><Hint puck={puck}>Choose a PDF</Hint></li>)}
+      </ul>
+    </>
+  ),
+};

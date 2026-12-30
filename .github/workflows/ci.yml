@@ -18,6 +18,9 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://postgres:ci@localhost:5432/ceva
+      # Placeholders. The build only needs them to exist, and nothing signs in here.
+      NEON_AUTH_BASE_URL: https://auth.invalid
+      NEON_AUTH_COOKIE_SECRET: placeholder-for-ci-builds-not-a-secret
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

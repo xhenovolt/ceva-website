@@ -9,7 +9,7 @@ vi.mock("next/cache", () => ({ revalidatePath: vi.fn(), updateTag: vi.fn() }));
 vi.mock("@/lib/auth/server", () => ({
   getAuth: () => ({ getSession: session, admin: { createUser, setRole, revokeUserSessions: vi.fn() } }),
 }));
-vi.mock("@/lib/prisma", () => ({ prisma: { staff: { findUnique }, $transaction: vi.fn() } }));
+vi.mock("@/lib/prisma", () => ({ prisma: { staff: { findUnique }, $queryRaw: vi.fn(), $transaction: vi.fn() } }));
 
 const { requireStaff } = await import("@/lib/auth/staff");
 const { inviteStaff, saveSettings, updateStaff } = await import("@/app/admin/actions");
@@ -46,6 +46,16 @@ describe("server-side access", () => {
   it("refuses an Editor the site settings", async () => {
     signInAs("EDITOR");
     expect((await saveSettings(null, form({ phone: "+256 700 000000" }))).ok).toBe(false);
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("refuses to reuse an unverified login when inviting", async () => {
+    session.mockResolvedValue({ data: { user: { id: "auth-1" } } });
+    findUnique.mockImplementation(async ({ where }) => (where.authUserId ? { id: "me", role: "SUPER_ADMIN", disabled: false } : null));
+    prisma.$queryRaw.mockResolvedValue([{ id: "x", verified: false }]);
+    const result = await inviteStaff(null, form({ name: "New Person", email: "new@example.com", role: "VIEWER" }));
+    expect(result.ok).toBe(false);
+    expect(setRole).not.toHaveBeenCalled();
     expect(prisma.$transaction).not.toHaveBeenCalled();
   });
 

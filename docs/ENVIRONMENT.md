@@ -18,5 +18,6 @@ The services run on Neon. `neon env pull` writes every variable below into `.env
 
 - **AI gateway:** no model is enabled until the Neon account has AI credits.
 - **Login email:** Neon's shared sender is for getting started. Production needs CEVA's own SMTP.
+- **Google sign-in:** uses Neon's shared development keys. Before launch, create CEVA's own Google OAuth client and add the live domain to Neon Auth's trusted domains.
 - **Two-factor login:** Neon Auth does not offer it yet.
 - **Form notifications and payments:** no provider has been supplied.

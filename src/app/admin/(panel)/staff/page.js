@@ -16,11 +16,14 @@ const ROLE_HELP = {
 
 function RoleSelect({ id, defaultValue }) {
   return (
-    <select id={id} name="role" defaultValue={defaultValue} className={inputClass}>
+    <select suppressHydrationWarning id={id} name="role" defaultValue={defaultValue} className={inputClass}>
       {ROLES.map((r) => <option key={r} value={r}>{ROLE_LABELS[r]}: {ROLE_HELP[r]}</option>)}
     </select>
   );
 }
+
+// Depends on who is signed in, so it waits for the server.
+export const instant = false;
 
 export default async function StaffPage() {
   const me = await requirePageStaff("user.manage");
@@ -40,10 +43,10 @@ export default async function StaffPage() {
                   <summary className="cursor-pointer py-2 text-blue-800 underline">Change access</summary>
                   <div className="max-w-xl pt-2">
                     <ActionForm action={updateStaff} submit="Save access">
-                      <input type="hidden" name="id" value={p.id} />
+                      <input suppressHydrationWarning type="hidden" name="id" value={p.id} />
                       <Field label="Role" id={`role-${p.id}`}><RoleSelect id={`role-${p.id}`} defaultValue={p.role} /></Field>
                       <Field label="Access" id={`access-${p.id}`}>
-                        <select id={`access-${p.id}`} name="disabled" defaultValue={String(p.disabled)} className={inputClass}>
+                        <select suppressHydrationWarning id={`access-${p.id}`} name="disabled" defaultValue={String(p.disabled)} className={inputClass}>
                           <option value="false">Can sign in</option>
                           <option value="true">Turned off</option>
                         </select>

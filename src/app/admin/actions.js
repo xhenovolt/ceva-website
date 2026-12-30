@@ -20,25 +20,43 @@ const inviteSchema = z.object({
   role,
 });
 
+/**
+ * Someone may have tried Google before being invited, which leaves a login behind.
+ * It is reused only if its address was verified, so nobody can claim another person's.
+ */
+async function findOrCreateLogin({ name, email, role: staffRole }) {
+  const { admin } = getAuth();
+  const [existing] = await prisma.$queryRaw`
+    select id::text as id, "emailVerified" as verified from neon_auth."user" where lower(email) = ${email}`;
+  if (existing) {
+    if (!existing.verified) throw new UserError("A login with that address exists but was never verified. Ask the developer to remove it first.");
+    const { error } = await admin.setRole({ userId: existing.id, role: authRole(staffRole) });
+    if (error) throw new UserError("Their login could not be updated. Please try again.");
+    return existing.id;
+  }
+  const { data, error } = await admin.createUser({
+    name,
+    email,
+    // Never shown or stored: the person uses Google, or sets their own with an emailed code.
+    password: randomBytes(32).toString("base64url"),
+    role: authRole(staffRole),
+  });
+  if (error || !data?.user) throw new UserError("The login could not be created. Please try again.");
+  return data.user.id;
+}
+
 export async function inviteStaff(_previous, formData) {
   return runStaffAction("user.manage", inviteSchema, formData, async (input, actor) => {
     if (await prisma.staff.findUnique({ where: { email: input.email } })) {
       throw new UserError("Someone with that email address is already on the staff list.");
     }
-    const { data, error } = await getAuth().admin.createUser({
-      name: input.name,
-      email: input.email,
-      // Never shown or stored: the person sets their own with an emailed code.
-      password: randomBytes(32).toString("base64url"),
-      role: authRole(input.role),
-    });
-    if (error || !data?.user) throw new UserError("The login could not be created. Please try again.");
+    const authUserId = await findOrCreateLogin(input);
     await prisma.$transaction(async (tx) => {
-      const staff = await tx.staff.create({ data: { ...input, authUserId: data.user.id } });
+      const staff = await tx.staff.create({ data: { ...input, authUserId } });
       await audit({ staffId: actor.id, action: "invite", entityType: "staff", entityId: staff.id, summary: `Added ${input.name} as ${ROLE_LABELS[input.role]}` }, tx);
     });
     revalidatePath("/admin/staff");
-    return `${input.name} was added. Ask them to open /admin/set-password and enter ${input.email}.`;
+    return `${input.name} was added. They can now sign in with Google, or open /admin/set-password, using ${input.email}.`;
   });
 }
 

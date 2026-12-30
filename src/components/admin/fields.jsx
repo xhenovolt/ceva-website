@@ -7,6 +7,9 @@ export const inputClass =
 export const buttonClass =
   "min-h-11 rounded bg-blue-800 px-4 py-2 font-semibold text-white hover:bg-blue-900 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-60";
 
+// Password managers and form fillers add attributes to form controls before React
+// starts, which React reports as a mismatch. `suppressHydrationWarning` on those
+// controls ignores that; it applies to the control itself and nothing around it.
 export function Field({ label, help, id, children, ...props }) {
   const fieldId = id ?? props.name;
   return (
@@ -14,7 +17,7 @@ export function Field({ label, help, id, children, ...props }) {
       <label htmlFor={fieldId} className="font-semibold">{label}</label>
       {help && <p id={`${fieldId}-help`} className="text-sm text-slate-600">{help}</p>}
       {children ?? (
-        <input id={fieldId} aria-describedby={help ? `${fieldId}-help` : undefined} className={inputClass} {...props} />
+        <input suppressHydrationWarning id={fieldId} aria-describedby={help ? `${fieldId}-help` : undefined} className={inputClass} {...props} />
       )}
     </div>
   );
@@ -39,7 +42,7 @@ export function ActionForm({ action, submit, children, className = "space-y-5" }
     <form action={formAction} className={className}>
       {children}
       <Notice state={state} />
-      <button className={buttonClass} disabled={pending}>{pending ? "Saving…" : submit}</button>
+      <button suppressHydrationWarning className={buttonClass} disabled={pending}>{pending ? "Saving…" : submit}</button>
     </form>
   );
 }

@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "Activity log" };
 
+// Depends on who is signed in, so it waits for the server.
+export const instant = false;
+
 export default async function ActivityPage() {
   await requirePageStaff("audit.view");
   const logs = await prisma.auditLog.findMany({ take: 100, orderBy: { createdAt: "desc" }, include: { staff: { select: { name: true } } } });

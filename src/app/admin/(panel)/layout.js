@@ -9,6 +9,9 @@ const LINKS = [
   { href: "/admin/activity", label: "Activity log", needs: "audit.view" },
 ];
 
+// Depends on who is signed in, so it waits for the server.
+export const instant = false;
+
 export default async function PanelLayout({ children }) {
   const staff = await requirePageStaff();
   const links = LINKS.filter((l) => can(staff.role, l.needs)).map(({ href, label }) => ({ href, label }));

@@ -17,3 +17,5 @@
 | 13 | Media will be served through the app from a private bucket | Photos without confirmed consent must not have a public address |
 | 14 | Only Super Admins manage staff | Creating logins needs Neon's admin role, which can also reset anyone's password |
 | 15 | Staff set their own password with an emailed code | No password is ever created, shown or sent by another person |
+| 16 | Staff can sign in with Google as well as a password | Google's 2-Step Verification partly covers the missing two-factor login. Only people on the staff list get in |
+| 17 | `suppressHydrationWarning` on admin form controls | Password managers add attributes to them before React starts, which is harmless |

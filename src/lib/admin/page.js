@@ -8,6 +8,7 @@ export async function requirePageStaff(permission = "admin.view") {
     return await requireStaff(permission);
   } catch (error) {
     if (!(error instanceof AccessError)) throw error;
-    redirect(error.status === 401 ? "/admin/login" : "/admin?denied=1");
+    if (error.reason === "role") redirect("/admin?denied=1");
+    redirect(error.reason === "not-staff" ? "/admin/login?error=not_staff" : "/admin/login");
   }
 }

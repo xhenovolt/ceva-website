@@ -18,6 +18,9 @@ const FIELDS = [
   ["youtube", "YouTube channel", "Paste the full link, starting with https://", "url"],
 ];
 
+// Depends on who is signed in, so it waits for the server.
+export const instant = false;
+
 export default async function SettingsPage() {
   await requirePageStaff("settings.manage");
   const saved = await prisma.setting.findUnique({ where: { key: "site" } });

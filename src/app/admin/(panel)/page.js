@@ -11,6 +11,9 @@ const MISSING = [
   ["officeHours", "Office hours"],
 ];
 
+// Depends on who is signed in, so it waits for the server.
+export const instant = false;
+
 export default async function DashboardPage({ searchParams }) {
   const staff = await requirePageStaff();
   const { denied } = await searchParams;

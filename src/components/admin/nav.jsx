@@ -17,7 +17,7 @@ export function AdminNav({ links, name, roleLabel }) {
     <div className="border-b border-slate-300 bg-slate-900 text-white md:w-60 md:shrink-0 md:border-b-0">
       <div className="flex items-center justify-between p-4">
         <Link href="/admin" className="text-lg font-bold">CEVA admin</Link>
-        <button type="button" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen(!open)} className="min-h-11 rounded border border-slate-500 px-3 md:hidden">
+        <button suppressHydrationWarning type="button" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen(!open)} className="min-h-11 rounded border border-slate-500 px-3 md:hidden">
           {open ? "Close" : "Menu"}
         </button>
       </div>
@@ -36,7 +36,7 @@ export function AdminNav({ links, name, roleLabel }) {
         <div className="mt-4 border-t border-slate-700 px-3 pt-4 text-sm">
           <p className="font-semibold">{name}</p>
           <p className="text-slate-300">{roleLabel}</p>
-          <button type="button" onClick={signOut} className="mt-2 min-h-11 underline">Sign out</button>
+          <button suppressHydrationWarning type="button" onClick={signOut} className="mt-2 min-h-11 underline">Sign out</button>
         </div>
       </div>
     </div>

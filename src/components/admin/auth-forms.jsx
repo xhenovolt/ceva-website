@@ -19,6 +19,43 @@ async function attempt(call, messages = {}) {
   }
 }
 
+export function GoogleButton() {
+  const [state, setState] = useState(null);
+  const [pending, setPending] = useState(false);
+
+  async function signIn() {
+    setPending(true);
+    const { origin } = window.location;
+    const problem = await attempt(() =>
+      authClient.signIn.social({
+        provider: "google",
+        callbackURL: `${origin}/admin`,
+        errorCallbackURL: `${origin}/admin/login`,
+      }),
+    );
+    // On success the browser is already leaving for Google.
+    if (problem) {
+      setState({ ok: false, message: problem });
+      setPending(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <button suppressHydrationWarning type="button" onClick={signIn} disabled={pending} className="flex min-h-11 w-full items-center justify-center gap-3 rounded border border-slate-500 bg-white px-4 py-2 font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-60">
+        <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
+          <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.7 17.8 9.5 24 9.5z" />
+          <path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z" />
+          <path fill="#FBBC05" d="M10.5 28.6A14.5 14.5 0 0 1 9.8 24c0-1.6.3-3.1.8-4.6l-8-6.2A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.2z" />
+          <path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z" />
+        </svg>
+        {pending ? "Opening Google…" : "Continue with Google"}
+      </button>
+      <Notice state={state} />
+    </div>
+  );
+}
+
 export function LoginForm() {
   const [state, setState] = useState(null);
   const [pending, setPending] = useState(false);
@@ -41,7 +78,7 @@ export function LoginForm() {
       <Field label="Email address" name="email" type="email" autoComplete="username" required />
       <Field label="Password" name="password" type="password" autoComplete="current-password" required />
       <Notice state={state} />
-      <button className={buttonClass} disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
+      <button suppressHydrationWarning className={buttonClass} disabled={pending}>{pending ? "Signing in…" : "Sign in"}</button>
       <p><Link href="/admin/set-password" className="text-blue-800 underline">Set or reset your password</Link></p>
     </form>
   );
@@ -93,7 +130,7 @@ export function SetPasswordForm() {
         </>
       )}
       <Notice state={state} />
-      <button className={buttonClass} disabled={pending}>{pending ? "Please wait…" : sent ? "Save password" : "Email me a code"}</button>
+      <button suppressHydrationWarning className={buttonClass} disabled={pending}>{pending ? "Please wait…" : sent ? "Save password" : "Email me a code"}</button>
       <p><Link href="/admin/login" className="text-blue-800 underline">Back to sign in</Link></p>
     </form>
   );

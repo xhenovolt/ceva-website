@@ -1,18 +1,23 @@
 # Environment variables
 
-**No env file was present in the project folder when the build began (30 December 2026).** The names below are the conventional ones for the libraries in use. When CEVA's real env file arrives, the code must be changed to match its names.
+The services run on Neon. `neon env pull` writes every variable below into `.env.local`, except `NEON_AUTH_COOKIE_SECRET`, which you create yourself. Never commit `.env` or `.env.local`.
 
-| Name | Needed | Purpose |
-|---|---|---|
-| `DATABASE_URL` | Yes | PostgreSQL address used by the app |
-| `DIRECT_URL` | No | Unpooled address for migrations |
-| `BETTER_AUTH_SECRET` | Yes | Signs login sessions; at least 32 characters |
-| `BETTER_AUTH_URL` | Yes | Public address of the site |
-
-## Not provided yet
-
-| Service | Until it is provided |
+| Name | Purpose |
 |---|---|
-| Email | Messages print to the console in development. Invitations, password resets and form notifications cannot be sent in production |
-| File storage | Uploads are saved in `.local/uploads` in development. Production needs a storage provider |
-| Mobile money or card payments | Not shown on the site |
+| `DATABASE_URL` | Pooled PostgreSQL address, used by the app |
+| `DATABASE_URL_UNPOOLED` | Direct address, used for migrations |
+| `NEON_AUTH_BASE_URL`, `NEON_AUTH_JWKS_URL` | Staff login |
+| `NEON_AUTH_COOKIE_SECRET` | Signs session cookies; at least 32 random characters |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_ENDPOINT_URL_S3`, `AWS_REGION` | Media storage |
+| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN` | Writing help for staff |
+| `NEON_BRANCH`, `NEON_BRANCH_ID`, `NEON_FUNCTION_HOST_SUFFIX` | Written by Neon; not used by the app |
+
+`npm run test:services` checks the live database, storage and AI gateway.
+
+## Known gaps
+
+- **Storage:** the live `uploads` bucket is publicly readable although `neon.ts` declares it private. Do not upload anything until the storage check passes.
+- **AI gateway:** no model is enabled until the Neon account has AI credits.
+- **Login email:** Neon's shared sender is for getting started. Production needs CEVA's own SMTP.
+- **Two-factor login:** Neon Auth does not offer it yet.
+- **Form notifications and payments:** no provider has been supplied.

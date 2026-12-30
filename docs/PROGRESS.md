@@ -1,11 +1,13 @@
 # Progress
 
-**Done:** Phase 0 (audit, strategy, content gaps).
+**Done:** Phase 0. Neon project linked; database, auth, storage and AI gateway wired into the code.
 
-**In progress:** Phase 1. Written: Prisma schema, env validation, roles, theme tokens, unit tests. Not yet done: first migration, shadcn/ui, reading from the database, build check.
+**In progress:** Phase 1. The production build passes and the app reads from the database. The first migration (20 tables, nothing dropped) is ready but not applied.
 
-**Next:** Phase 2, admin core.
+**Next:** apply the migration, shadcn/ui, then Phase 2 (admin core).
 
 **Blocked:**
+- Migration: the branch already holds Neon's `neon_auth` tables, so the owner must approve it.
+- Uploads: the storage bucket is publicly readable.
+- AI writing help: needs AI credits on the Neon account.
 - Pushing: no GitHub remote is configured in this folder.
-- Real database, email and storage: no env file was provided.

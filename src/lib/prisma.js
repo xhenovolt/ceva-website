@@ -7,7 +7,7 @@ const store = globalThis;
 
 function createClient() {
   return new PrismaClient({
-    adapter: new PrismaPg({ connectionString: getEnv().DATABASE_URL }),
+    adapter: new PrismaPg({ connectionString: getEnv("database").DATABASE_URL }),
   });
 }
 

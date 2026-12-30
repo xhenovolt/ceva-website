@@ -1,8 +1,10 @@
-import "dotenv/config";
+import { config } from "dotenv";
 import { defineConfig } from "prisma/config";
 
-// DIRECT_URL is used for migrations when the host gives a separate, unpooled address.
-const url = process.env.DIRECT_URL || process.env.DATABASE_URL;
+config({ path: [".env.local", ".env"], quiet: true });
+
+// Migrations need Neon's direct connection, not the pooled one.
+const url = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
 
 export default defineConfig({
   schema: "prisma/schema.prisma",

@@ -36,8 +36,8 @@
 .b-align-center .b-actions { justify-content: center; }
 .site .b-button { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: none; }
 .site .b-button:not(.b-button-link) { padding: 0.6rem 1.35rem; border: 2px solid transparent; border-radius: var(--button-radius); }
-.site .b-button-main { background: var(--c-primary); color: var(--c-on-primary); }
-.site .b-button-donate { background: var(--c-donate); color: var(--c-on-donate); }
+.site .b-button-main { background: var(--button-primary); color: var(--button-primary-text); border-color: var(--button-primary-line); }
+.site .b-button-donate { background: var(--button-donate); color: var(--button-donate-text); border-color: var(--button-donate-line); }
 .site .b-button-quiet { border-color: currentColor; color: inherit; }
 .site :is(.b-bg-brand, .b-bg-dusk, .b-slide-words) .b-button-main { background: var(--c-background); color: var(--c-primary); }
 .site .b-button:hover, .site .b-button-link { text-decoration: underline; }
@@ -105,7 +105,7 @@
 .b-track::-webkit-scrollbar { display: none; }
 .b-track > li { scroll-snap-align: start; min-width: 0; }
 .b-track img { width: 100%; }
-.b-carousel-cards .b-track { grid-auto-columns: min(82%, 21rem); }
+.b-carousel-cards .b-track { grid-auto-columns: min(82%, 21rem); padding-block: 0.5rem 2rem; margin-block: -0.5rem -1.25rem; } /* room for the card shadow */
 .b-carousel-quotes .b-track { grid-auto-columns: 100%; }
 .b-carousel-slides .b-track { grid-auto-columns: 100%; gap: 0; border-radius: var(--radius); }
 @media (min-width: 60rem) { .b-carousel-quotes .b-track { grid-auto-columns: calc(50% - 0.75rem); } }
@@ -160,4 +160,4 @@
 .b-rule-star { border: 0; text-align: center; }
 .b-rule-star::before { content: "★"; color: var(--c-accent); font-size: 1.75rem; line-height: 1; }
 
-.b-carousel-cards .b-card { height: 100%; padding: 1.5rem; background: linear-gradient(90deg, var(--c-primary), var(--c-donate)) top / 100% 5px no-repeat, var(--c-background); border: 1px solid var(--c-border); border-top: 0; border-radius: var(--radius); }
+.b-carousel-cards .b-card { height: 100%; box-shadow: var(--shadow); padding: 1.5rem; background: linear-gradient(90deg, var(--c-primary), var(--c-donate)) top / 100% 5px no-repeat, var(--c-background); border: 1px solid var(--c-border); border-top: 0; border-radius: var(--radius); }

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PageEditor } from "@/components/admin/page-editor";
 import { requirePageStaff } from "@/lib/admin/page";
 import { parsePage } from "@/lib/blocks/data";
-import { getThemeCss } from "@/lib/pages";
+import { getTheme } from "@/lib/design";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -16,7 +16,7 @@ export default async function EditPage({ params }) {
   if (!page) notFound();
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: await getThemeCss() }} />
+      <style dangerouslySetInnerHTML={{ __html: (await getTheme()).css }} />
       <PageEditor
         page={{ id, title: page.title, path: page.path, base: page.updatedAt.toISOString(), data: parsePage(page.draft) }}
         mayPublish={can(staff.role, "content.publish")}

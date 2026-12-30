@@ -9,7 +9,7 @@ const Chevron = () => (
 );
 
 /** The same links make the bar on wide screens and the panel on small ones. */
-export function SiteHeader({ menu }) {
+export function SiteHeader({ menu, look }) {
   const pathname = usePathname();
   const header = useRef(null);
   const menuButton = useRef(null);
@@ -47,7 +47,7 @@ export function SiteHeader({ menu }) {
   const { links, button } = menu;
 
   return (
-    <header ref={header} className="s-header" data-panel={panel || undefined} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}>
+    <header ref={header} className="s-header" data-look={look} data-panel={panel || undefined} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}>
       <div className="s-bar">
         <Link href="/" className="s-brand" onClick={close} aria-label="CEVA Community Development Organization, home">
           {/* eslint-disable-next-line @next/next/no-img-element -- a 5 KB file that needs no resizing */}
@@ -57,18 +57,18 @@ export function SiteHeader({ menu }) {
         <nav id="site-menu" aria-label="Main" className="s-nav">
           <ul>
             {links.map((link, i) => {
-              const inside = pathname === link.href || link.items.some((item) => item.href === pathname);
-              if (!link.items.length) {
-                return <li key={link.href}><Link href={link.href} aria-current={current(link.href)} onClick={close} className="s-link">{link.label}</Link></li>;
+              if (!link.items) {
+                return <li key={i}><Link href={link.href} aria-current={current(link.href)} onClick={close} className="s-link">{link.label}</Link></li>;
               }
+              const inside = link.items.some((item) => item.href === pathname);
               return (
-                <li key={link.href} className="s-group">
+                <li key={i} className="s-group">
                   <button suppressHydrationWarning type="button" className="s-link s-toggle" data-inside={inside || undefined} aria-expanded={open === i} aria-controls={`site-menu-${i}`} onClick={() => setOpen(open === i ? null : i)}>
                     {link.label}<Chevron />
                   </button>
                   <ul id={`site-menu-${i}`} hidden={open !== i} className="s-sub">
-                    {[{ label: link.all, href: link.href }, ...link.items].map((item) => (
-                      <li key={item.href}><Link href={item.href} aria-current={current(item.href)} onClick={close}>{item.label}</Link></li>
+                    {link.items.map((item, n) => (
+                      <li key={n}><Link href={item.href} aria-current={current(item.href)} onClick={close}>{item.label}</Link></li>
                     ))}
                   </ul>
                 </li>

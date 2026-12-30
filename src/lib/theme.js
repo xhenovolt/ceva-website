@@ -7,7 +7,19 @@ export const FONTS = {
   system: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
   humanist: 'Optima, Candara, "Noto Sans", source-sans-pro, sans-serif',
   serif: 'Charter, "Bitstream Charter", "Sitka Text", Cambria, serif',
+  geometric: 'Avenir, Montserrat, Corbel, "URW Gothic", source-sans-pro, sans-serif',
+  slab: 'Rockwell, "Rockwell Nova", "Roboto Slab", "DejaVu Serif", "Sitka Small", serif',
   rounded: 'ui-rounded, "Hiragino Maru Gothic ProN", Quicksand, Manjari, sans-serif',
+};
+
+export const FONT_LABELS = {
+  system: "Plain", humanist: "Warm", geometric: "Modern", rounded: "Rounded", serif: "Book", slab: "Sturdy",
+};
+
+export const COLOR_LABELS = {
+  background: "Page background", foreground: "Text", surface: "Shaded sections", muted: "Secondary text", border: "Lines and borders",
+  primary: "Main colour", onPrimary: "Text on the main colour", donate: "Donate colour", onDonate: "Text on the donate colour",
+  accent: "Highlight", onAccent: "Text on the highlight",
 };
 
 export const themeSchema = z.object({
@@ -113,9 +125,12 @@ const PAIRS = [
   ["onAccent", "accent", "Text on highlights"],
 ];
 
+/** Outlined buttons put their colour on the page background. */
+const OUTLINE_PAIRS = [["donate", "background", "Text on the outlined donate button"]];
+
 /** Lists colour pairs that fail WCAG AA (4.5:1). */
-export function contrastWarnings(colors) {
-  return PAIRS.map(([fg, bg, label]) => ({ label, ratio: contrast(colors[fg], colors[bg]) }))
+export function contrastWarnings(colors, button) {
+  return [...PAIRS, ...(button === "outline" ? OUTLINE_PAIRS : [])].map(([fg, bg, label]) => ({ label, ratio: contrast(colors[fg], colors[bg]) }))
     .filter((p) => p.ratio < 4.5)
     .map((p) => ({ ...p, ratio: Math.floor(p.ratio * 100) / 100 }));
 }
@@ -126,8 +141,8 @@ const SHADOWS = {
   strong: "0 8px 28px rgb(0 0 0 / 0.18)",
 };
 
-/** Turns validated tokens into the CSS variables Tailwind reads. */
-export function themeToCss(tokens) {
+/** Turns validated tokens into CSS variables. The studio passes a stronger selector, to win over the live look. */
+export function themeToCss(tokens, selector = ":root") {
   const t = themeSchema.parse(tokens);
   const vars = Object.entries(t.colors).map(
     ([k, v]) => `--c-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${v}`,
@@ -141,5 +156,13 @@ export function themeToCss(tokens) {
     `--space:${t.spacing}`,
     `--shadow:${SHADOWS[t.shadow]}`,
   );
-  return `:root{${vars.join(";")}}`;
+  for (const [name, on] of [["primary", "on-primary"], ["donate", "on-donate"]]) {
+    const outline = t.button === "outline";
+    vars.push(
+      `--button-${name}:var(--c-${outline ? "background" : name})`,
+      `--button-${name}-text:var(--c-${outline ? name : on})`,
+      `--button-${name}-line:${outline ? `var(--c-${name})` : "transparent"}`,
+    );
+  }
+  return `${selector}{${vars.join(";")}}`;
 }

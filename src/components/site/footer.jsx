@@ -1,26 +1,20 @@
 import Link from "next/link";
 
-export function SiteFooter({ menu, settings }) {
+export function SiteFooter({ menu, settings, look }) {
   const email = settings.email || "info@cevacdo.org";
-  const work = menu.links.find((link) => link.href === "/what-we-do");
-  const links = [...menu.links, menu.button].filter(Boolean);
   return (
-    <footer className="s-footer">
+    <footer className="s-footer" data-look={look}>
       <div className="s-footer-inner">
         <div>
           <p className="s-footer-name">CEVA Community Development Organization</p>
           <p>United to prosper</p>
         </div>
-        <nav aria-label="Footer">
-          <h2>Explore</h2>
-          <ul>{links.map((link) => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
-        </nav>
-        {work?.items.length > 0 && (
-          <nav aria-label="Our work">
-            <h2>Our work</h2>
-            <ul>{work.items.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}</ul>
+        {menu.footer.map((column, i) => (
+          <nav key={i} aria-label={column.label}>
+            <h2>{column.label}</h2>
+            <ul>{column.items.map((item, n) => <li key={n}><Link href={item.href}>{item.label}</Link></li>)}</ul>
           </nav>
-        )}
+        ))}
         <div>
           <h2>Contact</h2>
           <ul>

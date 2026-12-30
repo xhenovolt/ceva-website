@@ -6,6 +6,8 @@ const LINKS = [
   { href: "/admin", label: "Dashboard", needs: "admin.view" },
   { href: "/admin/pages", label: "Pages", needs: "admin.view" },
   { href: "/admin/media", label: "Media", needs: "admin.view" },
+  { href: "/admin/menus", label: "Menus", needs: "menu.manage" },
+  { href: "/admin/theme", label: "Theme", needs: "theme.manage" },
   { href: "/admin/settings", label: "Site settings", needs: "settings.manage" },
   { href: "/admin/staff", label: "Staff", needs: "user.manage" },
   { href: "/admin/activity", label: "Activity log", needs: "audit.view" },

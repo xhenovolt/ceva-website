@@ -31,3 +31,7 @@
 | 27 | Database reads are retried once after a dropped connection; writes never are | The database closes idle connections, and repeating a write could save it twice |
 | 28 | CEVA's first pages are live with words only; their drafts hold the photos | Consent has not been confirmed for any photo |
 | 29 | The header, footer and menu belong to the public pages only | The admin area no longer loads them. Links to pages that are not live are left out |
+| 30 | Theme and menu changes stay in the browser until published, and each published version is kept (the last 50) | One rule to learn: nothing changes for visitors before Publish. Any version can be opened and published again |
+| 31 | Menu links point to the page itself, not its address | Moving a page does not break the menu, and links to pages that are not live stay hidden |
+| 32 | Fonts come from a list of ones already on people's devices | No font downloads on slow connections, and staff cannot inject code |
+| 33 | Low contrast gives a warning but does not block publishing | The brief asks for a warning, and staff may have a good reason |

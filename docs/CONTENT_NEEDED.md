@@ -1,0 +1,25 @@
+# Content needed from CEVA
+
+## Must be answered before launch
+
+1. **Which phone number is right?** +256776751775, or +256700749203 / +256772749203? Which one is on WhatsApp?
+2. **Which address is right?** "Mutambala Cell, Mutukula Ward", "Mutukula Cell, Mutukula Ward" or "Mutambala Zone, Nkono Ward"? Is P.O. Box 102380 still in use?
+3. **Bank and PayPal details.** A Super Admin must check these against bank records before they are published. Is the PayPal account really under the Gmail address?
+4. **Photo consent.** Do you hold consent from a parent or guardian for the photos of children? 10 photos are held back.
+5. **Mission and vision.** The home page and the profile have different wording. Which is current?
+6. **Legal status.** Is CEVA a community-based organisation, or a company limited by guarantee?
+
+## Missing content
+
+- Success stories: the old page is missing, so there is nothing to import.
+- The YouTube channel address, and Facebook or other social links.
+- Photo captions: who, what, where and when.
+- Board member biographies.
+- What a donation pays for, with real costs.
+- Dates and sources for the impact numbers.
+- Office hours.
+- The fourth sub-county where CEVA works.
+- Partners who agree to be named. The profile mentions World Vision, TASO, MUCOBAD and the Global Fund.
+- Annual reports or accounts, volunteer roles, news and events.
+- Better photographs: at least 2000 px wide, landscape, with consent.
+- Review of the privacy policy and the child safeguarding policy.

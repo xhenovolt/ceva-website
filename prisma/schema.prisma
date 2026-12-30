@@ -1,0 +1,358 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN
+  EDITOR
+  AUTHOR
+  VIEWER
+}
+
+enum Status {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+}
+
+enum Consent {
+  NOT_NEEDED
+  UNCONFIRMED
+  CONFIRMED
+  REFUSED
+}
+
+// ---------- People and access (Better Auth) ----------
+
+model User {
+  id               String      @id @default(cuid())
+  name             String
+  email            String      @unique
+  emailVerified    Boolean     @default(false)
+  image            String?
+  role             Role        @default(VIEWER)
+  disabled         Boolean     @default(false)
+  twoFactorEnabled Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  sessions         Session[]
+  accounts         Account[]
+  twoFactors       TwoFactor[]
+  auditLogs        AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  expiresAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+}
+
+model TwoFactor {
+  id                      String    @id @default(cuid())
+  secret                  String
+  backupCodes             String
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+  userId                  String
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([secret])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String
+  entityType String
+  entityId   String?
+  summary    String
+  detail     Json?
+  createdAt  DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}
+
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int    @default(0)
+  lastRequest BigInt
+}
+
+// ---------- Pages and building blocks ----------
+
+// `draft` is what staff edit. `published` is the only copy visitors ever see.
+model Page {
+  id          String    @id @default(cuid())
+  title       String
+  path        String    @unique
+  parentId    String?
+  parent      Page?     @relation("PageTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Page[]    @relation("PageTree")
+  status      Status    @default(DRAFT)
+  draft       Json
+  published   Json?
+  seo         Json      @default("{}")
+  note        String?
+  seedKey     String?   @unique
+  publishAt   DateTime?
+  publishedAt DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([status, publishAt])
+  @@index([deletedAt])
+}
+
+// Version history for pages, sections, entries and themes.
+model Version {
+  id         String   @id @default(cuid())
+  entityType String
+  entityId   String
+  label      String?
+  data       Json
+  authorId   String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId, createdAt])
+}
+
+model Section {
+  id        String    @id @default(cuid())
+  name      String
+  draft     Json
+  published Json?
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Template {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  data        Json
+  builtIn     Boolean  @default(false)
+  seedKey     String?  @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Theme {
+  id        String   @id @default(cuid())
+  name      String
+  tokens    Json
+  preset    Boolean  @default(false)
+  active    Boolean  @default(false)
+  seedKey   String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active])
+}
+
+model Menu {
+  id        String   @id @default(cuid())
+  location  String   @unique
+  items     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Redirect {
+  id        String   @id @default(cuid())
+  from      String   @unique
+  to        String
+  permanent Boolean  @default(true)
+  automatic Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ---------- Media ----------
+
+model Folder {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  media     Media[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Media {
+  id         String    @id @default(cuid())
+  filename   String
+  storageKey String    @unique
+  mimeType   String
+  size       Int
+  width      Int?
+  height     Int?
+  alt        String    @default("")
+  caption    String?
+  focalX     Float     @default(0.5)
+  focalY     Float     @default(0.5)
+  hasPeople  Boolean   @default(false)
+  consent    Consent   @default(NOT_NEEDED)
+  folderId   String?
+  folder     Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  seedKey    String?   @unique
+  deletedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([folderId])
+  @@index([consent])
+  @@index([deletedAt])
+}
+
+// ---------- Collections ----------
+
+// One table for every collection. `type` selects a Zod schema in
+// src/lib/collections.js, which validates `data` on every write.
+model Entry {
+  id          String    @id @default(cuid())
+  type        String
+  title       String
+  slug        String
+  summary     String?
+  data        Json      @default("{}")
+  published   Json?
+  seo         Json      @default("{}")
+  status      Status    @default(DRAFT)
+  order       Int       @default(0)
+  note        String?
+  coverId     String?
+  seedKey     String?   @unique
+  publishAt   DateTime?
+  publishedAt DateTime?
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  terms       Term[]
+
+  @@unique([type, slug])
+  @@index([type, status, order])
+  @@index([status, publishAt])
+  @@index([deletedAt])
+}
+
+model Term {
+  id        String   @id @default(cuid())
+  kind      String
+  name      String
+  slug      String
+  entries   Entry[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([kind, slug])
+}
+
+// ---------- Forms, donations and newsletter ----------
+
+model Form {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  fields      Json
+  settings    Json         @default("{}")
+  active      Boolean      @default(true)
+  submissions Submission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Submission {
+  id        String    @id @default(cuid())
+  formId    String
+  form      Form      @relation(fields: [formId], references: [id], onDelete: Cascade)
+  data      Json
+  read      Boolean   @default(false)
+  spam      Boolean   @default(false)
+  deletedAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([formId, createdAt])
+  @@index([read, spam])
+}
+
+// Payment details. Only a Super Admin who re-enters their password may write here.
+model DonationMethod {
+  id         String    @id @default(cuid())
+  kind       String
+  label      String
+  details    Json
+  published  Boolean   @default(false)
+  verifiedAt DateTime?
+  verifiedBy String?
+  order      Int       @default(0)
+  seedKey    String?   @unique
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Subscriber {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  token          String    @unique @default(cuid())
+  confirmedAt    DateTime?
+  unsubscribedAt DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+}

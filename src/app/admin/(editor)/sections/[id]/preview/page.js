@@ -4,6 +4,7 @@ import { SitePage } from "@/components/blocks/site-page";
 import { requirePageStaff } from "@/lib/admin/page";
 import { mediaIds, parseSection } from "@/lib/blocks/data";
 import { getTheme } from "@/lib/design";
+import { getFormsForEditor } from "@/lib/forms/store";
 import { loadMedia } from "@/lib/pages";
 import { prisma } from "@/lib/prisma";
 
@@ -21,14 +22,14 @@ export default async function PreviewSection({ params, searchParams }) {
     draft = (await prisma.version.findFirst({ where: { id: version, entityType: "section", entityId: id } }))?.data ?? notFound();
   }
   const data = parseSection(draft);
-  const [media, theme] = await Promise.all([loadMedia(mediaIds(data.content), { publicOnly: false }), getTheme()]);
+  const [media, theme, forms] = await Promise.all([loadMedia(mediaIds(data.content), { publicOnly: false }), getTheme(), getFormsForEditor()]);
   return (
     <>
       <p className="bg-slate-900 px-4 py-2 text-white">
         {version ? "An earlier version" : "Preview of the draft"}. Private pictures show here but not to visitors.{" "}
         <Link href={`/admin/sections/${id}`} className="underline">Settings and history</Link>
       </p>
-      <SitePage title={section.name} data={data} media={media} themeCss={theme.css} />
+      <SitePage title={section.name} data={data} media={media} forms={new Map(forms.map((f) => [f.id, f.form]))} themeCss={theme.css} />
     </>
   );
 }

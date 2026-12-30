@@ -7,6 +7,8 @@ const LINKS = [
   { href: "/admin/pages", label: "Pages", needs: "admin.view" },
   { href: "/admin/sections", label: "Shared sections", needs: "admin.view" },
   { href: "/admin/media", label: "Media", needs: "admin.view" },
+  { href: "/admin/inbox", label: "Inbox", needs: "inbox.manage" },
+  { href: "/admin/forms", label: "Forms", needs: "form.manage" },
   { href: "/admin/menus", label: "Menus", needs: "menu.manage" },
   { href: "/admin/announcement", label: "Announcement", needs: "content.publish" },
   { href: "/admin/theme", label: "Theme", needs: "theme.manage" },

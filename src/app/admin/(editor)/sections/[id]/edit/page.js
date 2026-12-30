@@ -5,6 +5,7 @@ import { parseSection } from "@/lib/blocks/data";
 import { getTheme } from "@/lib/design";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { getEditorParts } from "@/lib/sections";
 
 export const metadata = { title: "Edit shared section" };
 export const instant = false;
@@ -20,6 +21,7 @@ export default async function EditSection({ params }) {
       <PageEditor
         kind="section"
         page={{ id, title: section.name, path: "Shared section", base: section.updatedAt.toISOString(), data: parseSection(section.draft) }}
+        shared={await getEditorParts()}
         mayPublish={can(staff.role, "content.publish")}
       />
     </>

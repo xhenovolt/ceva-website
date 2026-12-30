@@ -1,8 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
-import { mediaIds, parseSection, publishProblems, sharedIds } from "./blocks/data";
+import { formIds, mediaIds, parseSection, publishProblems, sharedIds } from "./blocks/data";
 import { UserError } from "./errors";
+import { getFormsForEditor, getLiveForms } from "./forms/store";
 import { getLiveMedia, loadMedia } from "./pages";
 import { prisma } from "./prisma";
 import { keepBeforeEditing, keepVersion } from "./versions";
@@ -50,7 +51,8 @@ export async function publishSection({ id }, staffId) {
   const section = await sectionOrFail(id);
   const data = parseSection(section.draft);
   const media = await prisma.media.findMany({ where: { id: { in: mediaIds(data.content) } } });
-  const problems = publishProblems(data, new Map(media.map((m) => [m.id, m])));
+  const forms = await prisma.form.findMany({ where: { id: { in: formIds(data.content) } }, select: { id: true, name: true, active: true } });
+  const problems = publishProblems(data, new Map(media.map((m) => [m.id, m])), new Map(), new Map(forms.map((f) => [f.id, f])));
   if (problems.length) throw new UserError(`Not published yet. ${problems.slice(0, 5).join(" ")}`);
   const now = new Date();
   await prisma.$transaction(async (tx) => {
@@ -101,11 +103,14 @@ export async function untrashSection({ id }, staffId) {
   });
 }
 
-/** All sections, for the editor's list. Shows what visitors see, or the draft if it was never published. */
-export async function getSectionsForEditor() {
-  const rows = await prisma.section.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" } });
+/** Everything the editor can place on a page. Sections show what visitors see, or the draft if never published. */
+export async function getEditorParts() {
+  const [rows, forms] = await Promise.all([
+    prisma.section.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" } }),
+    getFormsForEditor(),
+  ]);
   const sections = rows.map((s) => ({ id: s.id, name: s.name, live: Boolean(s.published), content: parseSection(s.published ?? s.draft).content }));
-  return { sections, media: await loadMedia(sections.flatMap((s) => mediaIds(s.content)), { publicOnly: false }) };
+  return { sections, forms, media: await loadMedia(sections.flatMap((s) => mediaIds(s.content)), { publicOnly: false }) };
 }
 
 // ---------- What visitors see ----------
@@ -118,10 +123,14 @@ async function getLiveSections(ids) {
   return new Map(rows.filter((s) => s.published).map((s) => [s.id, parseSection(s.published).content]));
 }
 
-/** The shared sections and public files that a live page needs. */
+/** The shared sections, open forms and public files that a live page needs. */
 export async function getLiveParts(content) {
   const ids = sharedIds(content);
   const sections = ids.length ? await getLiveSections(ids) : new Map();
-  const media = await getLiveMedia([...new Set([content, ...sections.values()].flatMap(mediaIds))]);
-  return { sections, media };
+  const everything = [content, ...sections.values()];
+  const [media, forms] = await Promise.all([
+    getLiveMedia([...new Set(everything.flatMap(mediaIds))]),
+    getLiveForms([...new Set(everything.flatMap(formIds))]),
+  ]);
+  return { sections, media, forms };
 }

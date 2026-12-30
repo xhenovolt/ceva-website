@@ -1,7 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
-import { mediaIds, parsePage, publishProblems, sharedIds } from "./blocks/data";
+import { formIds, mediaIds, parsePage, publishProblems, sharedIds } from "./blocks/data";
 import { UserError } from "./errors";
 import { isPublic } from "./media/rules";
 import { prisma } from "./prisma";
@@ -94,8 +94,9 @@ export async function publishPage({ id, publishAt = null }, staffId) {
   const data = parsePage(page.draft);
   const media = await prisma.media.findMany({ where: { id: { in: mediaIds(data.content) } } });
   const sections = await prisma.section.findMany({ where: { id: { in: sharedIds(data.content) }, deletedAt: null } });
+  const forms = await prisma.form.findMany({ where: { id: { in: formIds(data.content) } }, select: { id: true, name: true, active: true } });
   const byId = (rows) => new Map(rows.map((row) => [row.id, row]));
-  const problems = publishProblems(data, byId(media), byId(sections));
+  const problems = publishProblems(data, byId(media), byId(sections), byId(forms));
   if (problems.length) {
     throw new UserError(`Not published yet. ${problems.slice(0, 5).join(" ")}${problems.length > 5 ? ` And ${problems.length - 5} more.` : ""}`);
   }

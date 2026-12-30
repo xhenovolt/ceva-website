@@ -19,6 +19,9 @@ export const slot = (label, o = {}) => ({ kind: "slot", label, initial: [], ...o
 /** Points to a shared section, which is edited in one place. */
 export const shared = (label, o = {}) => ({ kind: "shared", label, initial: null, ...o });
 
+/** Points to a form, which is edited under Forms. */
+export const formRef = (label, o = {}) => ({ kind: "form", label, initial: null, ...o });
+
 /** Starting values for a set of fields. */
 export function initialValues(fields) {
   return Object.fromEntries(

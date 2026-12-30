@@ -40,3 +40,8 @@
 | 36 | Ready-made templates have empty settings with prompts, not sample text | No made-up words can be published by mistake |
 | 37 | The logo and icon must pass the same description and consent rules as any picture | One rule for everything visitors see |
 | 38 | The build stops and names every missing setting | One clear message instead of one failure per setting |
+| 39 | Every form must say why CEVA asks for the details | The brief and Uganda's Data Protection and Privacy Act, 2019 |
+| 40 | Likely spam is set apart in the inbox, never thrown away, and there is no picture puzzle | A real person is never lost or blocked, and nothing is sent to another company |
+| 41 | Each answer is stored with the question as it was asked | Changing a form later does not change the meaning of old answers |
+| 42 | One connection can send 20 messages in ten minutes. Only a scrambled form of its address is kept, and it is cleared later | Phone networks put many people behind one address |
+| 43 | Editors read messages. Only Admins download them or delete them for good, and both are logged | They are people's private details |

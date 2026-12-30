@@ -14,14 +14,15 @@
 - Menu builder for the main menu, its button and the footer, with preview and history.
 - Page templates (six ready-made, or saved from any page), shared sections, logo and browser icon, and an announcement bar with start and end times.
 - Vercel: the build lists missing settings. See DEPLOYMENT.md.
+- Forms: four starting points, an editor with preview and history, a Form block, spam checks, an inbox, and CSV download for Admins.
 
-**Not yet tested:** the media, page, theme, menu, shared section, logo and announcement screens while signed in; staff invitations by email.
+**Not yet tested:** the media, page, theme, menu, shared section, logo, announcement, forms and inbox screens while signed in; staff invitations by email.
 
-**Next:** Phase 4 (collections, forms, inbox, newsletter, donation settings). Match the xhenvolt look once screenshots arrive.
+**Next:** the rest of Phase 4 (email alerts for new messages, newsletter, collections, donation settings). Match the xhenvolt look once screenshots arrive.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.
-- Pushing: no GitHub remote is configured in this folder.
+- Email alerts and the newsletter: need an email sending account (SMTP).
 
 **To settle later**
 - Deleting trash for good after 30 days needs a scheduled job.

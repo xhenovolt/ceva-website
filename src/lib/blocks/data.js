@@ -31,7 +31,7 @@ const mediaRef = z.object({
   width: z.number().int().positive().nullable().catch(null), height: z.number().int().positive().nullable().catch(null),
 }).nullable().catch(null);
 
-const sharedRef = z.object({ id: z.string().min(1).max(60), name: z.string().max(120).catch("") }).nullable().catch(null);
+const namedRef = z.object({ id: z.string().min(1).max(60), name: z.string().max(120).catch("") }).nullable().catch(null);
 
 function fieldSchema(f) {
   switch (f.kind) {
@@ -40,7 +40,7 @@ function fieldSchema(f) {
     case "richText":
       return z.string().max(f.max, `${f.label} is too long.`).default("").transform(cleanHtml);
     case "image": case "file": return mediaRef.default(null);
-    case "shared": return sharedRef.default(null);
+    case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);
     case "toggle": return z.boolean().catch(f.initial);
     case "list": return z.array(objectSchema(f.fields)).max(f.max, `${f.label}: the limit is ${f.max}.`).default([]);
@@ -111,19 +111,23 @@ export function mediaIds(content) {
   return [...ids];
 }
 
-/** Shared sections a page shows. */
-export function sharedIds(content) {
+function refIds(content, kind) {
   const ids = new Set();
-  walkFields(content, (value, f) => { if (f.kind === "shared" && value) ids.add(value.id); });
+  walkFields(content, (value, f) => { if (f.kind === kind && value) ids.add(value.id); });
   return [...ids];
 }
+/** Shared sections a page shows. */
+export const sharedIds = (content) => refIds(content, "shared");
+/** Forms a page shows, not counting those inside shared sections. */
+export const formIds = (content) => refIds(content, "form");
 
 /**
  * What must be fixed before a page can go live, in plain words.
  * @param {Map<string, object>} media the page's files, straight from the database
  * @param {Map<string, object>} [sections] the shared sections it shows, also from the database
+ * @param {Map<string, object>} [forms] the forms it shows, also from the database
  */
-export function publishProblems(data, media, sections = new Map()) {
+export function publishProblems(data, media, sections = new Map(), forms = new Map()) {
   const problems = new Set();
   if (!data.content.some((b) => !b.props.look.hidden)) problems.add("Add at least one section.");
   walkFields(data.content, (value, f, block) => {
@@ -139,6 +143,10 @@ export function publishProblems(data, media, sections = new Map()) {
     if (f.kind === "shared" && value) {
       const found = sections.get(value.id);
       if (!found?.published) say(found ? `“${found.name}” has not been published yet.` : `“${value.name}” no longer exists.`);
+    }
+    if (f.kind === "form" && value) {
+      const found = forms.get(value.id);
+      if (!found?.active) say(found ? `the form “${found.name}” is not open. Publish it under Forms first.` : `the form “${value.name}” no longer exists.`);
     }
     if ((f.kind === "image" || f.kind === "file") && value) {
       const found = media.get(value.id);

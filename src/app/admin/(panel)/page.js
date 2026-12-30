@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ActivityList } from "@/components/admin/activity-list";
 import { requirePageStaff } from "@/lib/admin/page";
+import { countNew } from "@/lib/forms/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
@@ -17,17 +18,19 @@ export const instant = false;
 export default async function DashboardPage({ searchParams }) {
   const staff = await requirePageStaff();
   const { denied } = await searchParams;
-  const [settings, logs] = await Promise.all([
+  const [settings, logs, waiting] = await Promise.all([
     prisma.setting.findUnique({ where: { key: "site" } }),
     can(staff.role, "audit.view")
       ? prisma.auditLog.findMany({ take: 8, orderBy: { createdAt: "desc" }, include: { staff: { select: { name: true } } } })
       : [],
+    can(staff.role, "inbox.manage") ? countNew() : 0,
   ]);
   const missing = MISSING.filter(([key]) => !settings?.value?.[key]);
   return (
     <div className="space-y-8">
       <h1 className="text-3xl font-bold">Welcome, {staff.name}</h1>
       {denied && <p role="alert" className="border-l-4 border-red-700 bg-red-50 px-3 py-2 text-red-900">Your role does not allow that page.</p>}
+      {waiting > 0 && <p><Link href="/admin/inbox" className="font-semibold text-blue-800 underline">{waiting === 1 ? "1 new message" : `${waiting} new messages`} in the inbox</Link></p>}
       {missing.length > 0 && (
         <section>
           <h2 className="mb-2 text-xl font-bold">Still missing</h2>

@@ -22,11 +22,15 @@ const KINDS = {
   section: { save: saveSectionDraft, publish: publishSection, home: "/admin/sections" },
 };
 
-const EMPTY = { sections: [], media: new Map() };
+const EMPTY = { sections: [], forms: [], media: new Map() };
 const SharedContext = createContext(EMPTY);
 
-function SharedField({ label, value, onChange }) {
-  const { sections } = useContext(SharedContext);
+/** Chooses a shared section or a form from a list. */
+function PickField({ kind, label, value, onChange }) {
+  const isForm = kind === "form";
+  const { sections: allSections, forms } = useContext(SharedContext);
+  const sections = isForm ? forms : allSections;
+  const home = isForm ? "/admin/forms" : "/admin/sections";
   return (
     <div className="text-base text-slate-900">
       <label className="text-sm font-semibold">{label}
@@ -36,18 +40,24 @@ function SharedField({ label, value, onChange }) {
           {sections.map((s) => <option key={s.id} value={s.id}>{s.name}{!s.live && " (not published yet)"}</option>)}
         </select>
       </label>
-      <p className="mt-2 text-sm">{value && <><a href={`/admin/sections/${value.id}/edit`} target="_blank" rel="noreferrer" className="text-blue-800 underline">Edit this section</a>. It changes on every page that shows it.</>}
-        {!sections.length && <>There are none yet. <a href="/admin/sections" target="_blank" rel="noreferrer" className="text-blue-800 underline">Make the first one</a>, then reload this page.</>}</p>
+      <p className="mt-2 text-sm">{value && <><a href={isForm ? `${home}/${value.id}` : `${home}/${value.id}/edit`} target="_blank" rel="noreferrer" className="text-blue-800 underline">Edit this {isForm ? "form" : "section"}</a>. It changes on every page that shows it.</>}
+        {!sections.length && <>There are none yet. <a href={home} target="_blank" rel="noreferrer" className="text-blue-800 underline">Make the first one</a>, then reload this page.</>}</p>
     </div>
   );
 }
 
+function FormPreview({ form, ...props }) {
+  const found = useContext(SharedContext).forms.find((f) => f.id === form?.id);
+  const Block = BLOCKS.Form.render;
+  return <Block {...props} form={found?.form ?? null} />;
+}
+
 function SharedPreview({ section, look, puck }) {
-  const { sections, media } = useContext(SharedContext);
+  const { sections, forms, media } = useContext(SharedContext);
   const found = sections.find((s) => s.id === section?.id);
   return (
     <div className={look.hidden ? "b-is-hidden" : undefined}>
-      {found?.content.length ? <Blocks content={found.content} media={media} nested />
+      {found?.content.length ? <Blocks content={found.content} media={media} forms={new Map(forms.map((f) => [f.id, f.form]))} nested />
         : <p className="b-section"><Hint puck={puck}>{!section ? "Choose a shared section" : found ? `“${found.name}” is still empty` : "This shared section was removed"}</Hint></p>}
     </div>
   );
@@ -62,7 +72,7 @@ function toField(f) {
     case "richText": return { type: "richtext", label, options: RICH_TEXT };
     case "choice": return { type: "select", label, options: Object.entries(f.options).map(([value, text]) => ({ value, label: text })) };
     case "toggle": return { type: "radio", label, options: [{ label: "No", value: false }, { label: "Yes", value: true }] };
-    case "shared": return { type: "custom", label, render: function Pick({ value, onChange }) { return <SharedField label={label} value={value} onChange={onChange} />; } };
+    case "shared": case "form": return { type: "custom", label, render: function Pick({ value, onChange }) { return <PickField kind={f.kind} label={label} value={value} onChange={onChange} />; } };
     case "group": return { type: "object", label, objectFields: toFields(f.fields) };
     case "slot": return { type: "slot", label, disallow: WITH_SLOTS };
     case "list": return {
@@ -86,7 +96,7 @@ const configFor = (allowed) => ({
   ])),
   components: Object.fromEntries(allowed.map((type) => {
     const block = BLOCKS[type];
-    const Block = block.render;
+    const Block = type === "Form" ? FormPreview : block.render;
     return [type, {
       label: block.label, fields: toFields(block.fields), defaultProps: block.initial,
       render: block.topLevel ? SharedPreview : (props) => <Section look={props.look} puck={props.puck}><Block {...props} /></Section>,

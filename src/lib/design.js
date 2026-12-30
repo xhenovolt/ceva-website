@@ -10,14 +10,14 @@ import { prisma } from "./prisma";
 import { siteSettingsSchema } from "./settings";
 import { PRESETS, themeSchema, themeToCss } from "./theme";
 
-const STALE = "Someone else published a change while you were working. Reload to see it, then make your change again.";
+export const STALE = "Someone else published a change while you were working. Reload to see it, then make your change again.";
 const KEEP_VERSIONS = 50;
 
 const liveTheme = (row) => themeSchema.safeParse(row?.tokens).data ?? PRESETS.ceva.tokens;
 const menuOr = (location, value) => menuSchemas[location].safeParse(value).data ?? DEFAULT_MENUS[location];
 const stamp = (row) => row?.updatedAt.toISOString() ?? null;
 
-async function keepVersion(tx, entityType, entityId, data, staffId) {
+export async function keepPublished(tx, entityType, entityId, data, staffId) {
   await tx.version.create({ data: { entityType, entityId, label: "Published", data, authorId: staffId } });
   const old = await tx.version.findMany({ where: { entityType, entityId }, orderBy: { createdAt: "desc" }, skip: KEEP_VERSIONS, select: { id: true } });
   if (old.length) await tx.version.deleteMany({ where: { id: { in: old.map((v) => v.id) } } });
@@ -57,7 +57,7 @@ export async function publishTheme({ tokens, base }, staffId, slot = "live") {
     } else {
       await tx.theme.create({ data: { name: "On the website", seedKey: slot, active: slot === "live", tokens, updatedAt: now } });
     }
-    await keepVersion(tx, "theme", slot, tokens, staffId);
+    await keepPublished(tx, "theme", slot, tokens, staffId);
     await audit({ staffId, action: "publish", entityType: "theme", entityId: slot, summary: "Changed the look of the website" }, tx);
     return now.toISOString();
   });
@@ -124,7 +124,7 @@ export async function publishMenu({ location, menu, base }, staffId, slot = loca
     } else {
       await tx.menu.create({ data: { location: slot, items, updatedAt: now } });
     }
-    await keepVersion(tx, "menu", slot, items, staffId);
+    await keepPublished(tx, "menu", slot, items, staffId);
     await audit({ staffId, action: "publish", entityType: "menu", entityId: slot, summary: `Changed the ${location} menu` }, tx);
     return now.toISOString();
   });

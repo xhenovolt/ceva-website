@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { can, canAssignRole } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 
 describe("permissions", () => {
   it("keeps payment details to Super Admins", () => {
@@ -16,9 +16,8 @@ describe("permissions", () => {
     expect(can(undefined, "admin.view")).toBe(false);
     expect(can("SUPER_ADMIN", "nope")).toBe(false);
   });
-  it("stops an Admin from creating or demoting a Super Admin", () => {
-    expect(canAssignRole("ADMIN", "SUPER_ADMIN")).toBe(false);
-    expect(canAssignRole("ADMIN", "VIEWER", "SUPER_ADMIN")).toBe(false);
-    expect(canAssignRole("ADMIN", "EDITOR", "VIEWER")).toBe(true);
+  it("keeps staff accounts to Super Admins", () => {
+    expect(can("ADMIN", "user.manage")).toBe(false);
+    expect(can("SUPER_ADMIN", "user.manage")).toBe(true);
   });
 });

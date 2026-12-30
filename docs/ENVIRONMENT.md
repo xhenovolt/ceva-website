@@ -16,7 +16,6 @@ The services run on Neon. `neon env pull` writes every variable below into `.env
 
 ## Known gaps
 
-- **Storage:** the live `uploads` bucket is publicly readable although `neon.ts` declares it private. Do not upload anything until the storage check passes.
 - **AI gateway:** no model is enabled until the Neon account has AI credits.
 - **Login email:** Neon's shared sender is for getting started. Production needs CEVA's own SMTP.
 - **Two-factor login:** Neon Auth does not offer it yet.

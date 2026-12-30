@@ -12,6 +12,8 @@
 | 8 | Ten photos showing children, or people who may be under 18, import as unpublished | Consent is unconfirmed |
 | 9 | "Adoption of some children" from the profile is left out | It has a specific legal meaning CEVA should confirm first |
 | 10 | Staff login uses Neon Auth, not self-hosted Better Auth | Requested by the project owner. Cost: no two-factor login yet |
-| 11 | A `Staff` table decides roles and access | Neon Auth's own sign-up setting is still open, so having a login must never be enough to get in |
+| 11 | A `Staff` table decides roles and access | Having a login must never be enough to get in |
 | 12 | `neon.ts` is the one TypeScript file | Neon's tooling requires that name |
 | 13 | Media will be served through the app from a private bucket | Photos without confirmed consent must not have a public address |
+| 14 | Only Super Admins manage staff | Creating logins needs Neon's admin role, which can also reset anyone's password |
+| 15 | Staff set their own password with an emailed code | No password is ever created, shown or sent by another person |

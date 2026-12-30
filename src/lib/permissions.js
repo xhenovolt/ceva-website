@@ -23,10 +23,9 @@ const MINIMUM_ROLE = {
   "theme.manage": "ADMIN",
   "settings.manage": "ADMIN",
   "redirect.manage": "ADMIN",
-  "user.manage": "ADMIN",
+  "user.manage": "SUPER_ADMIN",
   "audit.view": "ADMIN",
   "personal-data.manage": "ADMIN",
-  "user.manage-super": "SUPER_ADMIN",
   "donation.manage": "SUPER_ADMIN",
 };
 
@@ -39,14 +38,4 @@ export function can(role, action) {
   const have = ROLES.indexOf(role ?? "");
   const need = ROLES.indexOf(MINIMUM_ROLE[action] ?? "");
   return have !== -1 && need !== -1 && have >= need;
-}
-
-/**
- * Whether `actor` may give `targetRole` to someone who currently has `currentRole`.
- * Only a Super Admin can create, change or remove another Super Admin.
- */
-export function canAssignRole(actor, targetRole, currentRole = null) {
-  if (!ROLES.includes(targetRole) || !can(actor, "user.manage")) return false;
-  const touchesSuper = targetRole === "SUPER_ADMIN" || currentRole === "SUPER_ADMIN";
-  return !touchesSuper || can(actor, "user.manage-super");
 }

@@ -4,7 +4,8 @@ import { requirePageStaff } from "@/lib/admin/page";
 import { hasChanges, isLive } from "@/lib/pages";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { createPage, untrashPage } from "./actions";
+import { BUILT_IN, listTemplates } from "@/lib/templates";
+import { createPage, deleteTemplate, untrashPage } from "./actions";
 
 export const metadata = { title: "Pages" };
 export const instant = false;
@@ -19,6 +20,7 @@ export default async function PagesPage({ searchParams }) {
   const staff = await requirePageStaff();
   const trash = (await searchParams).view === "trash";
   const pages = await prisma.page.findMany({ where: { deletedAt: trash ? { not: null } : null }, orderBy: { path: "asc" } });
+  const templates = trash ? [] : await listTemplates();
   const mayEdit = can(staff.role, "content.draft");
 
   return (
@@ -55,7 +57,34 @@ export default async function PagesPage({ searchParams }) {
           <ActionForm action={createPage} submit="Create and open">
             <Field label="Page name" name="title" required maxLength={120} />
             <Field label="Address" help="The part after the website name, for example about/our-team" name="path" required maxLength={200} />
+            <fieldset>
+              <legend className="font-semibold">Start from</legend>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {[...Object.entries(BUILT_IN).map(([key, t]) => ({ id: key, ...t })), ...templates].map((t) => (
+                  <label key={t.id} className="flex cursor-pointer gap-3 rounded border border-slate-400 bg-white p-3 has-checked:border-blue-800 has-checked:bg-blue-50">
+                    <input suppressHydrationWarning type="radio" name="template" value={t.id} defaultChecked={t.id === "blank"} className="mt-1 h-4 w-4 shrink-0 accent-blue-800" />
+                    <span><span className="font-semibold">{t.name}</span>{t.description && <span className="block text-sm text-slate-600">{t.description}</span>}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
           </ActionForm>
+        </section>
+      )}
+      {templates.length > 0 && can(staff.role, "content.delete") && (
+        <section className="max-w-lg">
+          <h2 className="mb-3 text-xl font-bold">Your templates</h2>
+          <ul className="divide-y divide-slate-300 border-y border-slate-300">
+            {templates.map((t) => (
+              <li key={t.id} className="py-2">
+                <details>
+                  <summary className="cursor-pointer py-2">{t.name}: <span className="text-red-800 underline">delete</span></summary>
+                  <p className="mb-3">This cannot be undone. Pages made from it stay as they are.</p>
+                  <ActionForm action={deleteTemplate} submit="Delete template"><input type="hidden" name="id" value={t.id} /></ActionForm>
+                </details>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </div>

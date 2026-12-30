@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { mediaUrl } from "@/lib/media/rules";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -9,7 +10,7 @@ const Chevron = () => (
 );
 
 /** The same links make the bar on wide screens and the panel on small ones. */
-export function SiteHeader({ menu, look }) {
+export function SiteHeader({ menu, look, brand }) {
   const pathname = usePathname();
   const header = useRef(null);
   const menuButton = useRef(null);
@@ -50,9 +51,12 @@ export function SiteHeader({ menu, look }) {
     <header ref={header} className="s-header" data-look={look} data-panel={panel || undefined} onBlur={(e) => { if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close(); }}>
       <div className="s-bar">
         <Link href="/" className="s-brand" onClick={close} aria-label="CEVA Community Development Organization, home">
-          {/* eslint-disable-next-line @next/next/no-img-element -- a 5 KB file that needs no resizing */}
-          <img src="/emblem.webp" alt="" width="52" height="52" />
-          <span><strong>CEVA</strong><span>Community Development Organization</span></span>
+          {brand?.logo
+            // eslint-disable-next-line @next/next/no-img-element -- our media route has already resized it
+            ? <img src={mediaUrl(brand.logo.id, { w: 640, v: brand.logo.v })} alt="" width={brand.logo.width} height={brand.logo.height} className="s-logo" />
+            // eslint-disable-next-line @next/next/no-img-element -- a 6 KB file that needs no resizing
+            : <img src="/emblem.webp" alt="" width="52" height="52" />}
+          {(!brand?.logo || brand.showName) && <span><strong>CEVA</strong><span>Community Development Organization</span></span>}
         </Link>
         <nav id="site-menu" aria-label="Main" className="s-nav">
           <ul>

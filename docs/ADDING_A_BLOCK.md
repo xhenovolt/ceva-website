@@ -14,7 +14,7 @@ export const Notice = {
 };
 ```
 
-Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `link`, `image`, `file`, `choice`, `toggle`, `list`, `group`, `slot`. The editor form, server checks, starting values and publishing checks all come from them.
+Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `link`, `image`, `file`, `choice`, `toggle`, `list`, `group`, `slot`, `shared`. The editor form, server checks, starting values and publishing checks all come from them.
 
 - `render` runs on the server and in the editor, so it cannot use hooks. Put interactive parts in a separate `"use client"` file, as `carousel.jsx` does.
 - Leave text settings empty at first and use `Hint` for prompts. Hints never reach visitors.

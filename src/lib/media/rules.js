@@ -32,6 +32,9 @@ export function whyPrivate(media) {
   return `It needs ${todo.join(" and ")}.`;
 }
 
+/** The browser icon: a small square PNG, which every browser can show. */
+export const iconUrl = ({ id, v }) => `${mediaUrl(id, { w: 320, ratio: "1x1", v })}&format=png`;
+
 /** Address of an image at a given size, optionally cropped around its focal point. */
 export function mediaUrl(id, { w, ratio, v } = {}) {
   const query = new URLSearchParams();

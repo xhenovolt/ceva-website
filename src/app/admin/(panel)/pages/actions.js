@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { runStaffAction } from "@/lib/admin/action";
 import * as pages from "@/lib/pages";
+import * as templates from "@/lib/templates";
 
 const id = z.string().min(1).max(60);
 const title = z.string().trim().min(2, "Give the page a name.").max(120, "Keep the name under 120 characters.");
@@ -17,8 +18,8 @@ function refresh() {
 
 export async function createPage(_previous, formData) {
   let created;
-  const result = await runStaffAction("content.draft", z.object({ title, path }), formData, async (input, staff) => {
-    created = await pages.createPage(input, staff.id);
+  const result = await runStaffAction("content.draft", z.object({ title, path, template: id.default("blank") }), formData, async ({ template, ...input }, staff) => {
+    created = await pages.createPage({ ...input, data: await templates.getTemplateData(template) }, staff.id);
   });
   if (created) redirect(`/admin/pages/${created.id}/edit`);
   return result;
@@ -91,4 +92,26 @@ export async function trashPage(_previous, formData) {
   const result = await trash(formData);
   if (result.ok) redirect("/admin/pages?view=trash");
   return result;
+}
+
+const template = z.object({
+  id,
+  name: z.string().trim().min(2, "Give the template a name.").max(60, "Keep the name under 60 characters."),
+  description: z.string().trim().max(160, "Keep the note under 160 characters."),
+});
+
+export async function saveTemplate(_previous, formData) {
+  return runStaffAction("content.publish", template, formData, async (input, staff) => {
+    await templates.saveTemplate(input, staff.id);
+    revalidatePath("/admin/pages");
+    return `Saved. Choose ${input.name} when you add a page.`;
+  });
+}
+
+export async function deleteTemplate(_previous, formData) {
+  return runStaffAction("content.delete", z.object({ id }), formData, async (input, staff) => {
+    await templates.deleteTemplate(input, staff.id);
+    revalidatePath("/admin/pages");
+    return "Deleted.";
+  });
 }

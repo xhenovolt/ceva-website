@@ -2,6 +2,7 @@ import { initialValues, look } from "@/lib/blocks/fields";
 import { Hero, Slides } from "./hero";
 import { Columns, Divider, Video } from "./layout";
 import { Cards, Downloads, Gallery, Numbers, Questions, Testimonials, Timeline } from "./lists";
+import { Shared } from "./shared";
 import { CallToAction, ImageText, Quote, RichText } from "./words";
 
 /** Groups in the editor's list of blocks. */
@@ -16,9 +17,9 @@ export const BLOCKS = Object.fromEntries(
     Hero, Slides, RichText, ImageText, Quote, CallToAction,
     Cards, Testimonials, Numbers, Timeline, Questions,
     Gallery, Video, Downloads,
-    Columns, Divider,
+    Columns, Divider, Shared,
   }).map(([type, block]) => {
-    const fields = { ...block.fields, look };
+    const fields = { ...block.fields, look: block.look ?? look };
     return [type, { ...block, fields, initial: initialValues(fields) }];
   }),
 );

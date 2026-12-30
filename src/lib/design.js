@@ -1,8 +1,11 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
+import { announcementNow, brandSchema } from "./brand";
 import { UserError } from "./errors";
 import { DEFAULT_MENUS, linkToPages, menuSchemas, resolveMenus } from "./menu";
+import { iconUrl } from "./media/rules";
+import { loadMedia } from "./pages";
 import { prisma } from "./prisma";
 import { siteSettingsSchema } from "./settings";
 import { PRESETS, themeSchema, themeToCss } from "./theme";
@@ -127,7 +130,45 @@ export async function publishMenu({ location, menu, base }, staffId, slot = loca
   });
 }
 
+// ---------- Logo, icon and announcement ----------
+
+export async function saveSetting(key, value, summary, staffId) {
+  await prisma.$transaction(async (tx) => {
+    const before = await tx.setting.findUnique({ where: { key } });
+    await tx.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
+    await audit({ staffId, action: "update", entityType: "settings", entityId: key, summary, detail: { before: before?.value ?? null, after: value } }, tx);
+  });
+}
+
+async function readBrand(options) {
+  const saved = await prisma.setting.findUnique({ where: { key: "brand" } });
+  const { logo, icon, showName } = brandSchema.safeParse(saved?.value ?? {}).data ?? brandSchema.parse({});
+  const files = await loadMedia([logo?.id, icon?.id].filter(Boolean), options);
+  // Without a picture there must always be a name.
+  return { logo: files.get(logo?.id) ?? null, icon: files.get(icon?.id) ?? null, showName: showName || !files.get(logo?.id) };
+}
+
+export const getBrandWork = () => readBrand({ publicOnly: false });
+
 // ---------- What visitors see ----------
+
+export async function getBrand() {
+  "use cache";
+  cacheTag("brand", "media");
+  cacheLife("hours");
+  const { icon, ...brand } = await readBrand({ publicOnly: true });
+  return { ...brand, iconHref: icon && iconUrl(icon) };
+}
+
+export async function getAnnouncement() {
+  "use cache";
+  cacheTag("announcement");
+  const saved = (await prisma.setting.findUnique({ where: { key: "announcement" } }))?.value;
+  const { show, changes } = announcementNow(saved);
+  // Look again soon only while it is waiting to start or end.
+  cacheLife(changes ? "minutes" : "days");
+  return show ? { text: saved.text, linkLabel: saved.linkLabel, link: saved.link, tone: saved.tone } : null;
+}
 
 /** The menus, and the contact details in the footer. */
 export async function getSiteFrame() {

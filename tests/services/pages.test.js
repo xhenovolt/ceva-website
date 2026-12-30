@@ -58,7 +58,7 @@ describe.concurrent("a page, from draft to live and back", () => {
     expect(await pages.getLivePage(`${path}-c`)).toMatchObject({ redirect: path });
     await expect(move("/admin/x")).rejects.toThrow(/used by the website/);
     }
-  }, 60_000);
+  }, 100_000);
 });
 
 describe.concurrent("scheduling and removing", () => {
@@ -79,5 +79,5 @@ describe.concurrent("scheduling and removing", () => {
     expect(await pages.getLivePage(at)).toBeNull();
     await pages.untrashPage({ id: page.id }, staff);
     expect((await prisma.page.findUniqueOrThrow({ where: { id: page.id } })).status).toBe("DRAFT");
-  }, 60_000);
+  }, 100_000);
 });

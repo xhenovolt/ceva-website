@@ -4,6 +4,13 @@ html { scroll-padding-top: 6rem; }
 .s-skip { position: absolute; left: 1rem; top: -5rem; z-index: 60; padding: 0.75rem 1.25rem; background: var(--c-foreground); color: var(--c-background); font: 700 1rem var(--f-body); }
 .s-skip:focus { top: 1rem; }
 
+.s-note { padding: 0.6rem 1.25rem; font: 600 1rem/1.5 var(--f-body); text-align: center; overflow-wrap: anywhere; }
+.s-note a { display: inline-block; padding: 0.2rem 0.25rem; text-decoration: underline; text-underline-offset: 0.2em; }
+.s-note a:focus-visible { outline: 3px solid currentColor; outline-offset: 1px; }
+.s-note-accent { background: var(--c-accent); color: var(--c-on-accent); }
+.s-note-primary { background: var(--c-primary); color: var(--c-on-primary); }
+.s-note-donate { background: var(--c-donate); color: var(--c-on-donate); }
+
 .s-header { position: sticky; top: 0; z-index: 50; background: var(--c-background); color: var(--c-foreground); font-family: var(--f-body); }
 .s-header::after { content: ""; position: absolute; inset: auto 0 -3px; height: 3px; background: linear-gradient(90deg, var(--c-primary), var(--c-donate) 65%, var(--c-accent)); }
 .s-header :focus-visible, .s-footer :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
@@ -60,6 +67,7 @@ html { scroll-padding-top: 6rem; }
   .s-brand span span { display: none; }
   .s-button { padding-inline: 0.9rem; }
 }
+.s-header .s-brand .s-logo { width: auto; max-width: min(16rem, 40vw); object-fit: contain; }
 @media (max-width: 26rem) { .s-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .s-menu { min-width: 2.75rem; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .s-link::after, .s-toggle svg { transition: none; } }
 

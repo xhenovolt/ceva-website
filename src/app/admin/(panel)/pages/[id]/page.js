@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Field, inputClass } from "@/components/admin/fields";
+import { VersionList } from "@/components/admin/version-list";
 import { requirePageStaff } from "@/lib/admin/page";
 import { hasChanges, isLive } from "@/lib/pages";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
-import { duplicatePage, publishFromForm, restoreVersion, savePageDetails, schedulePage, trashPage, unpublishPage } from "../actions";
+import { duplicatePage, publishFromForm, restoreVersion, savePageDetails, saveTemplate, schedulePage, trashPage, unpublishPage } from "../actions";
 
 export const metadata = { title: "Page settings" };
 export const instant = false;
@@ -17,12 +18,6 @@ export default async function PageSettings({ params }) {
   const { id } = await params;
   const page = await prisma.page.findFirst({ where: { id, deletedAt: null } });
   if (!page) notFound();
-  const versions = await prisma.version.findMany({
-    where: { entityType: "page", entityId: id }, orderBy: { createdAt: "desc" }, take: 40,
-    select: { id: true, label: true, authorId: true, createdAt: true },
-  });
-  const people = await prisma.staff.findMany({ where: { id: { in: versions.map((v) => v.authorId).filter(Boolean) } }, select: { id: true, name: true } });
-  const names = new Map(people.map((p) => [p.id, p.name]));
   const live = isLive(page);
   const changed = hasChanges(page);
   const mayPublish = can(staff.role, "content.publish");
@@ -68,24 +63,20 @@ export default async function PageSettings({ params }) {
           </section>
         </>
       )}
-      <section>
-        <h2 className="mb-3 text-xl font-bold">History</h2>
-        {!versions.length && <p>Nothing yet. A copy is kept each time someone edits or publishes.</p>}
-        <ul className="divide-y divide-slate-300">
-          {versions.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
-              <span>{time.format(v.createdAt)} · {v.label}{names.has(v.authorId) && ` · ${names.get(v.authorId)}`}</span>
-              <span className="flex flex-wrap items-center gap-4">
-                <Link href={`/admin/pages/${id}/preview?version=${v.id}`} className="text-blue-800 underline">Look</Link>
-                {mayPublish && <ActionForm action={restoreVersion} submit="Restore" className="flex flex-wrap items-center gap-2">{hiddenId}<input type="hidden" name="versionId" value={v.id} /></ActionForm>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <VersionList entityType="page" id={id} previewHref={`/admin/pages/${id}/preview`} restore={mayPublish ? restoreVersion : null} />
       <section className="space-y-4">
         <h2 className="text-xl font-bold">Copy or remove</h2>
         {can(staff.role, "content.draft") && <ActionForm action={duplicatePage} submit="Make a copy">{hiddenId}</ActionForm>}
+        {mayPublish && (
+          <details className="max-w-lg">
+            <summary className="cursor-pointer py-2 text-blue-800 underline">Save as a template</summary>
+            <ActionForm action={saveTemplate} submit="Save template">
+              {hiddenId}
+              <Field label="Template name" name="name" required maxLength={60} />
+              <Field label="When to use it" help="Optional. Shown when someone adds a page." name="description" maxLength={160} />
+            </ActionForm>
+          </details>
+        )}
         {can(staff.role, "content.delete") && (
           <details>
             <summary className="cursor-pointer py-2 text-red-800 underline">Move to trash</summary>

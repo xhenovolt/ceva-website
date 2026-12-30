@@ -5,6 +5,7 @@ import { parsePage } from "@/lib/blocks/data";
 import { getTheme } from "@/lib/design";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { getSectionsForEditor } from "@/lib/sections";
 
 export const metadata = { title: "Edit page" };
 export const instant = false;
@@ -19,6 +20,7 @@ export default async function EditPage({ params }) {
       <style dangerouslySetInnerHTML={{ __html: (await getTheme()).css }} />
       <PageEditor
         page={{ id, title: page.title, path: page.path, base: page.updatedAt.toISOString(), data: parsePage(page.draft) }}
+        shared={await getSectionsForEditor()}
         mayPublish={can(staff.role, "content.publish")}
       />
     </>

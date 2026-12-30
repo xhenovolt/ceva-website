@@ -5,6 +5,7 @@ import { Blocks } from "@/components/blocks/render";
 import { safeHref, videoEmbed } from "@/lib/blocks/fields";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/lib/prisma", () => ({ prisma: {} }));
 const { mediaIds, parsePage, publishProblems } = await import("@/lib/blocks/data");
 
 const block = (type, props = {}) => ({ type, props: { id: `${type}-${JSON.stringify(props).length}`, ...props } });
@@ -73,5 +74,38 @@ describe("what visitors get", () => {
   });
   it("uses one main heading", () => {
     expect(html(page(block("Hero", { heading: "One" }), block("Hero", { heading: "Two" }))).match(/<h1/g)).toHaveLength(1);
+  });
+});
+
+describe("shared sections", async () => {
+  const { parseSection, sharedIds } = await import("@/lib/blocks/data");
+  const shared = page(block("Shared", { section: { id: "s1", name: "Appeal" } }));
+  const inside = parseSection({ content: [block("Hero", { heading: "Same everywhere", picture: { id: "m1" } })] }).content;
+
+  it("shows the section's own content, below the page's main heading", () => {
+    const out = renderToStaticMarkup(<Blocks content={shared.content} media={new Map([["m1", good]])} sections={new Map([["s1", inside]])} />);
+    expect(out).toContain("<h2>Same everywhere</h2>");
+    expect(out).toContain('alt="A meeting"');
+    expect(html(shared)).toBe("");
+    expect(sharedIds(shared.content)).toEqual(["s1"]);
+  });
+  it("cannot sit inside another shared section or a column", () => {
+    expect(() => parseSection({ content: [block("Shared")] })).toThrow();
+    expect(() => page(block("Columns", { first: [block("Shared")] }))).toThrow();
+  });
+  it("must be published before a page that shows it", () => {
+    const check = (rows) => publishProblems(shared, new Map(), new Map(rows));
+    expect(check([["s1", { name: "Appeal", published: {} }]])).toEqual([]);
+    expect(check([["s1", { name: "Appeal", published: null }]])[0]).toMatch(/“Appeal” has not been published/);
+    expect(check([])[0]).toMatch(/no longer exists/);
+  });
+});
+
+describe("ready-made templates", async () => {
+  const { BUILT_IN, getTemplateData } = await import("@/lib/templates");
+  it.each(Object.keys(BUILT_IN))("%s opens in the editor, and cannot go live unfinished", async (key) => {
+    const data = await getTemplateData(key);
+    expect(data.content).toHaveLength(BUILT_IN[key].blocks.length);
+    expect(publishProblems(data, new Map()).length).toBeGreaterThan(0);
   });
 });

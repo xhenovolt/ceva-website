@@ -1,16 +1,23 @@
 import "@/components/blocks/blocks.css";
 import "@/components/site/site.css";
+import { Announcement } from "@/components/site/announcement";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
-import { getSiteFrame, getTheme } from "@/lib/design";
+import { getAnnouncement, getBrand, getSiteFrame, getTheme } from "@/lib/design";
+
+export async function generateMetadata() {
+  const { iconHref } = await getBrand();
+  return iconHref ? { icons: { icon: iconHref } } : {};
+}
 
 export default async function SiteLayout({ children }) {
-  const [{ menu, settings }, theme] = await Promise.all([getSiteFrame(), getTheme()]);
+  const [{ menu, settings }, theme, brand, announcement] = await Promise.all([getSiteFrame(), getTheme(), getBrand(), getAnnouncement()]);
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: theme.css }} />
       <a href="#content" className="s-skip">Skip to the page</a>
-      <SiteHeader menu={menu} look={theme.header} />
+      {announcement && <Announcement {...announcement} />}
+      <SiteHeader menu={menu} look={theme.header} brand={brand} />
       <div id="content" tabIndex={-1} className="s-content">{children}</div>
       <SiteFooter menu={menu} settings={settings} look={theme.footer} />
     </>

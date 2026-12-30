@@ -35,3 +35,8 @@
 | 31 | Menu links point to the page itself, not its address | Moving a page does not break the menu, and links to pages that are not live stay hidden |
 | 32 | Fonts come from a list of ones already on people's devices | No font downloads on slow connections, and staff cannot inject code |
 | 33 | Low contrast gives a warning but does not block publishing | The brief asks for a warning, and staff may have a good reason |
+| 34 | A shared section cannot hold another one, or sit inside a column | They can never go round in circles, and pages stay easy to follow |
+| 35 | A page shows the published copy of a shared section, and cannot go live before it | Drafts of shared words never reach visitors |
+| 36 | Ready-made templates have empty settings with prompts, not sample text | No made-up words can be published by mistake |
+| 37 | The logo and icon must pass the same description and consent rules as any picture | One rule for everything visitors see |
+| 38 | The build stops and names every missing setting | One clear message instead of one failure per setting |

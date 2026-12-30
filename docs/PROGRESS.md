@@ -12,10 +12,12 @@
 - CEVA's first 15 pages: 13 live, and Gallery and Donate as drafts. 18 photos imported as private.
 - Theme studio: looks, colours, fonts, shape, header and footer styles, live preview, contrast warnings, saved looks, history.
 - Menu builder for the main menu, its button and the footer, with preview and history.
+- Page templates (six ready-made, or saved from any page), shared sections, logo and browser icon, and an announcement bar with start and end times.
+- Vercel: the build lists missing settings. See DEPLOYMENT.md.
 
-**Not yet tested:** the media, page, theme and menu screens while signed in; staff invitations by email.
+**Not yet tested:** the media, page, theme, menu, shared section, logo and announcement screens while signed in; staff invitations by email.
 
-**Next:** match the xhenvolt look once screenshots arrive; then the rest of Phase 3 (page templates, shared sections, logo and favicon upload, announcement bar).
+**Next:** Phase 4 (collections, forms, inbox, newsletter, donation settings). Match the xhenvolt look once screenshots arrive.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.

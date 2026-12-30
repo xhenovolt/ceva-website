@@ -30,6 +30,8 @@
 
 .b-hint { display: inline-block; border: 1px dashed currentColor; padding: 0.15em 0.6em; font: 400 1rem/1.5 system-ui, sans-serif; letter-spacing: 0; opacity: 0.7; }
 .b-hint-picture { display: grid; place-items: center; aspect-ratio: 4 / 3; width: 100%; }
+/* Only the editor uses this class, so visitors never see the prompt. */
+.rich-text:is(:empty, :has(> p:only-child:empty))::before { content: "Write your text in the panel on the right"; display: inline-block; border: 1px dashed currentColor; padding: 0.15em 0.6em; font: 400 1rem/1.5 system-ui, sans-serif; opacity: 0.7; }
 .b-is-hidden { opacity: 0.45; }
 
 .b-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }

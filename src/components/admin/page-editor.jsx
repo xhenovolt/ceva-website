@@ -5,14 +5,53 @@ import "@/components/blocks/blocks.css";
 import { Puck } from "@puckeditor/core";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { publishNow, saveDraft } from "@/app/admin/(panel)/pages/actions";
+import { publishSection, saveSectionDraft } from "@/app/admin/(panel)/sections/actions";
 import { BLOCKS, CATEGORIES } from "@/components/blocks";
-import { Section } from "@/components/blocks/parts";
+import { Hint, Section } from "@/components/blocks/parts";
+import { Blocks } from "@/components/blocks/render";
 import { initialValues } from "@/lib/blocks/fields";
-import { buttonClass } from "./fields";
+import { buttonClass, inputClass } from "./fields";
 import { MediaField } from "./media-field";
 
-const WITH_SLOTS = Object.keys(BLOCKS).filter((type) => Object.values(BLOCKS[type].fields).some((f) => f.kind === "slot"));
+const WITH_SLOTS = Object.keys(BLOCKS).filter((type) => BLOCKS[type].topLevel || Object.values(BLOCKS[type].fields).some((f) => f.kind === "slot"));
 const RICH_TEXT = { heading: { levels: [3, 4] }, code: false, codeBlock: false, horizontalRule: false, strike: false, underline: false, textAlign: false };
+
+/** What differs between editing a page and editing a shared section. */
+const KINDS = {
+  page: { save: saveDraft, publish: publishNow, home: "/admin/pages" },
+  section: { save: saveSectionDraft, publish: publishSection, home: "/admin/sections" },
+};
+
+const EMPTY = { sections: [], media: new Map() };
+const SharedContext = createContext(EMPTY);
+
+function SharedField({ label, value, onChange }) {
+  const { sections } = useContext(SharedContext);
+  return (
+    <div className="text-base text-slate-900">
+      <label className="text-sm font-semibold">{label}
+        <select className={`${inputClass} font-normal`} value={value?.id ?? ""} onChange={(e) => { const s = sections.find((x) => x.id === e.target.value); onChange(s ? { id: s.id, name: s.name } : null); }}>
+          <option value="">Choose one</option>
+          {value && !sections.some((s) => s.id === value.id) && <option value={value.id}>{value.name} (removed)</option>}
+          {sections.map((s) => <option key={s.id} value={s.id}>{s.name}{!s.live && " (not published yet)"}</option>)}
+        </select>
+      </label>
+      <p className="mt-2 text-sm">{value && <><a href={`/admin/sections/${value.id}/edit`} target="_blank" rel="noreferrer" className="text-blue-800 underline">Edit this section</a>. It changes on every page that shows it.</>}
+        {!sections.length && <>There are none yet. <a href="/admin/sections" target="_blank" rel="noreferrer" className="text-blue-800 underline">Make the first one</a>, then reload this page.</>}</p>
+    </div>
+  );
+}
+
+function SharedPreview({ section, look, puck }) {
+  const { sections, media } = useContext(SharedContext);
+  const found = sections.find((s) => s.id === section?.id);
+  return (
+    <div className={look.hidden ? "b-is-hidden" : undefined}>
+      {found?.content.length ? <Blocks content={found.content} media={media} nested />
+        : <p className="b-section"><Hint puck={puck}>{!section ? "Choose a shared section" : found ? `“${found.name}” is still empty` : "This shared section was removed"}</Hint></p>}
+    </div>
+  );
+}
 
 function toField(f) {
   const { label } = f;
@@ -23,6 +62,7 @@ function toField(f) {
     case "richText": return { type: "richtext", label, options: RICH_TEXT };
     case "choice": return { type: "select", label, options: Object.entries(f.options).map(([value, text]) => ({ value, label: text })) };
     case "toggle": return { type: "radio", label, options: [{ label: "No", value: false }, { label: "Yes", value: true }] };
+    case "shared": return { type: "custom", label, render: function Pick({ value, onChange }) { return <SharedField label={label} value={value} onChange={onChange} />; } };
     case "group": return { type: "object", label, objectFields: toFields(f.fields) };
     case "slot": return { type: "slot", label, disallow: WITH_SLOTS };
     case "list": return {
@@ -39,18 +79,24 @@ function toField(f) {
 
 const toFields = (fields) => Object.fromEntries(Object.entries(fields).map(([name, f]) => [name, toField(f)]));
 
-const config = {
+const configFor = (allowed) => ({
   root: { fields: {}, render: ({ children }) => <div className="site">{children}</div> },
   categories: Object.fromEntries(Object.entries(CATEGORIES).map(([key, title]) => [
-    key, { title, components: Object.keys(BLOCKS).filter((type) => BLOCKS[type].category === key) },
+    key, { title, components: allowed.filter((type) => BLOCKS[type].category === key) },
   ])),
-  components: Object.fromEntries(Object.entries(BLOCKS).map(([type, block]) => {
+  components: Object.fromEntries(allowed.map((type) => {
+    const block = BLOCKS[type];
     const Block = block.render;
     return [type, {
       label: block.label, fields: toFields(block.fields), defaultProps: block.initial,
-      render: (props) => <Section look={props.look} puck={props.puck}><Block {...props} /></Section>,
+      render: block.topLevel ? SharedPreview : (props) => <Section look={props.look} puck={props.puck}><Block {...props} /></Section>,
     }];
   })),
+});
+
+const CONFIGS = {
+  page: configFor(Object.keys(BLOCKS)),
+  section: configFor(Object.keys(BLOCKS).filter((type) => !BLOCKS[type].topLevel)),
 };
 
 const VIEWPORTS = [
@@ -62,13 +108,12 @@ const VIEWPORTS = [
 const EditorContext = createContext(null);
 
 function Actions() {
-  const { id, status, publish, publishing, mayPublish } = useContext(EditorContext);
+  const { id, home, status, publish, publishing, mayPublish } = useContext(EditorContext);
   return (
     <div className="flex flex-wrap items-center gap-3 text-base text-slate-900">
       <span role="status" className={`max-w-md text-sm ${status.bad ? "font-semibold text-red-800" : ""}`}>{status.text}</span>
-      <a href={`/admin/pages/${id}/preview`} target="_blank" rel="noreferrer" className="py-2 text-blue-800 underline">Preview</a>
-      {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full load lets the browser warn about unsaved work */}
-      <a href="/admin/pages" className="py-2 text-blue-800 underline">Leave</a>
+      <a href={`${home}/${id}/preview`} target="_blank" rel="noreferrer" className="py-2 text-blue-800 underline">Preview</a>
+      <a href={home} className="py-2 text-blue-800 underline">Leave</a>
       {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
     </div>
   );
@@ -77,7 +122,8 @@ function Actions() {
 const overrides = { headerActions: Actions };
 
 /** The visual editor. Saves the draft by itself shortly after each change. */
-export function PageEditor({ page, mayPublish }) {
+export function PageEditor({ page, mayPublish, kind = "page", shared }) {
+  const actions = KINDS[kind];
   const [status, setStatus] = useState({ text: "All changes saved" });
   const [publishing, setPublishing] = useState(false);
   const work = useRef({ base: page.base, latest: page.data, dirty: false, stopped: false, timer: null, running: null });
@@ -89,7 +135,7 @@ export function PageEditor({ page, mayPublish }) {
     if (!w.dirty || w.stopped) return !w.stopped;
     w.dirty = false;
     setStatus({ text: "Saving…" });
-    w.running = saveDraft({ id: page.id, data: w.latest, base: w.base }).catch(() => null);
+    w.running = actions.save({ id: page.id, data: w.latest, base: w.base }).catch(() => null);
     const result = await w.running;
     w.running = null;
     if (result?.ok) {
@@ -122,7 +168,7 @@ export function PageEditor({ page, mayPublish }) {
   async function publish() {
     setPublishing(true);
     if (await flush()) {
-      const result = await publishNow({ id: page.id }).catch(() => ({ ok: false, message: "Not published. Check your connection and try again." }));
+      const result = await actions.publish({ id: page.id }).catch(() => ({ ok: false, message: "Not published. Check your connection and try again." }));
       if (result.ok) work.current.base = result.base;
       setStatus({ text: result.message, bad: !result.ok });
     }
@@ -137,8 +183,10 @@ export function PageEditor({ page, mayPublish }) {
   }, []);
 
   return (
-    <EditorContext value={{ id: page.id, status, publish, publishing, mayPublish }}>
-      <Puck config={config} data={page.data} onChange={change} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />
+    <EditorContext value={{ id: page.id, home: actions.home, status, publish, publishing, mayPublish }}>
+      <SharedContext value={shared ?? EMPTY}>
+        <Puck config={CONFIGS[kind]} data={page.data} onChange={change} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />
+      </SharedContext>
     </EditorContext>
   );
 }

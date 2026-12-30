@@ -1,16 +1,15 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
-import { mediaIds, parsePage, publishProblems } from "./blocks/data";
+import { mediaIds, parsePage, publishProblems, sharedIds } from "./blocks/data";
 import { UserError } from "./errors";
 import { isPublic } from "./media/rules";
 import { prisma } from "./prisma";
+import { keepBeforeEditing, keepVersion as addVersion } from "./versions";
 
 /** Addresses the website itself needs. */
 const RESERVED = /^\/(admin|api|media|_next)(\/|$)/;
 const PATH = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
-const SNAPSHOT_EVERY = 10 * 60 * 1000;
-const KEEP_AUTOSAVES = 30;
 
 export function checkPath(path) {
   if (!PATH.test(path) || path.length > 200) throw new UserError("Use an address like /about/our-team, with small letters, numbers and dashes.");
@@ -32,7 +31,7 @@ async function pageOrFail(id, db = prisma) {
 
 const log = (tx, staffId, action, page, summary) => audit({ staffId, action, entityType: "page", entityId: page.id, summary }, tx);
 const keepVersion = (tx, page, staffId, label) =>
-  tx.version.create({ data: { entityType: "page", entityId: page.id, label, authorId: staffId, data: contentOf(page) } });
+  addVersion(tx, { entityType: "page", entityId: page.id, label, staffId, data: contentOf(page) });
 
 /** Files by id, with only the details a page needs. */
 export async function loadMedia(ids, { publicOnly }) {
@@ -63,17 +62,8 @@ export async function saveDraft({ id, data, base }, staffId) {
     const now = new Date();
     const { count } = await tx.page.updateMany({ where: { id, updatedAt: new Date(base), deletedAt: null }, data: { draft, updatedAt: now } });
     if (!count) throw new UserError("Someone else changed this page while you were editing. Reload to see their version.");
-    // Keep a copy from before this spell of editing, at most every ten minutes.
-    const recent = await tx.version.findFirst({
-      where: { entityType: "page", entityId: id, createdAt: { gt: new Date(now - SNAPSHOT_EVERY) } }, select: { id: true },
-    });
-    if (!recent) {
-      await keepVersion(tx, before, staffId, "Before editing");
+    if (await keepBeforeEditing(tx, { entityType: "page", entityId: id, staffId, data: contentOf(before) })) {
       await log(tx, staffId, "update", before, `Edited the page ${before.title}`);
-      const old = await tx.version.findMany({
-        where: { entityType: "page", entityId: id, label: "Before editing" }, orderBy: { createdAt: "desc" }, skip: KEEP_AUTOSAVES, select: { id: true },
-      });
-      if (old.length) await tx.version.deleteMany({ where: { id: { in: old.map((v) => v.id) } } });
     }
     return now.toISOString();
   });
@@ -103,7 +93,9 @@ export async function publishPage({ id, publishAt = null }, staffId) {
   const page = await pageOrFail(id);
   const data = parsePage(page.draft);
   const media = await prisma.media.findMany({ where: { id: { in: mediaIds(data.content) } } });
-  const problems = publishProblems(data, new Map(media.map((m) => [m.id, m])));
+  const sections = await prisma.section.findMany({ where: { id: { in: sharedIds(data.content) }, deletedAt: null } });
+  const byId = (rows) => new Map(rows.map((row) => [row.id, row]));
+  const problems = publishProblems(data, byId(media), byId(sections));
   if (problems.length) {
     throw new UserError(`Not published yet. ${problems.slice(0, 5).join(" ")}${problems.length > 5 ? ` And ${problems.length - 5} more.` : ""}`);
   }

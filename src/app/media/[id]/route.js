@@ -30,12 +30,13 @@ export async function GET(request, { params }) {
     return new Response("Unknown size", { status: 400 });
   }
 
+  const png = query.get("format") === "png";
   let body = await readFile(media.storageKey);
   const isPdf = media.mimeType === "application/pdf";
-  if (!isPdf) body = await makeVariant(body, media, { width, ratio: RATIOS[ratioName] });
+  if (!isPdf) body = await makeVariant(body, media, { width, ratio: RATIOS[ratioName], png });
   return new Response(body, {
     headers: {
-      "Content-Type": media.mimeType,
+      "Content-Type": png && !isPdf ? "image/png" : media.mimeType,
       "Content-Length": String(body.length),
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",

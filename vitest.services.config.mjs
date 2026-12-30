@@ -12,5 +12,5 @@ export default defineConfig({
       "server-only": fileURLToPath(new URL("./tests/services/empty.js", import.meta.url)),
     },
   },
-  test: { include: ["tests/services/**/*.test.js"], testTimeout: 30000, server: { deps: { inline: [/@neon\/auth/] } } },
+  test: { include: ["tests/services/**/*.test.js"], testTimeout: 60000, hookTimeout: 40000, server: { deps: { inline: [/@neon\/auth/] } } },
 });

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SitePage } from "@/components/blocks/site-page";
-import { mediaIds } from "@/lib/blocks/data";
-import { getLiveMedia, getLivePage } from "@/lib/pages";
+import { getLivePage } from "@/lib/pages";
+import { getLiveParts } from "@/lib/sections";
 
 export async function generateMetadata() {
   const page = await getLivePage("/");
@@ -12,5 +12,5 @@ export async function generateMetadata() {
 export default async function HomePage() {
   const page = await getLivePage("/");
   if (!page?.data) notFound();
-  return <SitePage title={page.title} data={page.data} media={await getLiveMedia(mediaIds(page.data.content))} />;
+  return <SitePage title={page.title} data={page.data} {...await getLiveParts(page.data.content)} />;
 }

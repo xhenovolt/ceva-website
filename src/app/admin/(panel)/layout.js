@@ -5,9 +5,12 @@ import { can, ROLE_LABELS } from "@/lib/permissions";
 const LINKS = [
   { href: "/admin", label: "Dashboard", needs: "admin.view" },
   { href: "/admin/pages", label: "Pages", needs: "admin.view" },
+  { href: "/admin/sections", label: "Shared sections", needs: "admin.view" },
   { href: "/admin/media", label: "Media", needs: "admin.view" },
   { href: "/admin/menus", label: "Menus", needs: "menu.manage" },
+  { href: "/admin/announcement", label: "Announcement", needs: "content.publish" },
   { href: "/admin/theme", label: "Theme", needs: "theme.manage" },
+  { href: "/admin/brand", label: "Logo and icon", needs: "theme.manage" },
   { href: "/admin/settings", label: "Site settings", needs: "settings.manage" },
   { href: "/admin/staff", label: "Staff", needs: "user.manage" },
   { href: "/admin/activity", label: "Activity log", needs: "audit.view" },

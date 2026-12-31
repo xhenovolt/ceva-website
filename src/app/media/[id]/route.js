@@ -4,6 +4,7 @@ import { isPublic, RATIOS, WIDTHS } from "@/lib/media/rules";
 import { readFile } from "@/lib/media/store";
 import { prisma } from "@/lib/prisma";
 
+const OTHER = { png: "image/png", jpg: "image/jpeg" };
 const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
 async function isStaff() {
@@ -30,13 +31,14 @@ export async function GET(request, { params }) {
     return new Response("Unknown size", { status: 400 });
   }
 
-  const png = query.get("format") === "png";
+  // Some apps cannot show WebP, so they ask for one of these.
+  const format = Object.hasOwn(OTHER, query.get("format") ?? "") ? query.get("format") : null;
   let body = await readFile(media.storageKey);
   const isPdf = media.mimeType === "application/pdf";
-  if (!isPdf) body = await makeVariant(body, media, { width, ratio: RATIOS[ratioName], png });
+  if (!isPdf) body = await makeVariant(body, media, { width, ratio: RATIOS[ratioName], format });
   return new Response(body, {
     headers: {
-      "Content-Type": png && !isPdf ? "image/png" : media.mimeType,
+      "Content-Type": format && !isPdf ? OTHER[format] : media.mimeType,
       "Content-Length": String(body.length),
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",

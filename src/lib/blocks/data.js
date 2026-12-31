@@ -129,6 +129,12 @@ function refIds(content, kind) {
   walkFields(content, (value, f) => { if (f.kind === kind && value) ids.add(value.id); });
   return [...ids];
 }
+/** Pictures in the parts of a page that visitors see, in order. */
+export function shownPictures(content) {
+  const ids = new Set();
+  walkFields(content, (value, f) => { if (f.kind === "image" && value) ids.add(value.id); }, { skipHidden: true });
+  return [...ids];
+}
 /** Shared sections a page shows. */
 export const sharedIds = (content) => refIds(content, "shared");
 /** Forms a page shows, not counting those inside shared sections. */

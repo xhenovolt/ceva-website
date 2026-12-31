@@ -1,7 +1,7 @@
 /** Rules shared by the server and the admin screens. No secrets or server code here. */
 
 export const WIDTHS = [320, 640, 960, 1280, 1920];
-export const RATIOS = { "1x1": 1, "4x3": 4 / 3, "16x9": 16 / 9, "3x4": 3 / 4 };
+export const RATIOS = { "1x1": 1, "4x3": 4 / 3, "16x9": 16 / 9, "3x4": 3 / 4, share: 1200 / 630 };
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
 
 export const CONSENT_LABELS = {

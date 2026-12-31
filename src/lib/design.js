@@ -8,7 +8,7 @@ import { iconUrl } from "./media/rules";
 import { loadMedia } from "./pages";
 import { prisma } from "./prisma";
 import { siteSettingsSchema } from "./settings";
-import { PRESETS, themeSchema, themeToCss } from "./theme";
+import { deepOf, PRESETS, themeSchema, themeToCss } from "./theme";
 
 export const STALE = "Someone else published a change while you were working. Reload to see it, then make your change again.";
 const KEEP_VERSIONS = 50;
@@ -193,5 +193,5 @@ export async function getTheme() {
   cacheTag("theme");
   cacheLife("days");
   const tokens = liveTheme(await prisma.theme.findUnique({ where: { seedKey: "live" } }));
-  return { css: themeToCss(tokens), header: tokens.header, footer: tokens.footer };
+  return { css: themeToCss(tokens), header: tokens.header, footer: tokens.footer, deep: deepOf(tokens.mode === "dark" ? tokens.dark : tokens.colors) };
 }

@@ -46,9 +46,12 @@ export function cropBox({ width, height, focalX, focalY }, ratio) {
 }
 
 /** Makes a resized, optionally cropped, copy of a stored image. */
-export function makeVariant(input, media, { width, ratio, png }) {
+export function makeVariant(input, media, { width, ratio, format }) {
   let image = sharp(input, LIMITS);
   if (ratio) image = image.extract(cropBox(media, ratio));
   image = image.resize({ width, withoutEnlargement: true });
-  return (png ? image.png() : image.webp({ quality: 76 })).toBuffer();
+  if (format === "png") return image.png().toBuffer();
+  // JPG has no see-through parts, so those become white.
+  if (format === "jpg") return image.flatten({ background: "#ffffff" }).jpeg({ quality: 80 }).toBuffer();
+  return image.webp({ quality: 76 }).toBuffer();
 }

@@ -50,6 +50,8 @@ describe("cropping", () => {
     expect(cropBox({ width: 500, height: 1000, focalX: 0, focalY: 0 }, 16 / 9)).toEqual({ left: 0, top: 0, width: 500, height: 281 });
   });
   it("makes the requested size", async () => {
+    const [jpg, png] = await Promise.all(["jpg", "png"].map(async (format) => makeVariant(await jpeg().toBuffer(), { width: 1000, height: 600, focalX: 0.5, focalY: 0.5 }, { width: 1280, ratio: 1200 / 630, format })));
+    expect([jpg[0], png[1]]).toEqual([0xff, 0x50]);
     const out = await makeVariant(await jpeg().toBuffer(), { width: 1000, height: 600, focalX: 0.5, focalY: 0.5 }, { width: 320, ratio: 1 });
     expect(await sharp(out).metadata()).toMatchObject({ width: 320, height: 320, format: "webp" });
   });

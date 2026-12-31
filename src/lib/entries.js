@@ -189,5 +189,5 @@ export async function getLiveEntry(type, slug) {
     return null;
   }
   cacheLife("days");
-  return { type, ...published(entry) };
+  return { type, publishedAt: entry.publishedAt.toISOString(), ...published(entry) };
 }

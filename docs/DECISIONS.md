@@ -70,3 +70,6 @@
 | 66 | Search engines get the production domain that Vercel reports | It follows when cevacdo.org moves, with no new setting to keep |
 | 67 | Privacy and child safeguarding are drafts, with each gap marked in the text | They describe what the website really does; the promises are CEVA's to agree, after a legal review |
 | 68 | A page, shared section or entry whose words include "Needs content from CEVA" cannot be published | Unfinished text never reaches visitors by accident |
+| 69 | A shared link shows the page's first approved picture that is at least 600 px wide, or else a card with its title, the emblem and the theme colours | Nothing extra for staff to do, and a photo without consent can never be used |
+| 70 | Cards at `/share/…` only show titles of live pages, as small JPGs | Nobody can use the website to make a picture with their own words, and WhatsApp skips large files |
+| 71 | Google is told facts only from details staff filled in: CEVA itself, the way to each page, news, stories and events | No unconfirmed phone number or address, and no person's name, is given out this way |

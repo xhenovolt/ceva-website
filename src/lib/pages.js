@@ -10,7 +10,7 @@ import { prisma } from "./prisma";
 import { keepBeforeEditing, keepVersion as addVersion } from "./versions";
 
 /** Addresses the website itself needs. */
-const RESERVED = /^\/(admin|api|media|_next)(\/|$)/;
+const RESERVED = /^\/(admin|api|media|share|_next)(\/|$)/;
 const PATH = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
 
 export function checkPath(path) {

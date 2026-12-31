@@ -198,7 +198,7 @@ const PAIRS = [
 const OUTLINE_PAIRS = [["donate", "background", "Text on the outlined donate button"]];
 
 /** The footer and the deep gradient. At night full-strength colours would glare, so they are toned down. */
-const deepOf = (colors) => (isDark(colors)
+export const deepOf = (colors) => (isDark(colors)
   ? { from: mix(colors.primary, colors.background, 0.22), to: mix(colors.donate, colors.background, 0.22), on: colors.foreground }
   : { from: colors.primary, to: colors.donate, on: colors.onPrimary });
 

@@ -1,5 +1,5 @@
 /* Public page styles. Every colour, font and radius comes from the active theme. */
-.site { background: var(--c-background); color: var(--c-foreground); font-family: var(--f-body); font-size: calc(1.0625rem * var(--text-scale)); line-height: 1.6; flex: 1; width: 100%; overflow-wrap: break-word; }
+.site { color-scheme: var(--scheme); background: var(--c-background); color: var(--c-foreground); font-family: var(--f-body); font-size: calc(1.0625rem * var(--text-scale)); line-height: 1.6; flex: 1; width: 100%; overflow-wrap: break-word; }
 .site h1, .site h2, .site h3, .site h4 { font-family: var(--f-heading); font-weight: 700; line-height: 1.15; text-wrap: balance; }
 .site h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.75rem); letter-spacing: -0.015em; }
 .site h2 { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem); margin-bottom: 1rem; }
@@ -22,7 +22,7 @@
 .b-bg-accent { background: var(--c-accent); color: var(--c-on-accent); }
 /* Gradients mix theme colours only. Both ends of the deep one are checked for contrast. */
 .b-bg-glow { background: radial-gradient(60rem 30rem at 85% 0%, color-mix(in oklab, var(--c-accent) 26%, var(--c-background)), transparent 70%), linear-gradient(160deg, color-mix(in oklab, var(--c-primary) 9%, var(--c-background)), var(--c-background) 70%); }
-.b-bg-dusk { background: linear-gradient(120deg, var(--c-primary) 35%, var(--c-donate)); color: var(--c-on-primary); }
+.b-bg-dusk { background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); color: var(--c-on-deep); }
 .site :is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) a:not(.b-button-main, .b-button-donate) { color: inherit; }
 .site :is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) :focus-visible { outline-color: currentColor; }
 @media (max-width: 47.99rem) { .b-show-desktop { display: none; } }
@@ -126,7 +126,7 @@
 
 .b-slide { display: grid; height: 100%; grid-template-rows: auto 1fr; }
 .site .b-slide img { border-radius: 0; aspect-ratio: 16 / 9; object-fit: cover; }
-.b-slide-words { display: grid; gap: 1rem; align-content: center; justify-items: start; padding: 2rem 1.5rem; background: linear-gradient(120deg, var(--c-primary) 35%, var(--c-donate)); color: var(--c-on-primary); text-align: left; }
+.b-slide-words { display: grid; gap: 1rem; align-content: center; justify-items: start; padding: 2rem 1.5rem; background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); color: var(--c-on-deep); text-align: left; }
 .b-slide-words h2 { margin: 0; font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem); }
 @media (min-width: 48rem) {
   .b-slide { grid-template: 1fr / 1fr; min-height: 32rem; }
@@ -190,7 +190,7 @@
 .b-entry-picture { margin-bottom: 2rem; }
 .b-entry-picture img { width: 100%; }
 
-.site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-primary); text-decoration: none; background: linear-gradient(120deg, var(--c-primary) 35%, var(--c-donate)); }
+.site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-deep); text-decoration: none; background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); }
 .site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .b-player-start > span { position: relative; padding: 0.6rem 1.35rem; border-radius: var(--button-radius); background: var(--c-background); color: var(--c-primary); font-weight: 700; }
 .site .b-card-partner img { width: auto; max-width: 12rem; max-height: 7rem; object-fit: contain; background: none; border-radius: 0; }

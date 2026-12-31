@@ -1,5 +1,7 @@
 /* Header and footer. Colours, fonts and corners come from the active theme. */
 html { scroll-padding-top: 6rem; }
+/* Only on the website itself, not in admin previews. */
+html:has(> body > .s-header) { background: var(--c-background); color-scheme: var(--scheme); }
 .s-content { display: flex; flex: 1; flex-direction: column; outline: none; }
 .s-skip { position: absolute; left: 1rem; top: -5rem; z-index: 60; padding: 0.75rem 1.25rem; background: var(--c-foreground); color: var(--c-background); font: 700 1rem var(--f-body); }
 .s-skip:focus { top: 1rem; }
@@ -71,7 +73,7 @@ html { scroll-padding-top: 6rem; }
 @media (max-width: 26rem) { .s-menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .s-menu { min-width: 2.75rem; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .s-link::after, .s-toggle svg { transition: none; } }
 
-.s-footer { background: linear-gradient(120deg, var(--c-primary) 35%, var(--c-donate)); color: var(--c-on-primary); font-family: var(--f-body); line-height: 1.5; }
+.s-footer { background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); color: var(--c-on-deep); font-family: var(--f-body); line-height: 1.5; }
 .s-footer-inner { display: grid; gap: 2.5rem; max-width: 88rem; margin-inline: auto; padding: 3.5rem 1.25rem 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); }
 .s-footer-name { font: 700 1.5rem/1.2 var(--f-heading); margin-bottom: 0.5rem; }
 .s-footer h2 { font: 700 1.1rem var(--f-heading); margin-bottom: 0.4rem; }

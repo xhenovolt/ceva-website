@@ -42,7 +42,7 @@ export async function getThemeWork(slot = "live") {
     prisma.theme.findMany({ where: { seedKey: null }, orderBy: { name: "asc" }, select: { id: true, name: true, tokens: true } }),
     getHistory("theme", slot, (data) => themeSchema.safeParse(data).data),
   ]);
-  return { tokens: liveTheme(row), base: stamp(row), saved: saved.filter((s) => themeSchema.safeParse(s.tokens).success), history };
+  return { tokens: liveTheme(row), base: stamp(row), saved: saved.flatMap((s) => { const tokens = themeSchema.safeParse(s.tokens).data; return tokens ? [{ ...s, tokens }] : []; }), history };
 }
 
 /** Puts a look on the website. `base` is the copy the person started from. */

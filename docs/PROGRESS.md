@@ -11,6 +11,7 @@
 - Page builder: 16 blocks, visual editor, autosave, preview, publishing, scheduling, history, redirects, trash.
 - CEVA's first 15 pages: 13 live, and Gallery and Donate as drafts. 18 photos imported as private.
 - Theme studio: looks, colours, fonts, shape, header and footer styles, live preview, contrast warnings, saved looks, history.
+- All 26 Tailwind palettes, ready mixed or mixed by hand, and a choice of light, dark or the visitor's device.
 - Menu builder for the main menu, its button and the footer, with preview and history.
 - Page templates (six ready-made, or saved from any page), shared sections, logo and browser icon, and an announcement bar with start and end times.
 - Vercel: the build lists missing settings. See DEPLOYMENT.md.

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PALETTES } from "./palettes";
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i, "Use a colour like #1060B0");
 
@@ -22,21 +23,67 @@ export const COLOR_LABELS = {
   accent: "Highlight", onAccent: "Text on the highlight",
 };
 
+function luminance(color) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(color.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** WCAG contrast ratio between two #rrggbb colours. */
+export function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** `part` of colour `a` mixed into colour `b`. */
+function mix(a, b, part) {
+  const at = (color, i) => parseInt(color.slice(i, i + 2), 16);
+  return `#${[1, 3, 5].map((i) => Math.round(at(a, i) * part + at(b, i) * (1 - part)).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
+export const isDark = (colors) => luminance(colors.background) < 0.18;
+
+/** Works out night colours from day colours, keeping the same main, donate and highlight colours but lighter. */
+export function darkFrom(colors) {
+  if (isDark(colors)) return colors;
+  const background = mix(colors.primary, "#0B1017", 0.08);
+  const surface = mix(colors.primary, "#161D27", 0.1);
+  const lighter = (color) => {
+    let part = 1;
+    while (part > 0 && contrast(mix(color, "#FFFFFF", part), surface) < 5.5) part -= 0.05;
+    return mix(color, "#FFFFFF", Math.max(0, part));
+  };
+  return {
+    background, foreground: "#EEF2F6", surface, muted: "#A9B6C4", border: mix(colors.primary, "#2B3542", 0.12),
+    primary: lighter(colors.primary), onPrimary: background, donate: lighter(colors.donate), onDonate: background,
+    accent: lighter(colors.accent), onAccent: background,
+  };
+}
+
+export const MODES = { light: "Always light", dark: "Always dark", system: "Match each visitor’s device" };
+
+const colorsSchema = z.object({
+  background: hex,
+  foreground: hex,
+  surface: hex,
+  muted: hex,
+  border: hex,
+  primary: hex,
+  onPrimary: hex,
+  donate: hex,
+  onDonate: hex,
+  accent: hex,
+  onAccent: hex,
+});
+
+/** `colors` are the light colours and `dark` the night ones. Looks saved before there were two sets keep looking the same. */
 export const themeSchema = z.object({
   schemaVersion: z.literal(1),
-  colors: z.object({
-    background: hex,
-    foreground: hex,
-    surface: hex,
-    muted: hex,
-    border: hex,
-    primary: hex,
-    onPrimary: hex,
-    donate: hex,
-    onDonate: hex,
-    accent: hex,
-    onAccent: hex,
-  }),
+  mode: z.enum(Object.keys(MODES)).default("light"),
+  colors: colorsSchema,
+  dark: colorsSchema.optional(),
   headingFont: z.enum(Object.keys(FONTS)),
   bodyFont: z.enum(Object.keys(FONTS)),
   textScale: z.number().min(0.9).max(1.25),
@@ -46,10 +93,11 @@ export const themeSchema = z.object({
   button: z.enum(["solid", "outline", "pill"]),
   header: z.enum(["classic", "centered", "compact"]),
   footer: z.enum(["columns", "simple"]),
-});
+}).transform(({ mode, colors, dark, ...rest }) => ({ ...rest, mode, colors, dark: dark ?? darkFrom(colors) }));
 
 const base = {
   schemaVersion: 1,
+  mode: "light",
   headingFont: "humanist",
   bodyFont: "system",
   textScale: 1,
@@ -61,8 +109,39 @@ const base = {
   footer: "columns",
 };
 
+/**
+ * Builds light and night colours from Tailwind palettes. The shades are chosen so that every pair passes WCAG AA.
+ * @param {{ main: string, donate: string, accent: string, neutral: string }} names palette names
+ */
+export function fromPalettes({ main, donate, accent, neutral }) {
+  const grey = PALETTES[neutral];
+  const strong = (name, shades, against) => PALETTES[name][shades.find((shade) => against.every((color) => contrast(PALETTES[name][shade], color) >= 4.5)) ?? shades.at(-1)];
+  const day = [grey[50], grey[100], "#FFFFFF"];
+  const night = [grey[950], grey[900]];
+  const highlight = { accent: PALETTES[accent][400], onAccent: grey[950] };
+  return {
+    colors: {
+      background: "#FFFFFF", foreground: grey[900], surface: grey[100], muted: grey[600], border: grey[200],
+      primary: strong(main, [600, 700, 800, 900], day), onPrimary: "#FFFFFF", donate: strong(donate, [600, 700, 800, 900], day), onDonate: "#FFFFFF", ...highlight,
+    },
+    dark: {
+      background: grey[950], foreground: grey[100], surface: grey[900], muted: grey[400], border: grey[700],
+      primary: strong(main, [400, 300, 200], night), onPrimary: grey[950], donate: strong(donate, [400, 300, 200], night), onDonate: grey[950], ...highlight,
+    },
+  };
+}
+
+/** A ready-made mix for each Tailwind colour: [main, donate, highlight, grey]. */
+export const MIXES = [
+  ["red", "orange", "amber", "stone"], ["orange", "rose", "yellow", "stone"], ["amber", "red", "lime", "taupe"], ["yellow", "orange", "sky", "stone"],
+  ["lime", "orange", "yellow", "olive"], ["green", "amber", "yellow", "olive"], ["emerald", "orange", "amber", "zinc"], ["teal", "rose", "amber", "mist"],
+  ["cyan", "pink", "yellow", "slate"], ["sky", "rose", "amber", "slate"], ["blue", "pink", "amber", "slate"], ["indigo", "rose", "cyan", "gray"],
+  ["violet", "pink", "amber", "zinc"], ["purple", "fuchsia", "teal", "mauve"], ["fuchsia", "violet", "yellow", "mauve"], ["pink", "purple", "sky", "neutral"],
+  ["rose", "indigo", "amber", "neutral"],
+].map(([main, donate, accent, neutral]) => ({ main, donate, accent, neutral }));
+
 /** Colours come from the CEVA logo: blue lettering, magenta ring, yellow star, green book. */
-export const PRESETS = {
+export const PRESETS = Object.fromEntries(Object.entries({
   ceva: {
     name: "CEVA",
     tokens: {
@@ -88,29 +167,20 @@ export const PRESETS = {
   evening: {
     name: "Evening",
     tokens: {
-      ...base, headingFont: "rounded", button: "pill", radius: 1, header: "centered",
+      ...base, mode: "dark", headingFont: "rounded", button: "pill", radius: 1, header: "centered",
       colors: {
+        background: "#FBFCFD", foreground: "#10202F", surface: "#EAF1F7", muted: "#4A5C6D",
+        border: "#CAD7E2", primary: "#1D5C93", onPrimary: "#FFFFFF", donate: "#8A5300",
+        onDonate: "#FFFFFF", accent: "#F08BC0", onAccent: "#10202F",
+      },
+      dark: {
         background: "#10202F", foreground: "#F4F1E8", surface: "#1A3044", muted: "#B4C2CF",
         border: "#35506A", primary: "#8CC4F5", onPrimary: "#10202F", donate: "#F6C324",
         onDonate: "#10202F", accent: "#F08BC0", onAccent: "#10202F",
       },
     },
   },
-};
-
-function luminance(color) {
-  const [r, g, b] = [1, 3, 5].map((i) => {
-    const c = parseInt(color.slice(i, i + 2), 16) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** WCAG contrast ratio between two #rrggbb colours. */
-export function contrast(a, b) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
+}).map(([id, { name, tokens }]) => [id, { name, tokens: themeSchema.parse(tokens) }]));
 
 const PAIRS = [
   ["foreground", "background", "Text on the page background"],
@@ -121,16 +191,23 @@ const PAIRS = [
   ["primary", "surface", "Links on shaded sections"],
   ["onPrimary", "primary", "Text on main buttons"],
   ["onDonate", "donate", "Text on the donate button"],
-  ["onPrimary", "donate", "Text on the deep gradient"],
   ["onAccent", "accent", "Text on highlights"],
 ];
 
 /** Outlined buttons put their colour on the page background. */
 const OUTLINE_PAIRS = [["donate", "background", "Text on the outlined donate button"]];
 
+/** The footer and the deep gradient. At night full-strength colours would glare, so they are toned down. */
+const deepOf = (colors) => (isDark(colors)
+  ? { from: mix(colors.primary, colors.background, 0.22), to: mix(colors.donate, colors.background, 0.22), on: colors.foreground }
+  : { from: colors.primary, to: colors.donate, on: colors.onPrimary });
+
 /** Lists colour pairs that fail WCAG AA (4.5:1). */
 export function contrastWarnings(colors, button) {
-  return [...PAIRS, ...(button === "outline" ? OUTLINE_PAIRS : [])].map(([fg, bg, label]) => ({ label, ratio: contrast(colors[fg], colors[bg]) }))
+  const { from, to, on } = deepOf(colors);
+  const checks = [...PAIRS, ...(button === "outline" ? OUTLINE_PAIRS : [])].map(([fg, bg, label]) => ({ label, ratio: contrast(colors[fg], colors[bg]) }));
+  checks.push({ label: "Text on the footer and deep gradient", ratio: Math.min(contrast(on, from), contrast(on, to)) });
+  return checks
     .filter((p) => p.ratio < 4.5)
     .map((p) => ({ ...p, ratio: Math.floor(p.ratio * 100) / 100 }));
 }
@@ -141,12 +218,18 @@ const SHADOWS = {
   strong: "0 8px 28px rgb(0 0 0 / 0.18)",
 };
 
+function colorVars(colors) {
+  const { from, to, on } = deepOf(colors);
+  return [
+    ...Object.entries(colors).map(([k, v]) => `--c-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${v}`),
+    `--c-deep-from:${from}`, `--c-deep-to:${to}`, `--c-on-deep:${on}`, `--scheme:${isDark(colors) ? "dark" : "light"}`,
+  ];
+}
+
 /** Turns validated tokens into CSS variables. The studio passes a stronger selector, to win over the live look. */
 export function themeToCss(tokens, selector = ":root") {
   const t = themeSchema.parse(tokens);
-  const vars = Object.entries(t.colors).map(
-    ([k, v]) => `--c-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${v}`,
-  );
+  const vars = colorVars(t.mode === "dark" ? t.dark : t.colors);
   vars.push(
     `--f-heading:${FONTS[t.headingFont]}`,
     `--f-body:${FONTS[t.bodyFont]}`,
@@ -164,5 +247,6 @@ export function themeToCss(tokens, selector = ":root") {
       `--button-${name}-line:${outline ? `var(--c-${name})` : "transparent"}`,
     );
   }
-  return `${selector}{${vars.join(";")}}`;
+  const night = t.mode === "system" ? `@media (prefers-color-scheme:dark){${selector}{${colorVars(t.dark).join(";")}}}` : "";
+  return `${selector}{${vars.join(";")}}${night}`;
 }

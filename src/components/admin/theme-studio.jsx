@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { deleteLook, publishTheme, saveLook } from "@/app/admin/(editor)/theme/actions";
-import { COLOR_LABELS, contrastWarnings, FONT_LABELS, FONTS, PRESETS, themeSchema, themeToCss } from "@/lib/theme";
+import { HUES, NEUTRALS, PALETTES } from "@/lib/palettes";
+import { COLOR_LABELS, contrastWarnings, darkFrom, FONT_LABELS, FONTS, fromPalettes, MIXES, MODES, PRESETS, themeSchema, themeToCss } from "@/lib/theme";
 import { attempt, HistoryList, StudioBar, useUnsaved } from "./studio";
 import { inputClass, quietButton } from "./styles";
 
@@ -29,10 +30,43 @@ function Group({ title, open, children }) {
   );
 }
 
-function Swatches({ colors }) {
+const ROLES = [["main", "Main colour", HUES], ["donate", "Donate colour", HUES], ["accent", "Highlight", HUES], ["neutral", "Greys", NEUTRALS]];
+const title = (name) => name[0].toUpperCase() + name.slice(1);
+const sameColors = (tokens, made) => same(tokens.colors, made.colors) && same(tokens.dark, made.dark);
+
+/** Every Tailwind palette, ready mixed or one choice at a time. The fonts and shape stay as they are. */
+function Palettes({ tokens, onChange }) {
+  const [mix, setMix] = useState(() => MIXES.find((m) => sameColors(tokens, fromPalettes(m))) ?? MIXES.find((m) => m.main === "blue"));
+  const choose = (next) => { setMix(next); onChange(fromPalettes(next)); };
+  const active = sameColors(tokens, fromPalettes(mix));
+  return (
+    <>
+      <ul className="grid grid-cols-2 gap-2">
+        {MIXES.map((m) => {
+          const { colors } = fromPalettes(m);
+          return <li key={m.main}><button type="button" aria-pressed={active && same(m, mix)} onClick={() => choose(m)} className={`${quietButton} flex w-full items-center justify-between gap-2 text-left`}>{title(m.main)}<Swatches colors={colors} names={["primary", "donate", "accent"]} /></button></li>;
+        })}
+      </ul>
+      <p className="font-semibold">Or mix your own</p>
+      {ROLES.map(([role, label, names]) => (
+        <fieldset key={role}>
+          <legend className="mb-1">{label}: {active ? title(mix[role]) : "not from a palette"}</legend>
+          <div className="flex flex-wrap gap-1">
+            {names.map((name) => (
+              <button key={name} type="button" title={title(name)} aria-label={`${label}: ${title(name)}`} aria-pressed={active && mix[role] === name} onClick={() => choose({ ...mix, [role]: name })}
+                className="h-9 w-9 cursor-pointer rounded border-2 border-white outline outline-1 outline-slate-300 focus-visible:outline-3 focus-visible:outline-blue-700 aria-pressed:outline-3 aria-pressed:outline-slate-900" style={{ background: PALETTES[name][role === "accent" ? 400 : 600] }} />
+            ))}
+          </div>
+        </fieldset>
+      ))}
+    </>
+  );
+}
+
+function Swatches({ colors, names = ["background", "primary", "donate", "accent"] }) {
   return (
     <span aria-hidden="true" className="flex overflow-hidden rounded border border-slate-400">
-      {["background", "primary", "donate", "accent"].map((name) => <span key={name} className="h-6 w-6" style={{ background: colors[name] }} />)}
+      {names.map((name) => <span key={name} className="h-6 w-6" style={{ background: colors[name] }} />)}
     </span>
   );
 }
@@ -55,7 +89,7 @@ function ColorField({ name, value, onChange }) {
 }
 
 /** Shows the real website, with the look being edited laid over it. */
-function Preview({ tokens, pages }) {
+function Preview({ tokens, pages, view, onView }) {
   const box = useRef(null);
   const frame = useRef(null);
   const [device, setDevice] = useState("Computer");
@@ -71,7 +105,7 @@ function Preview({ tokens, pages }) {
       style.id = "studio-look";
       doc.head.append(style);
     }
-    style.textContent = themeToCss(tokens, ":root:root");
+    style.textContent = themeToCss({ ...tokens, mode: view }, ":root:root");
     doc.querySelector(".s-header")?.setAttribute("data-look", tokens.header);
     doc.querySelector(".s-footer")?.setAttribute("data-look", tokens.footer);
   }
@@ -96,6 +130,11 @@ function Preview({ tokens, pages }) {
         <span role="group" aria-label="Screen size" className="flex gap-2">
           {Object.keys(DEVICES).map((name) => <button key={name} type="button" aria-pressed={device === name} onClick={() => setDevice(name)} className={quietButton}>{name}</button>)}
         </span>
+        {tokens.mode === "system" && (
+          <span role="group" aria-label="Light or dark" className="flex gap-2">
+            {[["light", "Light"], ["dark", "Dark"]].map(([key, words]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => onView(key)} className={quietButton}>{words}</button>)}
+          </span>
+        )}
       </div>
       <div ref={box} className="relative flex-1 overflow-hidden">
         <iframe ref={frame} title="The website with this look" src={path} onLoad={apply} className="absolute top-0 origin-top-left bg-white shadow-lg" style={{ width, height: size.height / scale, left: Math.max(0, (size.width - width * scale) / 2), transform: `scale(${scale})` }} />
@@ -111,13 +150,17 @@ export function ThemeStudio({ work, pages }) {
   const [name, setName] = useState("");
   const [state, setState] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [chosenView, setView] = useState("light");
   const dirty = !same(tokens, live.tokens);
   useUnsaved(dirty);
 
   const change = (part) => { setTokens((now) => ({ ...now, ...part })); setState(null); };
   // Reading through the schema puts the settings in one order, so comparing is safe.
   const open = (look) => { setTokens(themeSchema.parse(look)); setState(null); };
-  const warnings = contrastWarnings(tokens.colors, tokens.button);
+  const view = tokens.mode === "system" ? chosenView : tokens.mode;
+  // Only the colours visitors can see need checking and editing.
+  const sets = [["colors", "Light colours", "light"], ["dark", "Dark colours", "dark"]].filter(([, , mode]) => tokens.mode === "system" || tokens.mode === mode);
+  const warnings = sets.flatMap(([key, label]) => contrastWarnings(tokens[key], tokens.button).map((w) => ({ ...w, label: sets.length > 1 ? `${label}: ${w.label.toLowerCase()}` : w.label })));
 
   async function run(work_) {
     setBusy(true);
@@ -160,19 +203,32 @@ export function ThemeStudio({ work, pages }) {
               </div>
             )}
           </div>
-          <Group title="Start from a look" open>
+          <Group title="Light or dark" open>
+            <div role="radiogroup" aria-label="Light or dark" className="space-y-1">
+              {Object.entries(MODES).map(([mode, words]) => (
+                <label key={mode} className="flex min-h-11 items-center gap-3">
+                  <input suppressHydrationWarning type="radio" name="mode" className="size-5" checked={tokens.mode === mode} onChange={() => change({ mode })} />{words}
+                </label>
+              ))}
+            </div>
+          </Group>
+          <Group title="Tailwind palettes" open><Palettes tokens={tokens} onChange={change} /></Group>
+          <Group title="Start from a look">
             <ul className="space-y-2">
               {looks.map((look) => (
                 <li key={look.id} className="flex items-center gap-2">
-                  <button type="button" aria-pressed={same(themeSchema.parse(look.tokens), tokens)} onClick={() => open(look.tokens)} className={`${quietButton} flex flex-1 items-center justify-between gap-3 text-left`}>{look.name}<Swatches colors={look.tokens.colors} /></button>
+                  <button type="button" aria-pressed={same(themeSchema.parse(look.tokens), tokens)} onClick={() => open(look.tokens)} className={`${quietButton} flex flex-1 items-center justify-between gap-3 text-left`}>{look.name}<Swatches colors={look.tokens.mode === "dark" ? look.tokens.dark : look.tokens.colors} /></button>
                   {!look.builtIn && <button type="button" className="min-h-11 px-2 text-red-800 underline" onClick={() => remove(look)} aria-label={`Delete ${look.name}`}>Delete</button>}
                 </li>
               ))}
             </ul>
           </Group>
-          <Group title="Colours" open>
-            {Object.keys(COLOR_LABELS).map((key) => <ColorField key={key} name={key} value={tokens.colors[key]} onChange={(value) => change({ colors: { ...tokens.colors, [key]: value } })} />)}
-          </Group>
+          {sets.map(([key, label]) => (
+            <Group key={key} title={label}>
+              {key === "dark" && <button type="button" className={quietButton} onClick={() => change({ dark: darkFrom(tokens.colors) })}>Make these from the light colours</button>}
+              {Object.keys(COLOR_LABELS).map((name) => <ColorField key={name} name={name} value={tokens[key][name]} onChange={(value) => change({ [key]: { ...tokens[key], [name]: value } })} />)}
+            </Group>
+          ))}
           <Group title="Fonts and text">
             {[["headingFont", "Headings"], ["bodyFont", "Text"]].map(([key, label]) => (
               <fieldset key={key}>
@@ -209,7 +265,7 @@ export function ThemeStudio({ work, pages }) {
           </Group>
           <Group title="Published before"><HistoryList history={work.history} onOpen={open} /></Group>
         </div>
-        <Preview tokens={tokens} pages={pages} />
+        <Preview tokens={tokens} pages={pages} view={view} onView={setView} />
       </div>
     </div>
   );

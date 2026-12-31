@@ -58,3 +58,6 @@
 | 54 | The activity log keeps only the last four characters of changed details | Enough to recognise a change without spreading account numbers |
 | 55 | Until email works, changes to donation details show on every Super Admin's dashboard for a week | The brief asks for an email, which needs an email sending account |
 | 56 | Password-testing calls and oddly written addresses are refused by the sign-in proxy | Tries are always counted, and closed sign-up cannot be reached with an encoded slash |
+| 57 | Tailwind palettes come from the installed tailwindcss package (MIT), as fixed colour codes in `src/lib/palettes.js` | All 26 official palettes, with nothing loaded from another website |
+| 58 | Every look has light and dark colours, and an Admin chooses light, dark or the visitor's device | Works with CSS alone, so pages never flash the wrong colours |
+| 59 | At night the footer and deep gradient are toned down | Full-strength colours glare on a dark page |

@@ -65,3 +65,6 @@
 | 61 | Each staff member picks light, dark or device colours and a wide or narrow menu, kept in cookies for `/admin` only | The first paint is already right, and the public website is not affected |
 | 62 | Admin colours are named variables in `globals.css`, with a contrast test for light and dark | One place to change, and text stays readable |
 | 63 | Dashboard numbers and the chart come only from the database; the page editor stays light | No made-up figures, and the Puck editor has no dark version |
+| 64 | An old address leads to the first live page in its list, and only the intended page gets a permanent redirect | Donate and Gallery are still drafts. Browsers and Google remember a permanent redirect, so a stand-in must be temporary |
+| 65 | The old profile PDF's address leads to About for now | The file names an unconfirmed phone number and address, a second email address, and partners who have not agreed to be named |
+| 66 | Search engines get the production domain that Vercel reports | It follows when cevacdo.org moves, with no new setting to keep |

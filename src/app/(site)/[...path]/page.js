@@ -5,6 +5,7 @@ import { COLLECTIONS, readEntryPath } from "@/lib/collections";
 import { fileIds, getLiveEntry } from "@/lib/entries";
 import { getLiveMedia, getLivePage, getLivePaths } from "@/lib/pages";
 import { getLiveParts } from "@/lib/sections";
+import { siteUrl } from "@/lib/site-url";
 
 // The whole page is made before the answer is sent and then kept, so missing and moved
 // pages get a real 404 or redirect. Publishing refreshes it through its cache tags.
@@ -29,7 +30,7 @@ async function find(params) {
 export async function generateMetadata({ params }) {
   const page = await find(params);
   if (!page?.data) return {};
-  return { title: page.seo.title || `${page.title} | CEVA`, description: page.seo.description || page.data.summary || undefined };
+  return { title: page.seo.title || `${page.title} | CEVA`, description: page.seo.description || page.data.summary || undefined, alternates: { canonical: `${siteUrl()}/${(await params).path.join("/")}` } };
 }
 
 export default async function PublicPage({ params }) {

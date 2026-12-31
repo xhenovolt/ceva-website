@@ -19,10 +19,11 @@
 - Collections: news, events, stories, volunteer roles and jobs, team and board, projects and campaigns, photo albums, videos, partners, testimonials, impact numbers, questions, documents. Topics. Drafts, scheduling, history, trash, search, bulk actions, own addresses with redirects, and a block that lists them on any page.
 - Donations: bank and PayPal details that only a Super Admin can change, with their password. Nothing shows until someone confirms checking it. A "Ways to give" block, a log of every change, and a warning on Super Admins' dashboards for a week.
 - Admin redesign: grouped side menu with icons, top bar, light, dark or device colours, a dashboard with real counts and messages per week, and cards, badges and tabs on every screen.
+- Every old `.html` address leads to its new page. `sitemap.xml`, `robots.txt` and canonical addresses for search engines.
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 
-**Next:** old links, sitemap and the rest of Phase 5; email alerts and newsletter once there is an email account. Match the xhenvolt look once screenshots arrive.
+**Next:** the rest of Phase 5 (social images, structured data, redirect manager); email alerts and newsletter once there is an email account. Match the xhenvolt look once screenshots arrive.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.

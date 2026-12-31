@@ -5,6 +5,7 @@ import { formIds, mediaIds, parsePage, publishProblems, sharedIds } from "./bloc
 import { readEntryPath } from "./collections";
 import { UserError } from "./errors";
 import { isPublic } from "./media/rules";
+import { leadOldAddress } from "./old-addresses";
 import { prisma } from "./prisma";
 import { keepBeforeEditing, keepVersion as addVersion } from "./versions";
 
@@ -178,7 +179,8 @@ export async function getLivePage(path) {
   // A page may be waiting for its time, so look again soon.
   cacheLife("minutes");
   const redirect = await prisma.redirect.findUnique({ where: { from: path } });
-  return redirect && { redirect: redirect.to, permanent: redirect.permanent };
+  if (redirect) return { redirect: redirect.to, permanent: redirect.permanent };
+  return leadOldAddress(path, getLivePage);
 }
 
 /** Addresses to prepare when the website is built. The home page has its own route. */

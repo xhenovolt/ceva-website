@@ -34,4 +34,6 @@ If one is missing, the build log lists every missing name. Never paste values in
 
 - The online site and a computer with the same `.env.local` share one database. A change published in one appears in the other's database at once, though the other may show its saved copy for a while.
 - Vercel refuses uploads above about 4.5 MB. Large photos are made smaller before they are sent, but bigger PDFs will not go through.
-- `cevacdo.org` still points to the old website. Moving it is a separate step, and must keep the email records (MX, SPF and DKIM) as they are.
+- `cevacdo.org` still points to the old hosting. Moving it is a separate step, and must keep the email records (MX, SPF and DKIM) as they are.
+- The sitemap, `robots.txt` and the "canonical" address of each page use the production domain Vercel reports. After adding `cevacdo.org`, redeploy so they change to it. Then add the site in Google Search Console and submit `https://cevacdo.org/sitemap.xml`.
+- Every address of the old website leads to a page of the new one. The list is in `src/lib/old-addresses.js`.

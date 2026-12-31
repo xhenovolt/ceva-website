@@ -1,5 +1,5 @@
 import { AccessError, requireStaff } from "@/lib/auth/staff";
-import { whyPrivate } from "@/lib/media/rules";
+import { toChoice } from "@/lib/media/rules";
 import { prisma } from "@/lib/prisma";
 
 /** Files for the picker in the page editor. Staff only. */
@@ -19,7 +19,5 @@ export async function GET(request) {
     },
     orderBy: { createdAt: "desc" }, take: 60,
   });
-  return Response.json(files.map((m) => ({
-    id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, v: m.updatedAt.getTime(), problem: whyPrivate(m),
-  })), { headers: { "Cache-Control": "no-store" } });
+  return Response.json(files.map(toChoice), { headers: { "Cache-Control": "no-store" } });
 }

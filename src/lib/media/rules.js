@@ -11,6 +11,9 @@ export const CONSENT_LABELS = {
   NOT_NEEDED: "Nobody can be recognised",
 };
 
+/** What someone can choose while adding a picture. Refusing is done in the media library. */
+export const CONSENT_CHOICES = { UNCONFIRMED: CONSENT_LABELS.UNCONFIRMED, CONFIRMED: CONSENT_LABELS.CONFIRMED, NOT_NEEDED: CONSENT_LABELS.NOT_NEEDED };
+
 /**
  * The single rule for what visitors may see. An image needs a description, and
  * consent that is either on file or not needed. Anything else stays private.
@@ -31,6 +34,11 @@ export function whyPrivate(media) {
   if (media.consent === "UNCONFIRMED") todo.push("a consent decision");
   return `It needs ${todo.join(" and ")}.`;
 }
+
+/** What the picture chooser knows about a file. */
+export const toChoice = (m) => ({
+  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED",
+});
 
 /** The browser icon: a small square PNG, which every browser can show. */
 export const iconUrl = ({ id, v }) => `${mediaUrl(id, { w: 320, ratio: "1x1", v })}&format=png`;

@@ -5,7 +5,7 @@ import { z } from "zod";
 import { runStaffAction } from "@/lib/admin/action";
 import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/errors";
-import { CONSENT_LABELS } from "@/lib/media/rules";
+import { CONSENT_CHOICES, CONSENT_LABELS, toChoice } from "@/lib/media/rules";
 import { findUses } from "@/lib/media/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -22,25 +22,50 @@ const detailsSchema = z.object({
   consent: z.enum(Object.keys(CONSENT_LABELS)).optional(),
 });
 
+/** Changes one file, and records who decided about consent. */
+async function changeMedia(tx, mediaId, { consent, ...input }, staff) {
+  const media = await tx.media.findFirst({ where: { id: mediaId, deletedAt: null } });
+  if (!media) throw new UserError("That file is no longer in the library.");
+  const changesConsent = consent && consent !== media.consent;
+  if (changesConsent && !can(staff.role, "media.manage")) throw new UserError("Only an Editor or above can change consent.");
+  const saved = await tx.media.update({
+    where: { id: mediaId },
+    data: { ...input, ...(changesConsent && { consent, hasPeople: consent !== "NOT_NEEDED" }) },
+  });
+  await audit({
+    staffId: staff.id, action: changesConsent ? "consent" : "update", entityType: "media", entityId: mediaId,
+    summary: changesConsent ? `Set consent for ${media.filename} to “${CONSENT_LABELS[consent]}”` : `Edited ${media.filename}`,
+    detail: changesConsent ? { before: media.consent, after: consent } : undefined,
+  }, tx);
+  return saved;
+}
+
+const describeSchema = z.object({
+  items: z.array(z.object({ id, alt: z.string().trim().min(3, "Describe each picture in a few words.").max(250, "Keep the description under 250 characters.") })).min(1).max(40),
+  consent: z.enum(Object.keys(CONSENT_CHOICES)),
+});
+
+/** Finishes pictures while they are being placed on a page. “Not confirmed yet” leaves an earlier decision as it was. */
+export async function describeMedia(input) {
+  return runStaffAction("media.upload", describeSchema, input, async ({ items, consent }, staff) => {
+    const files = await prisma.$transaction(async (tx) => {
+      const saved = [];
+      for (const item of items) {
+        const before = await tx.media.findFirst({ where: { id: item.id, deletedAt: null }, select: { consent: true } });
+        if (before?.consent === "REFUSED") throw new UserError("Consent was refused for one of these pictures. Open it in the media library first.");
+        saved.push(await changeMedia(tx, item.id, { alt: item.alt, ...(consent !== "UNCONFIRMED" && { consent }) }, staff));
+      }
+      return saved;
+    }, { timeout: 30_000 });
+    updateTag("media");
+    revalidatePath("/admin/media");
+    return { message: "Saved.", files: files.map(toChoice) };
+  });
+}
+
 export async function saveMedia(_previous, formData) {
-  return runStaffAction("media.upload", detailsSchema, formData, async ({ id: mediaId, consent, ...input }, staff) => {
-    const media = await prisma.media.findFirst({ where: { id: mediaId, deletedAt: null } });
-    if (!media) throw new UserError("That file is no longer in the library.");
-    const changesConsent = consent && consent !== media.consent;
-    if (changesConsent && !can(staff.role, "media.manage")) {
-      throw new UserError("Only an Editor or above can change consent.");
-    }
-    await prisma.$transaction(async (tx) => {
-      await tx.media.update({
-        where: { id: mediaId },
-        data: { ...input, ...(changesConsent && { consent, hasPeople: consent !== "NOT_NEEDED" }) },
-      });
-      await audit({
-        staffId: staff.id, action: changesConsent ? "consent" : "update", entityType: "media", entityId: mediaId,
-        summary: changesConsent ? `Set consent for ${media.filename} to “${CONSENT_LABELS[consent]}”` : `Edited ${media.filename}`,
-        detail: changesConsent ? { before: media.consent, after: consent } : undefined,
-      }, tx);
-    });
+  return runStaffAction("media.upload", detailsSchema, formData, async ({ id: mediaId, ...input }, staff) => {
+    await prisma.$transaction((tx) => changeMedia(tx, mediaId, input, staff));
     updateTag("media");
     revalidatePath("/admin/media");
     return "Saved.";

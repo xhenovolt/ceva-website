@@ -35,6 +35,7 @@ export default async function PageSettings({ params }) {
         </p>
         <p className="mt-3 flex flex-wrap gap-1">
           {can(staff.role, "content.draft") && <Link href={`/admin/pages/${id}/edit`} className="adm-btn adm-btn-soft">Edit page</Link>}
+          {can(staff.role, "content.draft") && <Link href={`/admin/pictures/${id}`} className="adm-btn adm-btn-soft">Change pictures</Link>}
           <Link href={`/admin/pages/${id}/preview`} className="adm-btn adm-btn-ghost">Preview draft</Link>
         </p>
       </div>

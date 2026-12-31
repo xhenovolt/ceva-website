@@ -37,6 +37,7 @@ export default async function PagesPage({ searchParams }) {
             ) : (
               <div className="flex flex-wrap gap-1">
                 {mayEdit && <Link href={`/admin/pages/${page.id}/edit`} className="adm-btn adm-btn-soft">Edit<span className="sr-only"> {page.title}</span></Link>}
+                {mayEdit && <Link href={`/admin/pictures/${page.id}`} className="adm-btn adm-btn-soft">Pictures<span className="sr-only"> of {page.title}</span></Link>}
                 <Link href={`/admin/pages/${page.id}/preview`} className="adm-btn adm-btn-ghost">Preview<span className="sr-only"> {page.title}</span></Link>
                 <Link href={`/admin/pages/${page.id}`} className="adm-btn adm-btn-ghost">Settings and history<span className="sr-only"> of {page.title}</span></Link>
               </div>

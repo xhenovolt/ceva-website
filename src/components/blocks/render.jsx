@@ -41,6 +41,8 @@ export function Blocks({ content, media, sections, forms, entries, donations, ne
     const { render: Render, fields, topLevel } = BLOCKS[block.type];
     const props = resolve(block.props, fields, { media, sections, forms, entries, donations });
     if (block.type === "Entries") props.items = pickEntries(block.props, entries, media);
+    // A list with nothing to say leaves no empty band behind.
+    if (block.type === "Entries" && !props.items.length && !props.empty.trim()) return null;
     if (block.type === "Donate") props.methods = donations;
     // A shared section draws its own bands.
     if (topLevel) return <Render key={props.id} {...props} puck={PUCK} />;

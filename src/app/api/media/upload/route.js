@@ -1,6 +1,6 @@
 import { AccessError, requireStaff } from "@/lib/auth/staff";
 import { UserError } from "@/lib/errors";
-import { MAX_UPLOAD_BYTES } from "@/lib/media/rules";
+import { MAX_UPLOAD_BYTES, toChoice } from "@/lib/media/rules";
 import { saveUpload } from "@/lib/media/store";
 import { prisma } from "@/lib/prisma";
 
@@ -26,7 +26,7 @@ export async function POST(request) {
     const media = await saveUpload({
       buffer: Buffer.from(await file.arrayBuffer()), filename: file.name, folderId, staffId: staff.id,
     });
-    return Response.json({ id: media.id }, { status: 201 });
+    return Response.json(toChoice(media), { status: 201 });
   } catch (error) {
     if (error instanceof AccessError) return fail(error.status, error.message);
     if (error instanceof UserError) return fail(422, error.message);

@@ -9,7 +9,7 @@ import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { createFolder, restoreMedia } from "./actions";
 
-export const metadata = { title: "Media" };
+export const metadata = { title: "Photo library" };
 export const instant = false;
 
 const PER_PAGE = 48;
@@ -42,7 +42,7 @@ export default async function MediaPage({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      <PageHead title="Media" />
+      <PageHead title="Photo library" />
       {mayUpload && <Uploader folderId={folder} />}
       <form className="adm-card flex flex-wrap items-end gap-3" role="search">
         <div className="grow basis-52"><Field label="Search" name="q" type="search" defaultValue={q} /></div>

@@ -23,6 +23,7 @@
 - Privacy and child safeguarding pages, written as drafts for CEVA and a lawyer to check. Footer links to them appear once they are live.
 - A richer default look: contact strip, full-width opening, icon cards, coloured headings, date tiles for events and a dark footer.
 - Fuller wording on 12 pages, a news draft and 14 field photos, with the wording published on 31 December 2026. The news item and 13 photos still wait for CEVA.
+- Picture view for every page, uploads inside the picture chooser, and a dashboard with quick actions, upcoming events and newest pictures.
 - A page for each published person under Team and board, with their photo, role and a sharing card.
 - Sharing previews: a picture, title and description for every live page and entry, and structured facts for Google.
 

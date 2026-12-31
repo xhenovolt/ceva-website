@@ -12,9 +12,13 @@ const GROUPS = [
   ] },
   { title: "Content", links: [
     { href: "/admin/pages", label: "Pages", icon: "pages", needs: "admin.view" },
-    { href: "/admin/entries", label: "News and stories", icon: "entries", needs: "admin.view" },
+    { href: "/admin/pictures", label: "Pictures on pages", icon: "pictures", needs: "content.draft" },
+    { href: "/admin/entries?type=event", label: "Events", icon: "calendar", needs: "admin.view" },
+    { href: "/admin/entries?type=news", label: "News", icon: "entries", needs: "admin.view" },
+    { href: "/admin/entries?type=album", label: "Photo albums", icon: "album", needs: "admin.view" },
+    { href: "/admin/entries?type=story", label: "Stories, team and more", icon: "stories", needs: "admin.view" },
     { href: "/admin/sections", label: "Shared sections", icon: "sections", needs: "admin.view" },
-    { href: "/admin/media", label: "Media", icon: "media", needs: "admin.view" },
+    { href: "/admin/media", label: "Photo library", icon: "media", needs: "admin.view" },
     { href: "/admin/forms", label: "Forms", icon: "forms", needs: "form.manage" },
   ] },
   { title: "Design", links: [

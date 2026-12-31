@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ADMIN_MODES, MODE_COOKIE, SLIM_COOKIE } from "@/lib/admin/look";
 import { authClient } from "@/lib/auth/client";
@@ -33,6 +33,7 @@ export function ModeSwitch({ initial }) {
 /** The frame around every admin screen: the menu at the side and the bar at the top. */
 export function AdminFrame({ groups, name, roleLabel, mode, slim: startSlim, children }) {
   const pathname = usePathname();
+  const kind = useSearchParams().get("type") ?? "news";
   const [open, setOpen] = useState(false);
   const [slim, setSlim] = useState(startSlim);
   const menuButton = useRef(null);
@@ -49,7 +50,13 @@ export function AdminFrame({ groups, name, roleLabel, mode, slim: startSlim, chi
   async function signOut() {
     try { await authClient.signOut(); } finally { window.location.assign("/admin/login"); }
   }
-  const isHere = (href) => pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
+  const kinds = groups.flatMap((group) => group.links).map((link) => link.href.split("?type=")[1]).filter(Boolean);
+  function isHere(href) {
+    const [path, type] = href.split("?type=");
+    // The last of these entries stands for every kind that has none of its own.
+    if (type) return pathname === path && (kinds.includes(kind) ? kind : kinds.at(-1)) === type;
+    return pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
+  }
   const initials = name.split(/\s+/).map((word) => word[0]).slice(0, 2).join("").toUpperCase();
 
   return (

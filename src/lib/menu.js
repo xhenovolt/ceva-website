@@ -43,7 +43,7 @@ export const DEFAULT_MENUS = {
     items: [
       to("About", "/about"),
       { label: "What we do", items: [to("All our work", "/what-we-do"), ...WORK] },
-      { label: "Impact", items: [to("Results and stories", "/success"), to("Testimonials", "/testimonials"), to("Gallery", "/gallery")] },
+      { label: "Impact", items: [to("Results and stories", "/success"), to("News", "/news"), to("Events", "/events"), to("Testimonials", "/testimonials"), to("Gallery", "/gallery")] },
       to("Get involved", "/get-started"),
       to("Contact", "/contact"),
     ],

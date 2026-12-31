@@ -49,7 +49,7 @@ export const Entries = {
     limit: choice("How many at most", { 3: "3", 6: "6", 12: "12", 48: "48" }, { initial: "6" }),
     layout: choice("Layout, for entries shown as cards", { carousel: "Carousel", grid: "Side by side", rows: "One per row" }),
     seconds: autoplay,
-    empty: text("Words when there is nothing to show", { max: 200, initial: "Nothing here just now. Please look again soon." }),
+    empty: text("Words when there is nothing to show (leave empty to hide the section)", { max: 200, initial: "Nothing here just now. Please look again soon." }),
     moreLabel: text("Button", { max: 40 }),
     moreLink: link("Button link"),
   },

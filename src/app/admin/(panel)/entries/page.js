@@ -4,9 +4,11 @@ import { ActionForm, Field } from "@/components/admin/fields";
 import { buttonClass, inputClass, quietButton } from "@/components/admin/styles";
 import { Empty, PageHead, StateBadge } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
-import { COLLECTIONS, entryPath, isCollection } from "@/lib/collections";
+import { pagesShowing } from "@/lib/admin/dashboard";
+import { COLLECTIONS, entryPath, isCollection, showWhen } from "@/lib/collections";
 import { entryHasChanges } from "@/lib/entries";
 import { isLive } from "@/lib/pages";
+import { mediaUrl } from "@/lib/media/rules";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { createEntry } from "./actions";
@@ -22,6 +24,11 @@ function State({ entry }) {
   return <StateBadge live={isLive(entry)} changed={entryHasChanges(entry)} scheduled={entry.status === "SCHEDULED" && `Goes live ${time.format(entry.publishAt)}`} />;
 }
 
+function Thumb({ picture }) {
+  // eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route
+  return picture ? <img src={mediaUrl(picture.id, { w: 320, ratio: "4x3" })} alt="" loading="lazy" className="aspect-4/3 w-20 rounded-lg bg-soft object-cover" /> : null;
+}
+
 export default async function EntriesPage({ searchParams }) {
   const staff = await requirePageStaff();
   const query = await searchParams;
@@ -32,9 +39,10 @@ export default async function EntriesPage({ searchParams }) {
   const page = Math.min(Math.max(Number.parseInt(query.page, 10) || 1, 1), 1000);
   const { label, add, sorted, nameLabel = "Title", base } = COLLECTIONS[type];
   const where = { type, deletedAt: trash ? { not: null } : null, ...(state && { status: state }), ...(q && { OR: [{ title: { contains: q, mode: "insensitive" } }, { data: { path: ["topics"], string_contains: q, mode: "insensitive" } }] }) };
-  const [entries, count] = await Promise.all([
+  const [entries, count, shownOn] = await Promise.all([
     prisma.entry.findMany({ where, orderBy: sorted ? [{ order: "asc" }, { createdAt: "asc" }] : [{ updatedAt: "desc" }, { id: "asc" }], skip: (page - 1) * SIZE, take: SIZE }),
     prisma.entry.count({ where }),
+    pagesShowing(type),
   ]);
   const mayPublish = can(staff.role, "content.publish");
   const mayEdit = can(staff.role, "content.draft");
@@ -51,7 +59,7 @@ export default async function EntriesPage({ searchParams }) {
       {!trash && mayEdit && (
         <ActionForm action={createEntry} submit={`Add ${/^[aeiou]/.test(add) ? "an" : "a"} ${add}`} className="adm-card flex flex-wrap items-end gap-3">
           <input type="hidden" name="type" value={type} />
-          <div className="grow basis-60"><Field label={nameLabel} name="title" id="new-title" required maxLength={140} /></div>
+          <div className="grow basis-60"><Field label={nameLabel} name="title" id="new-title" required maxLength={140} autoFocus={query.add === "1"} /></div>
         </ActionForm>
       )}
       {(count > 8 || q || state) && (
@@ -72,9 +80,10 @@ export default async function EntriesPage({ searchParams }) {
             {entries.map((entry, i) => (
               <li key={entry.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
                 {buttons.length > 0 && <label className="grid min-h-11 min-w-8 place-items-center"><input suppressHydrationWarning type="checkbox" name="id" value={entry.id} className="h-5 w-5 accent-brand" /><span className="sr-only">Tick {entry.title}</span></label>}
+                <Thumb picture={entry.data.picture ?? entry.data.pictures?.[0]?.picture} />
                 <div className="min-w-0 flex-1 basis-52">
                   <p className="font-semibold wrap-anywhere">{entry.title}</p>
-                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"><State entry={entry} />{base && !trash && <span className="break-all text-dim">{entryPath(type, entry.slug)}</span>}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"><State entry={entry} />{(entry.data.starts || entry.data.date) && <span>{showWhen(entry.data.starts || entry.data.date)}</span>}{base && !trash && <span className="break-all text-dim">{entryPath(type, entry.slug)}</span>}</p>
                 </div>
                 {!trash && (
                   <div className="flex flex-wrap items-center gap-1">
@@ -97,7 +106,9 @@ export default async function EntriesPage({ searchParams }) {
         {page > 1 && <Link href={address({ page: page - 1 })} className="adm-btn adm-btn-ghost">Previous</Link>}
         {page * SIZE < count && <Link href={address({ page: page + 1 })} className="adm-btn adm-btn-ghost">Next</Link>}
       </div>
-      {!trash && <p className="text-sm text-dim">To show a list on a page, add the block called List of entries. New entries then appear there by themselves.</p>}
+      {!trash && (shownOn.length
+        ? <p className="text-sm text-dim">Whatever you publish here appears by itself on: {shownOn.map((p, i) => <span key={p.id}>{i > 0 && ", "}<a href={p.path} target="_blank" rel="noreferrer" className="text-brand underline">{p.title}</a></span>)}.</p>
+        : <p className="rounded-xl border-l-4 border-warn bg-warn-soft px-4 py-3">No live page has a list of these yet, so visitors will not find them. Edit a page, add the block called List of entries, choose {label}, and publish the page.</p>)}
     </div>
   );
 }

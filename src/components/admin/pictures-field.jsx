@@ -28,7 +28,7 @@ export function PicturesField({ f, value, onChange }) {
           </li>
         ))}
       </ol>
-      {value.length < f.max && <MediaField kind="image" label={value.length ? "Add another" : `${f.label} (needed)`} value={null} onChange={(picture) => onChange([...value, { picture, caption: "" }])} />}
+      {value.length < f.max && <MediaField kind="image" label={value.length ? "Add more" : `${f.label} (needed)`} value={null} onAdd={(pictures) => onChange([...value, ...pictures.map((picture) => ({ picture, caption: "" }))].slice(0, f.max))} />}
     </div>
   );
 }

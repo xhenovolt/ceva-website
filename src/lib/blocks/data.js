@@ -154,6 +154,13 @@ export function entryTypes(content) {
   return [...types];
 }
 
+/** Whether visitors see a list of this kind of entry here. */
+export function showsEntries(content, type) {
+  let found = false;
+  walkFields(content, (value, f) => { found ||= Boolean(f.entryType) && value === type; }, { skipHidden: true });
+  return found;
+}
+
 /**
  * What must be fixed before a page can go live, in plain words.
  * @param {Map<string, object>} media the page's files, straight from the database

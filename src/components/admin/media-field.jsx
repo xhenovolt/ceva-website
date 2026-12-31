@@ -1,64 +1,162 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { mediaUrl } from "@/lib/media/rules";
+import { describeMedia } from "@/app/admin/(panel)/media/actions";
+import { CONSENT_CHOICES, mediaUrl } from "@/lib/media/rules";
 import { buttonClass, inputClass, quietButton } from "./styles";
+import { PICTURES, sendFile } from "./upload";
 
+const forPage = ({ problem: _problem, refused: _refused, ...file }) => file;
 
-/** Chooses a picture or PDF from the media library, for the page editor. */
-export function MediaField({ kind, label, value, onChange }) {
-  const dialog = useRef(null);
-  const [files, setFiles] = useState(null);
-  const [problem, setProblem] = useState("");
-  const isFile = kind === "file";
+/** Descriptions and consent, without which visitors cannot see a picture. */
+function About({ files, onDone }) {
+  const [words, setWords] = useState(() => files.map((file) => file.alt));
+  const [consent, setConsent] = useState("UNCONFIRMED");
+  const [state, setState] = useState({});
 
-  async function search(q = "") {
-    setProblem("");
-    try {
-      const response = await fetch(`/api/media?${new URLSearchParams({ kind, q })}`);
-      const body = await response.json();
-      if (response.ok) setFiles(body); else setProblem(body.message);
-    } catch {
-      setProblem("The library could not be loaded. Check your connection and try again.");
-    }
-  }
-
-  function choose({ problem: _problem, ...file }) {
-    onChange(file);
-    dialog.current.close();
+  async function save() {
+    setState({ busy: true });
+    const result = await describeMedia({ items: files.map((file, i) => ({ id: file.id, alt: words[i] })), consent })
+      .catch(() => ({ ok: false, message: "Not saved. Check your connection and try again." }));
+    if (result.ok) onDone(result.files); else setState({ message: result.message });
   }
 
   return (
-    <div className="text-base text-ink">
-      <p className="mb-1 text-sm font-semibold">{label}</p>
-      {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route */}
-      {value && !isFile && <img src={mediaUrl(value.id, { w: 320, v: value.v })} alt={value.alt} className="mb-2 max-h-40 rounded" />}
-      {value && isFile && <p className="mb-2 break-words">{value.filename}</p>}
-      <div className="flex gap-2">
-        <button type="button" className={quietButton} onClick={() => { dialog.current.showModal(); search(); }}>{value ? "Change" : isFile ? "Choose a PDF" : "Choose a picture"}</button>
-        {value && <button type="button" className={quietButton} onClick={() => onChange(null)}>Remove</button>}
+    <div className="space-y-4">
+      <p>Visitors see a picture only after it has a description and a decision about consent.</p>
+      <ul className="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
+        {files.map((file, i) => (
+          <li key={file.id} className="flex flex-wrap items-start gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route */}
+            <img src={mediaUrl(file.id, { w: 320, ratio: "4x3", v: file.v })} alt="" className="aspect-4/3 w-32 rounded-lg bg-soft object-cover" />
+            <label className="grow basis-60 text-sm font-semibold">What is happening in the picture? Do not name children.
+              <textarea rows={2} maxLength={250} value={words[i]} placeholder="Women at a savings group meeting under a tree" onChange={(e) => setWords(words.with(i, e.target.value))} className={`${inputClass} font-normal`} />
+            </label>
+          </li>
+        ))}
+      </ul>
+      <label className="block font-semibold">{files.length > 1 ? "Consent of the people in all these pictures" : "Consent of the people in the picture"}
+        <span className="block text-sm font-normal text-dim">For a child, a parent or guardian must have agreed, and CEVA must keep the record.</span>
+        <select value={consent} onChange={(e) => setConsent(e.target.value)} className={`${inputClass} font-normal`}>
+          {Object.entries(CONSENT_CHOICES).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+        </select>
+      </label>
+      <p role="status" className="font-semibold text-bad empty:hidden">{state.message}</p>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={buttonClass} disabled={state.busy} onClick={save}>{state.busy ? "Saving…" : "Save and use"}</button>
+        <button type="button" className={quietButton} disabled={state.busy} onClick={() => onDone(files)}>Use now, finish later</button>
       </div>
-      <dialog ref={dialog} aria-label={isFile ? "Choose a PDF" : "Choose a picture"} className="m-auto w-[min(56rem,94vw)] rounded-2xl bg-panel p-5 text-ink backdrop:bg-black/60">
-        <div className="mb-4 flex flex-wrap items-end gap-3">
-          <label className="grow font-semibold">Search
-            <input type="search" className={inputClass} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(e.currentTarget.value); } }} onChange={(e) => { if (!e.target.value) search(); }} />
-          </label>
-          <a href="/admin/media" target="_blank" rel="noreferrer" className="py-2 text-brand underline">Upload new files</a>
-          <button type="button" className={buttonClass} onClick={() => dialog.current.close()}>Close</button>
+    </div>
+  );
+}
+
+/**
+ * Chooses a picture or PDF from the media library, or uploads a new one without leaving the page.
+ * `onChange` gets the file for the page and, for a picture, all that is known about it.
+ * With `onAdd` it takes several pictures at once and gives a list to `onAdd` instead.
+ * `bare` leaves out the small picture. `keep` hides the button that removes. `problem` says why visitors cannot see the current one.
+ */
+export function MediaField({ kind, label, value, onChange, onAdd, keep, problem, words, bare }) {
+  const dialog = useRef(null);
+  const input = useRef(null);
+  const [files, setFiles] = useState(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState("");
+  const [about, setAbout] = useState(null);
+  const [ticked, setTicked] = useState([]);
+  const isFile = kind === "file";
+  const what = isFile ? "a PDF" : onAdd ? "pictures" : "a picture";
+
+  async function search(q = "") {
+    setMessage("");
+    try {
+      const response = await fetch(`/api/media?${new URLSearchParams({ kind, q })}`);
+      const body = await response.json();
+      if (response.ok) setFiles(body); else setMessage(body.message);
+    } catch {
+      setMessage("The library could not be loaded. Check your connection and try again.");
+    }
+  }
+
+  function open(first = null) {
+    setAbout(first);
+    setTicked([]);
+    setMessage("");
+    dialog.current.showModal();
+    if (!first) search();
+  }
+
+  function finish(chosen) {
+    if (onAdd) onAdd(chosen.map(forPage), chosen); else onChange(forPage(chosen[0]), chosen[0]);
+    dialog.current.close();
+  }
+  /** Pictures that visitors cannot see yet are finished first. */
+  function choose(chosen) {
+    if (!isFile && chosen.some((file) => file.problem)) setAbout(chosen); else finish(chosen);
+  }
+
+  async function upload(list) {
+    const picked = onAdd ? [...list] : [...list].slice(0, 1);
+    if (!picked.length) return;
+    const done = [], failed = [];
+    for (const [i, file] of picked.entries()) {
+      setBusy(picked.length > 1 ? `Uploading ${i + 1} of ${picked.length}…` : "Uploading…");
+      const result = await sendFile(file);
+      if (result.file) done.push(result.file); else failed.push(`${file.name}: ${result.problem}`);
+    }
+    if (input.current) input.current.value = "";
+    setBusy("");
+    setMessage(failed.join(" "));
+    if (done.length) choose(done);
+  }
+
+  const tick = (file) => setTicked((now) => (now.some((t) => t.id === file.id) ? now.filter((t) => t.id !== file.id) : [...now, file]));
+
+  return (
+    <div className="text-base text-ink">
+      {label && <p className="mb-1 text-sm font-semibold">{label}</p>}
+      {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route */}
+      {value && !isFile && !bare && <img src={mediaUrl(value.id, { w: 320, v: value.v })} alt={value.alt} className="mb-2 max-h-40 rounded" />}
+      {value && isFile && <p className="mb-2 break-words">{value.filename}</p>}
+      {value && problem && <p className="mb-2 text-sm text-warn">Visitors cannot see this picture. {problem}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className={quietButton} onClick={() => open()}>{words ?? (value ? "Change" : `Choose ${what}`)}</button>
+        {value && !keep && <button type="button" className={quietButton} onClick={() => onChange(null)}>Remove</button>}
+        {value && problem && <button type="button" className={quietButton} onClick={() => open([{ ...value, problem }])}>Finish it</button>}
+      </div>
+      <dialog ref={dialog} aria-label={`Choose ${what}`} className="m-auto w-[min(56rem,94vw)] rounded-2xl bg-panel p-5 text-ink backdrop:bg-black/60">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">{about ? "About the picture" : `Choose ${what}`}</h2>
+          <button type="button" className={quietButton} onClick={() => dialog.current.close()}>Close</button>
         </div>
-        <p role="status">{problem || (!files ? "Loading…" : files.length ? "" : "Nothing found. Upload a file first, then search again.")}</p>
-        <ul className="grid max-h-[60vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
-          {(files ?? []).map((file) => (
-            <li key={file.id}>
-              <button type="button" onClick={() => choose(file)} className="w-full overflow-hidden rounded-lg border border-line p-1 text-left hover:border-brand">
-                {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route */}
-                {!isFile && <img src={mediaUrl(file.id, { w: 320, ratio: "4x3", v: file.v })} alt={file.alt} loading="lazy" className="aspect-4/3 w-full object-cover" />}
-                <span className="block break-words text-sm">{file.filename}</span>
-                {file.problem && <span className="block text-sm text-warn">Private. {file.problem}</span>}
-              </button>
-            </li>
-          ))}
-        </ul>
+        {about ? <About key={about.map((file) => file.id).join()} files={about} onDone={finish} /> : (
+          <>
+            <div className="mb-4 flex flex-wrap items-end gap-3">
+              <input ref={input} type="file" hidden multiple={Boolean(onAdd)} accept={isFile ? "application/pdf" : PICTURES} onChange={(e) => upload(e.target.files)} />
+              <button type="button" className={buttonClass} disabled={Boolean(busy)} onClick={() => input.current.click()}>{busy || "Upload from this device"}</button>
+              <label className="grow basis-52 text-sm font-semibold">Or search the library
+                <input type="search" className={`${inputClass} font-normal`} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(e.currentTarget.value); } }} onChange={(e) => { if (!e.target.value) search(); }} />
+              </label>
+            </div>
+            <p role="status" className="empty:hidden">{message || (!files ? "Loading…" : files.length ? "" : "Nothing found. Upload a file, or search for something else.")}</p>
+            <ul className="grid max-h-[52vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
+              {(files ?? []).map((file) => {
+                const on = ticked.some((t) => t.id === file.id);
+                return (
+                  <li key={file.id}>
+                    <button type="button" disabled={file.refused || Boolean(busy)} aria-pressed={onAdd ? on : undefined} onClick={() => (onAdd ? tick(file) : choose([file]))} className="w-full cursor-pointer overflow-hidden rounded-lg border-2 border-line p-1 text-left hover:border-brand disabled:cursor-default disabled:opacity-60 aria-pressed:border-brand aria-pressed:bg-brand-soft">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route */}
+                      {!isFile && <img src={mediaUrl(file.id, { w: 320, ratio: "4x3", v: file.v })} alt={file.alt} loading="lazy" className="aspect-4/3 w-full rounded object-cover" />}
+                      <span className="block truncate text-sm" title={file.filename}>{on && "✓ "}{file.alt || file.filename}</span>
+                      {file.problem && <span className="block text-sm text-warn">Private. {file.problem}</span>}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+            {onAdd && <button type="button" className={`${buttonClass} mt-4`} disabled={!ticked.length} onClick={() => choose(ticked)}>{ticked.length ? `Add ${ticked.length} ${ticked.length === 1 ? "picture" : "pictures"}` : "Tick pictures to add"}</button>}
+          </>
+        )}
       </dialog>
     </div>
   );

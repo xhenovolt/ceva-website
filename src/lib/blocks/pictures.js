@@ -1,0 +1,67 @@
+import { BLOCKS } from "@/components/blocks";
+import { initialValues } from "./fields";
+
+const NAMES = ["heading", "title", "name", "caption"];
+const nameOf = (values) => NAMES.map((key) => values[key]).find((v) => typeof v === "string" && v.trim())?.trim() ?? "";
+/** The setting inside a list that holds a picture, such as the picture of each card. */
+const pictureIn = (f) => Object.keys(f.fields).find((name) => f.fields[name].kind === "image");
+
+/**
+ * The sections of a page in order, each with every place that holds or can hold a picture.
+ * `path` leads to the place inside `content`. `more` is set where any number of pictures can be added.
+ */
+export function picturePlaces(content, base = []) {
+  return content.flatMap(({ type, props }, i) => {
+    const { label, fields } = BLOCKS[type];
+    const at = [...base, i, "props"];
+    const section = { id: props.id, type, label, index: base.length ? null : i, heading: nameOf(props), hidden: props.look.hidden, spots: [], more: null };
+    const inside = [];
+    for (const [name, f] of Object.entries(fields)) {
+      if (f.kind === "image") section.spots.push({ path: [...at, name], label: f.label, value: props[name], keep: Boolean(f.required) });
+      if (f.kind === "slot") inside.push(...picturePlaces(props[name], [...at, name]));
+      const key = f.kind === "list" && pictureIn(f);
+      if (!key) continue;
+      const whole = Boolean(f.fields[key].required);
+      section.heading ||= nameOf(props[name][0] ?? {});
+      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole }));
+      if (whole) section.more = { path: [...at, name], key, room: f.max - props[name].length };
+    }
+    return [section, ...inside];
+  });
+}
+
+function change(node, [step, ...rest], update) {
+  const next = Array.isArray(node) ? [...node] : { ...node };
+  next[step] = rest.length ? change(node[step], rest, update) : update(node[step]);
+  return next;
+}
+
+/** Puts a picture in a place, or takes it out. In a gallery the whole entry goes, so no empty frame is left. */
+export function setPicture(content, { path, whole }, picture) {
+  if (picture || !whole) return change(content, path, () => picture);
+  return change(content, path.slice(0, -2), (items) => items.filter((_, n) => n !== path.at(-2)));
+}
+
+/** Swaps a gallery picture with the one beside it. */
+export function movePicture(content, { path }, by) {
+  return change(content, path.slice(0, -2), (items) => {
+    const from = path.at(-2);
+    if (!items[from + by]) return items;
+    const next = [...items];
+    [next[from], next[from + by]] = [next[from + by], next[from]];
+    return next;
+  });
+}
+
+const entry = (type, name, key) => (picture) => ({ ...initialValues(BLOCKS[type].fields[name].fields), [key]: picture });
+
+/** Adds pictures at the end of a gallery. */
+export function addPictures(content, { path, key, room }, pictures) {
+  return change(content, path, (items) => [...items, ...pictures.slice(0, room).map(entry("Gallery", "items", key))]);
+}
+
+/** Adds a new section of pictures so that it becomes number `index` on the page. */
+export function insertPictures(content, index, pictures, id) {
+  const props = { ...structuredClone(BLOCKS.Gallery.initial), id, layout: "grid", items: pictures.map(entry("Gallery", "items", "picture")) };
+  return content.toSpliced(index, 0, { type: "Gallery", props });
+}

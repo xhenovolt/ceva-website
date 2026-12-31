@@ -1,0 +1,55 @@
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const { parsePage, showsEntries } = await import("@/lib/blocks/data");
+const { addPictures, insertPictures, movePicture, picturePlaces, setPicture } = await import("@/lib/blocks/pictures");
+
+const pic = (id) => ({ id, alt: id, filename: `${id}.jpg`, width: 10, height: 10 });
+const { content } = parsePage({ content: [
+  { type: "Hero", props: { id: "hero", heading: "Welcome", picture: pic("a") } },
+  { type: "RichText", props: { id: "words", heading: "Only words" } },
+  { type: "Cards", props: { id: "cards", heading: "Work", items: [{ title: "One", picture: pic("b") }, { title: "Two" }] } },
+  { type: "Columns", props: { id: "columns", first: [{ type: "ImageText", props: { id: "inner", heading: "Inside", picture: pic("c") } }] } },
+  { type: "Gallery", props: { id: "gallery", items: [{ picture: pic("d"), caption: "First" }, { picture: pic("e") }] } },
+] });
+const ids = (page) => picturePlaces(page).flatMap((s) => s.spots.map((spot) => spot.value?.id ?? null));
+const at = (page, section) => picturePlaces(page).find((s) => s.id === section);
+
+describe("the pictures of a page", () => {
+  it("finds every place in the order of the page, also empty ones and those in columns", () => {
+    expect(ids(content)).toEqual(["a", "b", null, "c", "d", "e"]);
+    expect(at(content, "words").spots).toEqual([]);
+    expect(at(content, "cards").spots.map((s) => s.label)).toEqual(["One", "Two"]);
+    expect(at(content, "inner")).toMatchObject({ heading: "Inside", index: null, spots: [{ keep: true }] });
+  });
+  it("changes one picture and nothing else", () => {
+    const next = setPicture(content, at(content, "cards").spots[1], pic("new"));
+    expect(ids(next)).toEqual(["a", "b", "new", "c", "d", "e"]);
+    expect(ids(content)).toEqual(["a", "b", null, "c", "d", "e"]);
+    expect(ids(setPicture(content, at(content, "inner").spots[0], pic("new")))[3]).toBe("new");
+    expect(next[0]).toBe(content[0]);
+  });
+  it("keeps a card without its picture, but takes the whole entry out of a gallery", () => {
+    expect(setPicture(content, at(content, "cards").spots[0], null)[2].props.items).toHaveLength(2);
+    expect(setPicture(content, at(content, "gallery").spots[0], null)[4].props.items).toMatchObject([{ picture: { id: "e" } }]);
+  });
+  it("moves and adds gallery pictures, up to the limit", () => {
+    const { spots, more } = at(content, "gallery");
+    expect(movePicture(content, spots[0], 1)[4].props.items[1].caption).toBe("First");
+    expect(movePicture(content, spots[0], -1)[4].props.items[0].caption).toBe("First");
+    expect(more.room).toBe(38);
+    expect(addPictures(content, more, Array.from({ length: 50 }, () => pic("x")))[4].props.items).toHaveLength(40);
+  });
+  it("adds a new section that the page accepts as it is", () => {
+    const next = insertPictures(content, 1, [pic("x"), pic("y")], "Gallery-1");
+    expect(ids(next).slice(0, 3)).toEqual(["a", "x", "y"]);
+    expect(parsePage({ content: next }).content).toEqual(next);
+  });
+});
+
+it("knows which pages list a kind of entry, leaving out hidden lists", () => {
+  const list = (look) => parsePage({ content: [{ type: "Entries", props: { id: "l", type: "event", look } }] }).content;
+  expect(showsEntries(list({}), "event")).toBe(true);
+  expect(showsEntries(list({}), "news")).toBe(false);
+  expect(showsEntries(list({ hidden: true }), "event")).toBe(false);
+});

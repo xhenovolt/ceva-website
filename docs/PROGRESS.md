@@ -21,6 +21,7 @@
 - Admin redesign: grouped side menu with icons, top bar, light, dark or device colours, a dashboard with real counts and messages per week, and cards, badges and tabs on every screen.
 - Every old `.html` address leads to its new page. `sitemap.xml`, `robots.txt` and canonical addresses for search engines.
 - Privacy and child safeguarding pages, written as drafts for CEVA and a lawyer to check. Footer links to them appear once they are live.
+- A page for each published person under Team and board, with their photo, role and a sharing card.
 - Sharing previews: a picture, title and description for every live page and entry, and structured facts for Google.
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.

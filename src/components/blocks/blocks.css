@@ -189,6 +189,9 @@
 .b-facts dd { font-weight: 700; }
 .b-entry-picture { margin-bottom: 2rem; }
 .b-entry-picture img { width: 100%; }
+.b-person { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 1.5rem 2rem; margin-bottom: 2rem; }
+.b-person img { width: 14rem; }
+.b-person p { flex: 1 1 18rem; white-space: pre-line; }
 
 .site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-deep); text-decoration: none; background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); }
 .site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }

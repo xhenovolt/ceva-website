@@ -40,6 +40,17 @@ it("gives Google facts only from what CEVA filled in", () => {
   expect(breadcrumbs({ base, path: "/a/b", title: "B", parents: [{ title: "A", path: "/a" }] }).itemListElement.map((s) => s.item)).toEqual([base, `${base}/a`, `${base}/a/b`]);
 });
 
+it("gives people a card and says who they are", () => {
+  const ann = { type: "team", title: "Ann", seo: { title: "", description: "" }, data: { role: "Chair", group: "board", summary: "" } };
+  const head = (files) => headFor({ base, path: "/team/ann", page: ann, files });
+  expect(head([wide])).toMatchObject({ description: "Ann, Chair at CEVA in Iganga, Uganda.", openGraph: { type: "profile" } });
+  expect(head([wide]).openGraph.images[0].url).toMatch(/\/share\/team\/ann\?v=/);
+  expect(head([wide]).openGraph.images[0].url).not.toBe(head([{ ...wide, v: 6 }]).openGraph.images[0].url);
+  const { mainEntity } = entryFacts({ base, path: "/team/ann", page: ann, files: [wide] });
+  expect(mainEntity).toMatchObject({ name: "Ann", jobTitle: "Chair", memberOf: { "@id": `${base}/#ceva` } });
+  expect(mainEntity).not.toHaveProperty("worksFor");
+});
+
 it("never lets a title end the script early", () => {
   expect(renderToStaticMarkup(<Facts items={[{ name: "</script><b>" }, null]} />)).not.toContain("</script><b>");
 });

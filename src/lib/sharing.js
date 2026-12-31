@@ -20,16 +20,20 @@ export function pickPicture(files) {
   }).find(Boolean);
 }
 
-/** The picture for a shared link: one from the page, or else a card with the page's name. */
-export function shareImage({ base, path, title, files }) {
-  const found = pickPicture(files);
+/**
+ * The picture for a shared link: one from the page, or else a card with the page's name.
+ * People always get a card, which holds their whole portrait instead of a wide strip of it.
+ */
+export function shareImage({ base, path, page, files }) {
+  const person = page.type === "team";
+  const found = !person && pickPicture(files);
   if (found) {
     const { file, width, height } = found;
     return { url: `${base}${mediaUrl(file.id, { w: 1280, ratio: "share", v: file.v })}&format=jpg`, width, height, alt: file.alt, type: "image/jpeg" };
   }
-  // Apps remember a picture by its address, so a new name needs a new address.
-  const name = cardName(path, title);
-  const v = createHash("sha256").update(name).digest("hex").slice(0, 8);
+  // Apps remember a picture by its address, so a changed card needs a new address.
+  const name = cardName(path, page.title);
+  const v = createHash("sha256").update(person ? [name, page.data.role, files[0]?.v].join("|") : name).digest("hex").slice(0, 8);
   return { url: `${base}/share${path === "/" ? "" : path}?v=${v}`, width: 1200, height: 630, alt: name, type: "image/jpeg" };
 }
 
@@ -37,8 +41,8 @@ export function shareImage({ base, path, title, files }) {
 export function headFor({ base, path, page, files }) {
   const url = path === "/" ? base : `${base}${path}`;
   const title = page.seo.title || (path === "/" ? page.title : `${page.title} | CEVA`);
-  const description = page.seo.description || page.data.summary || ABOUT;
-  const images = [shareImage({ base, path, title: page.title, files })];
+  const description = page.seo.description || page.data.summary || (page.type === "team" ? `${page.title}, ${page.data.role} at CEVA in Iganga, Uganda.` : ABOUT);
+  const images = [shareImage({ base, path, page, files })];
   const article = page.type === "news" || page.type === "story";
   return {
     title,
@@ -46,7 +50,7 @@ export function headFor({ base, path, page, files }) {
     alternates: { canonical: url },
     openGraph: {
       title: page.seo.title || cardName(path, page.title), description, url, images, siteName: NAME, locale: "en_GB",
-      ...(article ? { type: "article", publishedTime: page.data.date || page.publishedAt } : { type: "website" }),
+      ...(article ? { type: "article", publishedTime: page.data.date || page.publishedAt } : { type: page.type === "team" ? "profile" : "website" }),
     },
     twitter: { card: "summary_large_image", images },
   };
@@ -76,11 +80,15 @@ export function breadcrumbs({ base, path, title, parents }) {
 
 const uganda = (value) => (value?.includes("T") ? `${value}:00+03:00` : value || undefined);
 
-/** News, stories and events in Google's words. Other kinds of entry have none. */
+/** News, stories, events and people in Google's words. Other kinds of entry have none. */
 export function entryFacts({ base, path, page, files }) {
   const { type, title, data } = page;
-  if (!["news", "story", "event"].includes(type)) return null;
-  const common = { url: `${base}${path}`, description: data.summary, image: shareImage({ base, path, title, files }).url };
+  if (!["news", "story", "event", "team"].includes(type)) return null;
+  const common = { url: `${base}${path}`, description: data.summary || undefined, image: shareImage({ base, path, page, files }).url };
+  if (type === "team") {
+    const photo = files[0] && `${base}${mediaUrl(files[0].id, { w: 640, ratio: "1x1", v: files[0].v })}`;
+    return { "@type": "ProfilePage", url: common.url, mainEntity: { "@type": "Person", name: title, jobTitle: data.role, description: common.description, image: photo, [data.group === "board" ? "memberOf" : "worksFor"]: org(base) } };
+  }
   if (type === "event") {
     return { "@type": "Event", name: title, ...common, startDate: uganda(data.starts), endDate: uganda(data.ends), location: { "@type": "Place", name: data.place, address: data.place }, organizer: org(base) };
   }
@@ -88,4 +96,4 @@ export function entryFacts({ base, path, page, files }) {
 }
 
 /** One line under the name on a card. */
-export const cardLine = ({ type, data }) => (type === "event" ? `${showWhen(data.starts)}, ${data.place}` : type === "news" ? showWhen(data.date) : "Iganga, Uganda");
+export const cardLine = ({ type, data }) => (type === "event" ? `${showWhen(data.starts)}, ${data.place}` : type === "news" ? showWhen(data.date) : type === "team" ? data.role : "Iganga, Uganda");

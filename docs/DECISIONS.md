@@ -72,4 +72,5 @@
 | 68 | A page, shared section or entry whose words include "Needs content from CEVA" cannot be published | Unfinished text never reaches visitors by accident |
 | 69 | A shared link shows the page's first approved picture that is at least 600 px wide, or else a card with its title, the emblem and the theme colours | Nothing extra for staff to do, and a photo without consent can never be used |
 | 70 | Cards at `/share/…` only show titles of live pages, as small JPGs | Nobody can use the website to make a picture with their own words, and WhatsApp skips large files |
-| 71 | Google is told facts only from details staff filled in: CEVA itself, the way to each page, news, stories and events | No unconfirmed phone number or address, and no person's name, is given out this way |
+| 71 | Google is told facts only from details staff filled in: CEVA itself, the way to each page, news, stories and events | No unconfirmed phone number or address is given out this way |
+| 72 | Each published person under Team and board has a page at `/team/…`. Its card holds their whole portrait | A wide cut of a portrait would lose the head, and the old portraits are only 231 px wide |

@@ -6,6 +6,7 @@ const agreed = (who, help) => choice(`Did ${who} agree to publish this?`, { no: 
   help, must: { value: "yes", message: `${who[0].toUpperCase()}${who.slice(1)} must agree first, and CEVA must have that on file.` },
 });
 
+export const PEOPLE = { team: "Team", board: "Board" };
 export const STAGES = { running: "Running now", planned: "Planned", finished: "Finished" };
 
 /**
@@ -69,10 +70,10 @@ export const COLLECTIONS = {
     card: (d) => ({ meta: [d.kind === "paid" ? "Paid" : "Volunteer", d.place, d.closes && `Apply by ${showWhen(d.closes)}`], until: d.closes && `${d.closes}T23:59` }),
   },
   team: {
-    label: "Team and board", add: "person", base: null, sorted: true, nameLabel: "Name",
+    label: "Team and board", add: "person", base: "/team", sorted: true, nameLabel: "Name",
     fields: {
       role: text("Role", { required: true, max: 100 }),
-      group: choice("Part of", { team: "Team", board: "Board" }),
+      group: choice("Part of", PEOPLE),
       picture: image("Picture"),
       summary: longText("About them", { max: 600 }),
     },

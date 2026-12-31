@@ -11,7 +11,7 @@ it("makes and reads addresses", () => {
   expect(slugify("  Women’s Día: savings & loans! ")).toBe("womens-dia-savings-loans");
   expect(slugify("…")).toBe("entry");
   expect(readEntryPath("/news/a-b")).toEqual({ type: "news", slug: "a-b" });
-  for (const path of ["/news", "/about/a", "/news/a/b", "/team/ann"]) expect(readEntryPath(path)).toBeNull();
+  for (const path of ["/news", "/about/a", "/news/a/b", "/partner/ann"]) expect(readEntryPath(path)).toBeNull();
 });
 
 it("shows dates as Uganda's clock does", () => {

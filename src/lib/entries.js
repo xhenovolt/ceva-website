@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
 import { objectSchema, valueProblems } from "./blocks/data";
 import { toBox } from "./brand";
-import { COLLECTIONS, entryPath, isCollection, slugify, toCard } from "./collections";
+import { COLLECTIONS, entryPath, filesOf, isCollection, slugify, toCard } from "./collections";
 import { UserError } from "./errors";
 import { hasChanges as pageHasChanges, isLive } from "./pages";
 import { prisma } from "./prisma";
@@ -19,7 +19,7 @@ export function parseEntry(type, data) {
 
 const contentOf = (entry) => ({ title: entry.title, seo: entry.seo, data: entry.data });
 export const entryHasChanges = (entry) => pageHasChanges({ ...entry, draft: entry.data });
-export const pictureOf = (data) => [data.picture?.id].filter(Boolean);
+export const fileIds = (data) => filesOf(data).map((f) => f.id);
 const log = (tx, staffId, action, entry, summary) => audit({ staffId, action, entityType: "entry", entityId: entry.id, summary }, tx);
 const version = (entry, staffId, label) => ({ entityType: "entry", entityId: entry.id, label, data: contentOf(entry), staffId });
 
@@ -80,7 +80,7 @@ export async function publishEntry({ id, publishAt = null }, staffId) {
   const entry = await entryOrFail(id);
   const { fields, check } = COLLECTIONS[entry.type];
   const data = parseEntry(entry.type, entry.data);
-  const media = await prisma.media.findMany({ where: { id: { in: pictureOf(data) } } });
+  const media = await prisma.media.findMany({ where: { id: { in: fileIds(data) } } });
   const problems = [...valueProblems(data, fields, new Map(media.map((m) => [m.id, m]))), check?.(data)].filter(Boolean);
   if (problems.length) throw new UserError(`Not published yet. ${problems.slice(0, 5).join(" ")}`);
   const now = new Date();
@@ -154,7 +154,7 @@ export async function moveEntry({ id, by }, staffId) {
 
 // ---------- What visitors see ----------
 
-const MOST = 300;
+const MOST = 1000;
 const published = (entry) => ({ slug: entry.slug, title: entry.published.title, seo: entry.published.seo, data: parseEntry(entry.type, entry.published.data) });
 
 /** Every live entry of these kinds, as lists show them, and Uganda's time to compare dates with. */

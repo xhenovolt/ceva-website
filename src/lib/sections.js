@@ -2,7 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
 import { entryTypes, formIds, mediaIds, parseSection, publishProblems, sharedIds } from "./blocks/data";
-import { COLLECTIONS } from "./collections";
+import { COLLECTIONS, filesOf } from "./collections";
 import { buildLists, getLiveEntries } from "./entries";
 import { UserError } from "./errors";
 import { getFormsForEditor, getLiveForms } from "./forms/store";
@@ -105,7 +105,7 @@ export async function untrashSection({ id }, staffId) {
   });
 }
 
-const entryPictures = (entries) => Object.values(entries.lists).flat().map((card) => card.picture?.id).filter(Boolean);
+const entryFiles = (entries) => Object.values(entries.lists).flat().flatMap(filesOf).map((f) => f.id);
 
 /** Everything the editor can place on a page. Sections show what visitors see, or the draft if never published. */
 export async function getEditorParts() {
@@ -115,7 +115,7 @@ export async function getEditorParts() {
     buildLists(Object.keys(COLLECTIONS)),
   ]);
   const sections = rows.map((s) => ({ id: s.id, name: s.name, live: Boolean(s.published), content: parseSection(s.published ?? s.draft).content }));
-  const files = [...sections.flatMap((s) => mediaIds(s.content)), ...entryPictures(entries)];
+  const files = [...sections.flatMap((s) => mediaIds(s.content)), ...entryFiles(entries)];
   return { sections, forms, entries, media: await loadMedia(files, { publicOnly: false }) };
 }
 
@@ -137,7 +137,7 @@ export async function getLiveParts(content) {
   const types = [...new Set(everything.flatMap(entryTypes))].sort();
   const entries = types.length ? await getLiveEntries(types) : undefined;
   const [media, forms] = await Promise.all([
-    getLiveMedia([...new Set([...everything.flatMap(mediaIds), ...(entries ? entryPictures(entries) : [])])]),
+    getLiveMedia([...new Set([...everything.flatMap(mediaIds), ...(entries ? entryFiles(entries) : [])])]),
     getLiveForms([...new Set(everything.flatMap(formIds))]),
   ]);
   return { sections, media, forms, entries };

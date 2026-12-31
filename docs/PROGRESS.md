@@ -15,11 +15,11 @@
 - Page templates (six ready-made, or saved from any page), shared sections, logo and browser icon, and an announcement bar with start and end times.
 - Vercel: the build lists missing settings. See DEPLOYMENT.md.
 - Forms: four starting points, an editor with preview and history, a Form block, spam checks, an inbox, and CSV download for Admins.
-- Collections: news, events, stories, volunteer roles and jobs, team and board. Drafts, scheduling, history, trash, search, bulk actions, own addresses with redirects, and a block that lists them on any page.
+- Collections: news, events, stories, volunteer roles and jobs, team and board, projects and campaigns, photo albums, videos, partners, testimonials, impact numbers, questions, documents. Topics. Drafts, scheduling, history, trash, search, bulk actions, own addresses with redirects, and a block that lists them on any page.
 
 **Not yet tested:** the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 
-**Next:** the other collections (projects, albums, videos, partners, testimonials, impact numbers, FAQs, documents), categories and tags, email alerts, newsletter, donation settings. Match the xhenvolt look once screenshots arrive.
+**Next:** donation settings, email alerts and newsletter, then old links, sitemap and the rest of Phase 5. Match the xhenvolt look once screenshots arrive.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.

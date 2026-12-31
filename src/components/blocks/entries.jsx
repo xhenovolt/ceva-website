@@ -1,19 +1,45 @@
-import { autoplay, choice, link, text } from "@/lib/blocks/fields";
+import { autoplay, choice, link, text, videoEmbed } from "@/lib/blocks/fields";
 import { COLLECTIONS } from "@/lib/collections";
+import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
+import { Numbers, Questions, Testimonials } from "./lists";
 import { Button, Hint, Picture } from "./parts";
+import { VideoPlayer } from "./video-player";
+
+/** Kinds that look the same as a block of their own. The others are drawn as cards. */
+const AS_BLOCK = {
+  testimonial: ({ items, ...rest }) => <Testimonials.render {...rest} items={items.map((item) => ({ quote: item.quote, name: item.title, role: item.meta[0], picture: item.picture }))} />,
+  number: ({ items, heading }) => <Numbers.render heading={heading} items={items.map((item) => ({ value: item.value, label: item.title }))} />,
+  question: ({ items, heading }) => <Questions.render heading={heading} items={items.map((item) => ({ question: item.title, answer: item.answer }))} />,
+  document: ({ items, heading }) => (
+    <>
+      {heading && <h2>{heading}</h2>}
+      <ul className="b-documents">
+        {items.filter((item) => item.document).map((item, i) => <li key={i}><a href={mediaUrl(item.document.id)}>{item.title} (PDF)</a><span>{item.meta[0]}</span></li>)}
+      </ul>
+    </>
+  ),
+};
+
+function CardTop({ type, item }) {
+  const picture = item.picture && <Picture media={item.picture} ratio={type === "partner" ? undefined : type === "team" ? "1x1" : type === "video" ? "16x9" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />;
+  if (type !== "video") return picture;
+  const src = videoEmbed(item.url);
+  return src && <VideoPlayer src={src} url={item.url} title={item.title}>{picture}</VideoPlayer>;
+}
 
 export const Entries = {
-  label: "News, events and other entries",
+  label: "List of entries",
   category: "lists",
   fields: {
     heading: text("Heading"),
     type: choice("What to show", Object.fromEntries(Object.entries(COLLECTIONS).map(([key, c]) => [key, c.label])), { entryType: true }),
+    topic: text("Only this topic", { max: 80 }),
     which: choice("If events: which ones", { coming: "Coming up", past: "Already past", all: "All" }),
     people: choice("If people: which ones", { all: "Everyone", team: "Team", board: "Board" }),
     order: choice("Order", { usual: "Usual order", reverse: "The other way round", title: "A to Z" }),
     limit: choice("How many at most", { 3: "3", 6: "6", 12: "12", 48: "48" }, { initial: "6" }),
-    layout: choice("Layout", { carousel: "Carousel", grid: "Side by side", rows: "One per row" }),
+    layout: choice("Layout, for entries shown as cards", { carousel: "Carousel", grid: "Side by side", rows: "One per row" }),
     seconds: autoplay,
     empty: text("Words when there is nothing to show", { max: 200, initial: "Nothing here just now. Please look again soon." }),
     moreLabel: text("Button", { max: 40 }),
@@ -21,12 +47,15 @@ export const Entries = {
   },
   // `items` is chosen from the live entries, see `pickEntries`.
   render: ({ heading, type, layout, seconds, items = [], empty, moreLabel, moreLink, puck }) => {
+    const Special = items.length > 0 && AS_BLOCK[type];
+    const more = moreLabel && moreLink && <p className="b-more"><Button href={moreLink} label={moreLabel} /></p>;
+    if (Special) return <><Special heading={heading} seconds={seconds} items={items} puck={puck} />{more}</>;
     const cards = items.map((item, i) => (
-      <article key={item.href ?? i} className="b-card">
-        {item.picture && <Picture media={item.picture} ratio={type === "team" ? "1x1" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />}
+      <article key={i} className={`b-card b-card-${type}`}>
+        <CardTop type={type} item={item} />
         <div>
           <h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
-          <p className="b-meta">{item.meta.join(" · ")}</p>
+          {item.meta.length > 0 && <p className="b-meta">{item.meta.join(" · ")}</p>}
           {item.summary && <p>{item.summary}</p>}
         </div>
       </article>
@@ -38,7 +67,7 @@ export const Entries = {
         {items.length > 0 && (layout === "carousel"
           ? <Carousel label={heading || COLLECTIONS[type].label} seconds={puck?.isEditing ? 0 : Number(seconds)}>{cards}</Carousel>
           : <ul className={`b-cards b-cards-${layout}`}>{cards.map((card) => <li key={card.key}>{card}</li>)}</ul>)}
-        {moreLabel && moreLink && <p className="b-more"><Button href={moreLink} label={moreLabel} /></p>}
+        {more}
       </>
     );
   },

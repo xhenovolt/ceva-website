@@ -33,7 +33,7 @@ export const BUILT_IN = {
     blocks: [block("Hero"), block("RichText"), block("Cards", { look: { background: "shaded" } }), join],
   },
   entries: {
-    name: "List of entries", description: "All your news, events, stories or roles, always up to date.",
+    name: "List of entries", description: "All your news, events, stories, projects or documents, always up to date.",
     blocks: [block("Hero"), block("Entries", { layout: "grid", limit: "48" }), join],
   },
   resources: {

@@ -5,7 +5,7 @@ import { EntryPreview } from "@/components/admin/entry-preview";
 import { requirePageStaff } from "@/lib/admin/page";
 import { isCollection } from "@/lib/collections";
 import { getTheme } from "@/lib/design";
-import { parseEntry, pictureOf } from "@/lib/entries";
+import { fileIds, parseEntry } from "@/lib/entries";
 import { loadMedia } from "@/lib/pages";
 import { prisma } from "@/lib/prisma";
 
@@ -23,7 +23,7 @@ export default async function PreviewEntry({ params, searchParams }) {
     content = (await prisma.version.findFirst({ where: { id: version, entityType: "entry", entityId: id } }))?.data ?? notFound();
   }
   const data = parseEntry(entry.type, content.data);
-  const [media, theme] = await Promise.all([loadMedia(pictureOf(data), { publicOnly: false }), getTheme()]);
+  const [media, theme] = await Promise.all([loadMedia(fileIds(data), { publicOnly: false }), getTheme()]);
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: theme.css }} />
@@ -31,7 +31,7 @@ export default async function PreviewEntry({ params, searchParams }) {
         {version ? "An earlier version" : "Preview of the draft"}. Private pictures show here but not to visitors.{" "}
         <Link href={`/admin/entries/${id}`} className="underline">Settings and history</Link>
       </p>
-      <EntryPreview type={entry.type} title={content.title} data={data} picture={media.get(data.picture?.id)} />
+      <EntryPreview type={entry.type} title={content.title} data={data} media={media} />
     </>
   );
 }

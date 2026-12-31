@@ -2,10 +2,11 @@
 
 import { useRef, useState } from "react";
 import { publishEntry, saveEntryDraft } from "@/app/admin/(panel)/entries/actions";
-import { COLLECTIONS } from "@/lib/collections";
+import { COLLECTIONS, filesOf } from "@/lib/collections";
 import { EntryPreview } from "./entry-preview";
 import { buttonClass, inputClass } from "./styles";
 import { MediaField } from "./media-field";
+import { PicturesField } from "./pictures-field";
 import { RichTextBox } from "./rich-text-box";
 import { useAutosave } from "./use-autosave";
 
@@ -54,7 +55,8 @@ export function EntryStudio({ entry, mayPublish }) {
           {Object.entries(fields).map(([name, f]) => {
             const set = (value) => edit((now) => ({ ...now, data: { ...now.data, [name]: value } }));
             const help = f.help && <p id={`${name}-help`} className="text-sm text-slate-600">{f.help}</p>;
-            if (f.kind === "image") return <div key={name}><MediaField kind="image" label={f.label} value={draft.data[name]} onChange={set} />{help}</div>;
+            if (f.kind === "list") return <PicturesField key={name} f={f} value={draft.data[name]} onChange={set} />;
+            if (f.kind === "image" || f.kind === "file") return <div key={name}><MediaField kind={f.kind} label={f.required ? `${f.label} (needed)` : f.label} value={draft.data[name]} onChange={set} />{help}</div>;
             const Label = f.kind === "richText" ? "p" : "label";
             return (
               <div key={name}>
@@ -67,7 +69,7 @@ export function EntryStudio({ entry, mayPublish }) {
         </section>
         <section aria-label="Preview" onClickCapture={(event) => { if (event.target.closest("a")) event.preventDefault(); }} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <h2 className="mb-2 text-sm font-semibold">Preview</h2>
-          <div className="overflow-y-auto border border-slate-300 lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} picture={draft.data.picture} /></div>
+          <div className="overflow-y-auto border border-slate-300 lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} media={new Map(filesOf(draft.data).map((m) => [m.id, m]))} /></div>
         </section>
       </div>
     </div>

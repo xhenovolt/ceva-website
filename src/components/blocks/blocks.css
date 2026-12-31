@@ -144,7 +144,7 @@
 
 .b-downloads { display: grid; gap: 0.5rem; }
 .site .b-downloads a { display: inline-block; padding: 0.5rem 0; font-weight: 700; }
-.b-video iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); background: var(--c-surface); }
+.b-player { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: var(--radius); background: var(--c-surface); }
 
 .b-columns { display: grid; gap: 2.5rem; }
 .b-column > .b-section { padding: 0 0 1.5rem; }
@@ -189,3 +189,11 @@
 .b-facts dd { font-weight: 700; }
 .b-entry-picture { margin-bottom: 2rem; }
 .b-entry-picture img { width: 100%; }
+
+.site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-primary); text-decoration: none; background: linear-gradient(120deg, var(--c-primary) 35%, var(--c-donate)); }
+.site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.b-player-start > span { position: relative; padding: 0.6rem 1.35rem; border-radius: var(--button-radius); background: var(--c-background); color: var(--c-primary); font-weight: 700; }
+.site .b-card-partner img { width: auto; max-width: 12rem; max-height: 7rem; object-fit: contain; background: none; border-radius: 0; }
+.b-documents { display: grid; }
+.b-documents li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--c-border); }
+.site .b-documents a { font-weight: 700; }

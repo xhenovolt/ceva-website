@@ -2,7 +2,7 @@ import { notFound, permanentRedirect, redirect } from "next/navigation";
 import { EntryView } from "@/components/blocks/entry-view";
 import { SitePage } from "@/components/blocks/site-page";
 import { COLLECTIONS, readEntryPath } from "@/lib/collections";
-import { getLiveEntry, pictureOf } from "@/lib/entries";
+import { fileIds, getLiveEntry } from "@/lib/entries";
 import { getLiveMedia, getLivePage, getLivePaths } from "@/lib/pages";
 import { getLiveParts } from "@/lib/sections";
 
@@ -37,8 +37,8 @@ export default async function PublicPage({ params }) {
   if (!page) notFound();
   if (page.redirect) (page.permanent ? permanentRedirect : redirect)(page.redirect);
   if (page.type) {
-    const [media, list] = await Promise.all([getLiveMedia(pictureOf(page.data)), getLivePage(COLLECTIONS[page.type].base)]);
-    return <EntryView {...page} picture={media.get(page.data.picture?.id)} list={list?.data && COLLECTIONS[page.type].base} />;
+    const [media, list] = await Promise.all([getLiveMedia(fileIds(page.data)), getLivePage(COLLECTIONS[page.type].base)]);
+    return <EntryView {...page} media={media} list={list?.data && COLLECTIONS[page.type].base} />;
   }
   return <SitePage title={page.title} data={page.data} {...await getLiveParts(page.data.content)} />;
 }

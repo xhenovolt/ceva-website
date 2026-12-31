@@ -49,3 +49,7 @@
 | 45 | Event dates are stored as Uganda's clock shows them | They never shift with the visitor's time zone |
 | 46 | Past events and closed roles leave the lists by themselves, usually within an hour or so. Their own pages stay | No out-of-date lists, and shared links keep working |
 | 47 | Entries have set boxes to fill in, not free layouts | Quick to write on a phone, and every entry looks right. Pages remain for free layouts |
+| 48 | Programmes stay as pages, not entries | There are six, they rarely change, and each has its own layout |
+| 49 | Topics are words typed on an entry, separated by commas, and saved with its draft | Nothing extra to manage, and a changed topic goes live only on publishing |
+| 50 | Partners and testimonials also need confirmed agreement, and every impact number needs a source | No partner, quote or number appears unless CEVA can stand behind it |
+| 51 | Videos load only when someone presses play | Saves visitors' data, and YouTube learns nothing before that |

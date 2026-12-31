@@ -10,7 +10,7 @@ import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { createEntry } from "./actions";
 
-export const metadata = { title: "News, events, stories" };
+export const metadata = { title: "News, stories and more" };
 export const instant = false;
 
 const SIZE = 50;
@@ -31,7 +31,7 @@ export default async function EntriesPage({ searchParams }) {
   const q = typeof query.q === "string" ? query.q.trim().slice(0, 100) : "";
   const page = Math.min(Math.max(Number.parseInt(query.page, 10) || 1, 1), 1000);
   const { label, add, sorted, nameLabel = "Title", base } = COLLECTIONS[type];
-  const where = { type, deletedAt: trash ? { not: null } : null, ...(state && { status: state }), ...(q && { title: { contains: q, mode: "insensitive" } }) };
+  const where = { type, deletedAt: trash ? { not: null } : null, ...(state && { status: state }), ...(q && { OR: [{ title: { contains: q, mode: "insensitive" } }, { data: { path: ["topics"], string_contains: q, mode: "insensitive" } }] }) };
   const [entries, count] = await Promise.all([
     prisma.entry.findMany({ where, orderBy: sorted ? [{ order: "asc" }, { createdAt: "asc" }] : [{ updatedAt: "desc" }, { id: "asc" }], skip: (page - 1) * SIZE, take: SIZE }),
     prisma.entry.count({ where }),
@@ -52,7 +52,7 @@ export default async function EntriesPage({ searchParams }) {
         <Link href={`/admin/entries?type=${type}${trash ? "" : "&view=trash"}`} className="text-blue-800 underline">{trash ? "Back to the list" : "Trash"}</Link>
       </div>
       {!trash && mayEdit && (
-        <ActionForm action={createEntry} submit={`Add a ${add}`} className="flex flex-wrap items-end gap-3">
+        <ActionForm action={createEntry} submit={`Add ${/^[aeiou]/.test(add) ? "an" : "a"} ${add}`} className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="type" value={type} />
           <div className="grow basis-60"><Field label={nameLabel} name="title" id="new-title" required maxLength={140} /></div>
         </ActionForm>
@@ -60,7 +60,7 @@ export default async function EntriesPage({ searchParams }) {
       {(count > 8 || q || state) && (
         <form role="search" className="flex flex-wrap items-end gap-3">
           <input type="hidden" name="type" value={type} />{trash && <input type="hidden" name="view" value="trash" />}
-          <div className="grow basis-52"><Field label="Search" name="q" type="search" defaultValue={q} /></div>
+          <div className="grow basis-52"><Field label="Search titles and topics" name="q" type="search" defaultValue={q} /></div>
           {!trash && (
             <label className="font-semibold">Show
               <select suppressHydrationWarning name="state" defaultValue={state} className={`${inputClass} font-normal`}><option value="">Everything</option>{Object.entries(STATES).map(([key, words]) => <option key={key} value={key}>{words}</option>)}</select>
@@ -100,7 +100,7 @@ export default async function EntriesPage({ searchParams }) {
         {page > 1 && <Link href={address({ page: page - 1 })} className="py-2 text-blue-800 underline">Previous</Link>}
         {page * SIZE < count && <Link href={address({ page: page + 1 })} className="py-2 text-blue-800 underline">Next</Link>}
       </div>
-      {!trash && <p className="text-sm text-slate-600">To show a list on a page, add the block called News, events and other entries. New entries then appear there by themselves.</p>}
+      {!trash && <p className="text-sm text-slate-600">To show a list on a page, add the block called List of entries. New entries then appear there by themselves.</p>}
     </div>
   );
 }

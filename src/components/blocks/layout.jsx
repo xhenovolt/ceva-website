@@ -1,5 +1,6 @@
 import { choice, link, slot, text, videoEmbed } from "@/lib/blocks/fields";
 import { Hint } from "./parts";
+import { VideoPlayer } from "./video-player";
 
 export const Video = {
   label: "Video",
@@ -13,7 +14,7 @@ export const Video = {
     if (!src) return <Hint puck={puck}>Paste a YouTube or Vimeo address</Hint>;
     return (
       <figure className="b-video">
-        <iframe src={src} title={title || "Video"} loading="lazy" allow="fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+        <VideoPlayer src={src} url={url} title={title} />
         {title && <figcaption>{title}</figcaption>}
       </figure>
     );

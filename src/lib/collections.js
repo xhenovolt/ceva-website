@@ -1,4 +1,12 @@
-import { choice, image, link, longText, richText, text, when } from "./blocks/fields";
+import { choice, file, image, link, list, longText, richText, safeHref, text, when } from "./blocks/fields";
+
+const summary = longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." });
+const topics = text("Topics", { max: 200, help: "Optional. Separate them with commas, for example: Education, Water. A list on a page can show only one topic." });
+const agreed = (who, help) => choice(`Did ${who} agree to publish this?`, { no: "Not yet", yes: "Yes, and CEVA has it on file" }, {
+  help, must: { value: "yes", message: `${who[0].toUpperCase()}${who.slice(1)} must agree first, and CEVA must have that on file.` },
+});
+
+export const STAGES = { running: "Running now", planned: "Planned", finished: "Finished" };
 
 /**
  * Every kind of entry staff can write. The key is stored in the database, so never
@@ -12,9 +20,10 @@ export const COLLECTIONS = {
     label: "News", add: "news item", base: "/news",
     fields: {
       date: when("Date", { required: true }),
-      summary: longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." }),
+      summary,
       picture: image("Picture"),
       body: richText("Text", { required: true }),
+      topics,
     },
     card: (d) => ({ meta: [showWhen(d.date)], from: d.date }),
   },
@@ -24,11 +33,12 @@ export const COLLECTIONS = {
       starts: when("Starts", { time: true, required: true, help: "Uganda time" }),
       ends: when("Ends", { time: true, help: "Optional. Uganda time" }),
       place: text("Place", { required: true, max: 160 }),
-      summary: longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." }),
+      summary,
       picture: image("Picture"),
       body: richText("Details", { required: true }),
       linkLabel: text("Button", { max: 40, help: "Optional. For example: Register" }),
       link: link("Button link", { help: "For example /contact or https://…" }),
+      topics,
     },
     check: (d) => (d.ends && d.ends <= d.starts ? "The end must be after the start." : null),
     card: (d) => ({ meta: [showWhen(d.starts), d.place], from: d.starts, until: d.ends || d.starts }),
@@ -37,12 +47,11 @@ export const COLLECTIONS = {
     label: "Stories", add: "story", base: "/stories",
     fields: {
       person: text("Whose story it is", { required: true, max: 80, help: "For a child, use a first name only, or a changed name." }),
-      summary: longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." }),
+      summary,
       picture: image("Picture", { help: "Never show a child’s picture together with their full name, school or home." }),
       body: richText("Story", { required: true }),
-      agreed: choice("Did the person agree to publish this?", { no: "Not yet", yes: "Yes, and CEVA has it on file" }, {
-        help: "For a child, a parent or guardian must agree.", must: { value: "yes", message: "The person must agree first, and CEVA must have that on file." },
-      }),
+      agreed: agreed("the person", "For a child, a parent or guardian must agree."),
+      topics,
     },
     card: (d, publishedAt) => ({ meta: [d.person], from: publishedAt }),
   },
@@ -52,7 +61,7 @@ export const COLLECTIONS = {
       kind: choice("Kind", { volunteer: "Volunteer", paid: "Paid" }),
       place: text("Place", { required: true, max: 160 }),
       closes: when("Last day to apply", { help: "Optional. Afterwards it leaves the lists by itself." }),
-      summary: longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." }),
+      summary,
       body: richText("Details", { required: true }),
       linkLabel: text("Button", { max: 40, help: "For example: Apply" }),
       link: link("Button link", { help: "For example /contact or mailto:info@cevacdo.org" }),
@@ -68,6 +77,85 @@ export const COLLECTIONS = {
       summary: longText("About them", { max: 600 }),
     },
     card: (d) => ({ meta: [d.role], group: d.group }),
+  },
+  project: {
+    label: "Projects and campaigns", add: "project", base: "/projects",
+    fields: {
+      kind: choice("Kind", { project: "Project", campaign: "Campaign" }),
+      stage: choice("Stage", STAGES),
+      place: text("Place", { max: 160 }),
+      starts: when("Started or starts", { required: true }),
+      ends: when("Ended or ends", { help: "Optional" }),
+      summary,
+      picture: image("Picture"),
+      body: richText("Details", { required: true, help: "Give only results that CEVA can prove." }),
+      linkLabel: text("Button", { max: 40, help: "Optional. For example: Get involved" }),
+      link: link("Button link", { help: "For example /get-started or https://…" }),
+      topics,
+    },
+    check: (d) => (d.ends && d.ends < d.starts ? "The end must not be before the start." : null),
+    card: (d) => ({ meta: [STAGES[d.stage], d.place], from: d.starts }),
+  },
+  album: {
+    label: "Photo albums", add: "album", base: "/albums",
+    fields: {
+      date: when("Date", { required: true }),
+      summary,
+      pictures: list("Pictures", { picture: image("Picture", { required: true }), caption: text("Caption", { max: 200 }) }, { required: true, max: 60 }),
+      topics,
+    },
+    card: (d) => ({ meta: [showWhen(d.date), d.pictures.length === 1 ? "1 picture" : `${d.pictures.length} pictures`], from: d.date, picture: d.pictures[0]?.picture }),
+  },
+  video: {
+    label: "Videos", add: "video", base: null,
+    fields: {
+      url: link("YouTube or Vimeo address", { required: true, video: true }),
+      date: when("Date", { required: true }),
+      summary: longText("About the video", { max: 300 }),
+      picture: image("Picture shown first", { help: "Optional. The video itself loads only when someone presses play." }),
+      topics,
+    },
+    card: (d) => ({ meta: [showWhen(d.date)], from: d.date, url: d.url }),
+  },
+  partner: {
+    label: "Partners", add: "partner", base: null, sorted: true, nameLabel: "Name",
+    fields: {
+      picture: image("Logo"),
+      summary: longText("What you do together", { max: 300 }),
+      link: link("Their website", { help: "Optional. Start it with https://" }),
+      agreed: agreed("the partner", "Ask before showing their name and logo."),
+    },
+    card: (d) => ({ meta: [], href: safeHref(d.link) }),
+  },
+  testimonial: {
+    label: "Testimonials", add: "testimonial", base: null, nameLabel: "Name",
+    fields: {
+      quote: longText("Their own words", { required: true, max: 700 }),
+      role: text("About them", { max: 120, help: "Optional. For example: Member of a savings group" }),
+      picture: image("Picture"),
+      agreed: agreed("the person", "For a child, a parent or guardian must agree. Never give a child’s full name."),
+      topics,
+    },
+    card: (d, publishedAt) => ({ meta: [d.role], from: publishedAt, quote: d.quote }),
+  },
+  number: {
+    label: "Impact numbers", add: "number", base: null, sorted: true, nameLabel: "What it counts",
+    fields: {
+      value: text("Number", { required: true, max: 20, help: "For example: 73 or 200+" }),
+      source: text("Where it comes from", { required: true, max: 200, help: "Only staff see this. For example: Savings group register, 2026" }),
+      topics,
+    },
+    card: (d) => ({ meta: [], value: d.value }),
+  },
+  question: {
+    label: "Questions and answers", add: "question", base: null, sorted: true, nameLabel: "Question",
+    fields: { answer: longText("Answer", { required: true, max: 2000 }), topics },
+    card: (d) => ({ meta: [], answer: d.answer }),
+  },
+  document: {
+    label: "Documents and reports", add: "document", base: null,
+    fields: { document: file("PDF", { required: true }), date: when("Date", { required: true }), topics },
+    card: (d) => ({ meta: [showWhen(d.date)], from: d.date, document: d.document }),
   },
 };
 
@@ -98,8 +186,13 @@ export function showWhen(value) {
 /** What a list needs to know about a published entry. */
 export function toCard(type, { slug, title, data, order, publishedAt }) {
   const { meta, ...facts } = COLLECTIONS[type].card(data, publishedAt);
-  return { title, href: entryPath(type, slug), summary: data.summary, picture: data.picture ?? null, meta: meta.filter(Boolean), order, ...facts };
+  return { title, href: entryPath(type, slug), summary: data.summary, picture: data.picture ?? null, meta: meta.filter(Boolean), topics: readTopics(data.topics), order, ...facts };
 }
+
+export const readTopics = (words) => (words ?? "").split(",").map((topic) => topic.trim()).filter(Boolean);
+
+/** Files that an entry, or its card, shows. */
+export const filesOf = ({ picture, document, pictures = [] }) => [picture, document, ...pictures.map((item) => item.picture)].filter(Boolean);
 
 const by = (key, direction = 1) => (a, b) => direction * String(a[key] ?? "").localeCompare(String(b[key] ?? ""));
 /** Roles without a last day come after those that close soon. */
@@ -109,18 +202,21 @@ const closing = (a, b) => (a.until || "9").localeCompare(b.until || "9");
  * The entries one list block shows.
  * @param {{ now: string, lists: Record<string, object[]> } | undefined} entries every live entry by type, and Uganda's time
  */
-export function pickEntries({ type, which, people, order, limit }, entries, media) {
+export function pickEntries({ type, topic, which, people, order, limit }, entries, media) {
   const now = entries?.now ?? "";
   let cards = [...(entries?.lists[type] ?? [])];
   if (type === "event" && which !== "all") cards = cards.filter((c) => (which === "past" ? c.until < now : c.until >= now));
   if (type === "role") cards = cards.filter((c) => !c.until || c.until >= now);
+  const wanted = topic?.trim().toLowerCase();
+  if (wanted) cards = cards.filter((c) => c.topics.some((t) => t.toLowerCase() === wanted));
   if (type === "team" && people !== "all") cards = cards.filter((c) => c.group === people);
   if (order === "title") cards.sort(by("title"));
   else {
-    if (type === "team") cards.sort((a, b) => a.order - b.order);
+    if (COLLECTIONS[type].sorted) cards.sort((a, b) => a.order - b.order);
     else if (type === "role") cards.sort(closing);
     else cards.sort(by("from", type === "event" && which === "coming" ? 1 : -1));
     if (order === "reverse") cards.reverse();
   }
-  return cards.slice(0, Number(limit)).map((card) => ({ ...card, picture: (card.picture && media.get(card.picture.id)) ?? null }));
+  const find = (ref) => (ref && media.get(ref.id)) ?? null;
+  return cards.slice(0, Number(limit)).map((card) => ({ ...card, picture: find(card.picture), document: find(card.document) }));
 }

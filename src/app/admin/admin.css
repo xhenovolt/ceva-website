@@ -1,0 +1,66 @@
+/* Shared pieces of the admin screens. Colours are in globals.css. */
+[data-mode] { color: var(--a-ink); color-scheme: var(--a-scheme); }
+.adm-card, .adm-list { background: var(--a-panel); border-radius: 1rem; box-shadow: var(--a-shadow); }
+.adm-card { padding: 1.25rem; }
+.adm-list { padding-inline: 1.25rem; }
+.adm-list > li + li { border-top: 1px solid var(--a-line); }
+.adm-grid { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 64rem) { .adm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .adm-grid > :first-child, .adm-wide { grid-column: 1 / -1; } }
+
+.adm-btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.35rem 0.9rem; border-radius: 0.6rem; font-weight: 600; white-space: nowrap; }
+.adm-btn-soft { background: var(--a-brand-soft); color: var(--a-brand); }
+.adm-btn-ghost { color: var(--a-dim); }
+.adm-btn-soft:hover { background: var(--a-brand); color: var(--a-on-brand); }
+.adm-btn-ghost:hover { background: var(--a-soft); color: var(--a-ink); }
+.adm-tabs { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.35rem; background: var(--a-panel); border-radius: 0.9rem; box-shadow: var(--a-shadow); }
+.adm-tab { display: inline-flex; align-items: center; min-height: 2.5rem; padding: 0.25rem 0.85rem; border-radius: 0.6rem; font-weight: 600; color: var(--a-dim); }
+.adm-tab:hover { background: var(--a-soft); color: var(--a-ink); }
+.adm-tab[aria-current="page"] { background: var(--a-brand); color: var(--a-on-brand); }
+.adm-badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 99px; font-size: 0.8125rem; font-weight: 600; background: var(--a-soft); color: var(--a-dim); }
+.adm-badge-good { background: var(--a-good-soft); color: var(--a-good); }
+.adm-badge-warn { background: var(--a-warn-soft); color: var(--a-warn); }
+.adm-badge-brand { background: var(--a-brand-soft); color: var(--a-brand); }
+.adm-badge-bad { background: var(--a-bad-soft); color: var(--a-bad); }
+.adm :is(a, button, summary):focus-visible { outline: 3px solid var(--a-brand); outline-offset: 2px; }
+
+/* The menu at the side. On phones it slides over the page. */
+.adm-frame { min-height: 100%; }
+.adm-side { background: var(--a-panel); border-right: 1px solid var(--a-line); }
+.adm-side h2 { padding: 1rem 0.9rem 0.35rem; font-size: 0.8125rem; font-weight: 700; }
+.adm-side li a { display: flex; align-items: center; gap: 0.8rem; min-height: 2.75rem; padding: 0.4rem 0.9rem; border-radius: 0.6rem; font-weight: 500; color: var(--a-dim); }
+.adm-side li a:hover { background: var(--a-soft); color: var(--a-ink); }
+.adm-side li a[aria-current="page"] { background: var(--a-brand); color: var(--a-on-brand); font-weight: 600; box-shadow: 0 6px 16px color-mix(in srgb, var(--a-brand) 30%, transparent); }
+.adm-count { margin-left: auto; min-width: 1.5rem; padding: 0 0.4rem; border-radius: 99px; background: var(--a-bad); color: var(--a-panel); font-size: 0.8125rem; font-weight: 700; line-height: 1.5rem; text-align: center; }
+@media (min-width: 64rem) {
+  .adm-frame { display: grid; grid-template-columns: 16.5rem minmax(0, 1fr); }
+  .adm-side { position: sticky; top: 0; height: 100dvh; overflow-y: auto; }
+  .adm-frame[data-slim="true"] { grid-template-columns: 5rem minmax(0, 1fr); }
+  [data-slim="true"] .adm-side :is(.adm-word, h2) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  [data-slim="true"] .adm-side li a { position: relative; justify-content: center; padding-inline: 0; }
+  [data-slim="true"] .adm-side section + section { border-top: 1px solid var(--a-line); margin-top: 0.6rem; padding-top: 0.6rem; }
+  [data-slim="true"] .adm-count { position: absolute; top: 0.1rem; right: 0.35rem; transform: scale(0.8); }
+}
+@media (max-width: 63.99rem) {
+  .adm-side { position: fixed; inset: 0 auto 0 0; z-index: 90; width: min(18rem, 86vw); overflow-y: auto; }
+  .adm-side:not([data-open="true"]) { display: none; }
+}
+
+.adm-banner { background: linear-gradient(120deg, #0c4c8c, #1060b0 45%, #7a1f7d); color: #ffffff; border-radius: 1.25rem; position: relative; overflow: hidden; }
+.adm-banner::after { content: ""; position: absolute; right: -4rem; top: -9rem; width: 26rem; aspect-ratio: 1; border-radius: 50%; border: 3.5rem solid rgb(255 255 255 / 0.07); box-shadow: 0 0 0 3.5rem rgb(255 255 255 / 0.04); pointer-events: none; }
+.adm-banner > * { position: relative; z-index: 1; }
+.adm-banner a { background: rgb(255 255 255 / 0.16); color: #ffffff; }
+.adm-banner a:hover { background: rgb(255 255 255 / 0.28); }
+.adm .adm-banner a:focus-visible { outline-color: #ffffff; }
+
+.adm-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; height: 11rem; border-bottom: 1px solid var(--a-line); }
+.adm-bar { position: relative; display: flex; align-items: flex-end; justify-content: center; }
+.adm-bar > span { width: min(1.5rem, 70%); border-radius: 4px 4px 0 0; background: var(--a-brand); }
+.adm-bar:hover { background: var(--a-soft); }
+.adm-bar > b { position: absolute; bottom: calc(100% + 0.25rem); z-index: 5; display: none; width: max-content; padding: 0.35rem 0.6rem; border-radius: 0.5rem; background: var(--a-ink); color: var(--a-panel); font-size: 0.8125rem; font-weight: 600; }
+.adm-bar:hover > b { display: block; }
+.adm-bar:nth-child(-n+2) > b { left: 0; }
+.adm-bar:nth-last-child(-n+2) > b { right: 0; }
+.adm-timeline { border-left: 2px solid var(--a-line); margin-left: 0.4rem; }
+.adm-timeline > li { position: relative; padding: 0 0 1.1rem 1.4rem; }
+.adm-timeline > li:last-child { padding-bottom: 0; }
+.adm-timeline > li::before { content: ""; position: absolute; left: calc(-0.45rem - 1px); top: 0.35rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--a-panel); border: 3px solid var(--a-brand); }

@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 vi.mock("next/cache", () => ({ cacheLife() {}, cacheTag() {} }));
 const forms = await import("@/lib/forms/store");
 const { STARTERS } = await import("@/lib/forms/rules");
+const { messagesByWeek } = await import("@/lib/admin/dashboard");
 
 const mark = `zz-check-${randomUUID().slice(0, 8)}`;
 let staff;
@@ -42,6 +43,7 @@ it("takes a message from a visitor through to deletion", async () => {
 
   const [message] = await prisma.submission.findMany({ where: { formId: id } });
   seen.push(message.id);
+  expect((await messagesByWeek()).at(-1).count).toBeGreaterThanOrEqual(1);
   expect(message).toMatchObject({ read: false, spam: false, data: { answers: [{ value: mark }, { value: "Hello" }] } });
   await expect(forms.deleteForm({ id }, staff)).rejects.toThrow(/People have sent messages/);
 

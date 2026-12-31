@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionForm, Field } from "@/components/admin/fields";
 import { buttonClass, inputClass } from "@/components/admin/styles";
 import { Uploader } from "@/components/admin/uploader";
+import { Badge, PageHead } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
 import { mediaUrl, whyPrivate } from "@/lib/media/rules";
 import { can } from "@/lib/permissions";
@@ -41,9 +42,9 @@ export default async function MediaPage({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Media</h1>
+      <PageHead title="Media" />
       {mayUpload && <Uploader folderId={folder} />}
-      <form className="flex flex-wrap items-end gap-3" role="search">
+      <form className="adm-card flex flex-wrap items-end gap-3" role="search">
         <div className="grow basis-52"><Field label="Search" name="q" type="search" defaultValue={q} /></div>
         <div className="basis-44">
           <Field label="Folder" name="folder">
@@ -71,19 +72,19 @@ export default async function MediaPage({ searchParams }) {
             <>
               {picture ? (
                 // eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route
-                <img src={mediaUrl(file.id, { w: 320, ratio: "4x3", v: file.updatedAt.getTime() })} alt="" width="320" height="240" loading="lazy" className="aspect-4/3 w-full bg-slate-200 object-cover" />
+                <img src={mediaUrl(file.id, { w: 320, ratio: "4x3", v: file.updatedAt.getTime() })} alt="" width="320" height="240" loading="lazy" className="aspect-4/3 w-full bg-soft object-cover" />
               ) : (
-                <span className="flex aspect-4/3 w-full items-center justify-center bg-slate-200 font-bold">PDF</span>
+                <span className="flex aspect-4/3 w-full items-center justify-center bg-soft font-bold">PDF</span>
               )}
-              <span className="mt-1 block break-words text-sm font-semibold">{file.filename}</span>
+              <span className="mt-2 block break-words px-3 text-sm font-semibold">{file.filename}</span>
             </>
           );
           return (
-            <li key={file.id}>
+            <li key={file.id} className="overflow-hidden rounded-2xl bg-panel pb-3 shadow-(--a-shadow)">
               {view === "trash" ? body : <Link href={`/admin/media/${file.id}`} className="block hover:underline">{body}</Link>}
-              <span className={`block text-sm ${problem ? "text-amber-900" : "text-green-800"}`}>{problem ? `Private. ${problem}` : "Ready to use"}</span>
+              <span className="mt-1 block px-3 text-sm">{problem ? <><Badge tone="warn">Private</Badge> <span className="text-dim">{problem}</span></> : <Badge tone="good">Ready to use</Badge>}</span>
               {view === "trash" && can(staff.role, "media.manage") && (
-                <ActionForm action={restoreMedia} submit="Restore" className="mt-2 space-y-2"><input type="hidden" name="id" value={file.id} /></ActionForm>
+                <ActionForm action={restoreMedia} submit="Restore" className="mt-2 space-y-2 px-3"><input type="hidden" name="id" value={file.id} /></ActionForm>
               )}
             </li>
           );
@@ -91,13 +92,13 @@ export default async function MediaPage({ searchParams }) {
       </ul>
       {total > PER_PAGE && (
         <nav aria-label="Pages of files" className="flex gap-6">
-          {page > 1 && <Link className="underline" href={link({ page: page - 1 })}>Newer files</Link>}
-          {page * PER_PAGE < total && <Link className="underline" href={link({ page: page + 1 })}>Older files</Link>}
+          {page > 1 && <Link className="adm-btn adm-btn-soft" href={link({ page: page - 1 })}>Newer files</Link>}
+          {page * PER_PAGE < total && <Link className="adm-btn adm-btn-soft" href={link({ page: page + 1 })}>Older files</Link>}
         </nav>
       )}
       {mayUpload && (
-        <details className="max-w-md">
-          <summary className="cursor-pointer py-2 text-blue-800 underline">Add a folder</summary>
+        <details className="adm-card max-w-md">
+          <summary className="cursor-pointer py-2 text-brand underline">Add a folder</summary>
           <ActionForm action={createFolder} submit="Create folder"><Field label="Folder name" name="name" id="folder-name" required /></ActionForm>
         </details>
       )}

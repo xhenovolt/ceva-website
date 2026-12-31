@@ -14,7 +14,7 @@ export function PicturesField({ f, value, onChange }) {
   const small = `${quietButton} min-w-11 text-sm`;
   return (
     <div className="space-y-3">
-      <ol className="divide-y divide-slate-300 border-y border-slate-300 empty:hidden">
+      <ol className="adm-list empty:hidden">
         {value.map((item, i) => (
           <li key={i} className="space-y-2 py-3">
             <MediaField kind="image" label={`Picture ${i + 1}`} value={item.picture} onChange={(picture) => (picture ? change(i, { picture }) : onChange(value.filter((_, n) => n !== i)))} />

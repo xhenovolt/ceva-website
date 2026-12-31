@@ -14,11 +14,11 @@ export function MessageActions({ id, buttons, mayErase }) {
       <input type="hidden" name="id" value={id} />
       <div className="flex flex-wrap items-center gap-2">
         {buttons.map(([change, words]) => button(change, words))}
-        {mayErase && !sure && <button type="button" className={`${quietButton} text-sm text-red-800`} onClick={() => setSure(true)}>Delete for good</button>}
+        {mayErase && !sure && <button type="button" className={`${quietButton} text-sm text-bad`} onClick={() => setSure(true)}>Delete for good</button>}
         {mayErase && sure && (
           <>
             <span>This cannot be undone.</span>
-            {button("erase", "Yes, delete for good", "text-red-800")}
+            {button("erase", "Yes, delete for good", "text-bad")}
             <button type="button" className={`${quietButton} text-sm`} onClick={() => setSure(false)}>Keep it</button>
           </>
         )}

@@ -61,3 +61,7 @@
 | 57 | Tailwind palettes come from the installed tailwindcss package (MIT), as fixed colour codes in `src/lib/palettes.js` | All 26 official palettes, with nothing loaded from another website |
 | 58 | Every look has light and dark colours, and an Admin chooses light, dark or the visitor's device | Works with CSS alone, so pages never flash the wrong colours |
 | 59 | At night the footer and deep gradient are toned down | Full-strength colours glare on a dark page |
+| 60 | The admin area follows current dashboard layouts (Hope UI's public demo was the main reference) with its own code and icons | Those templates are licensed products, and a small set of own pieces is lighter |
+| 61 | Each staff member picks light, dark or device colours and a wide or narrow menu, kept in cookies for `/admin` only | The first paint is already right, and the public website is not affected |
+| 62 | Admin colours are named variables in `globals.css`, with a contrast test for light and dark | One place to change, and text stays readable |
+| 63 | Dashboard numbers and the chart come only from the database; the page editor stays light | No made-up figures, and the Puck editor has no dark version |

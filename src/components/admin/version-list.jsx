@@ -13,15 +13,15 @@ export async function VersionList({ entityType, id, previewHref, restore }) {
   const people = await prisma.staff.findMany({ where: { id: { in: versions.map((v) => v.authorId).filter(Boolean) } }, select: { id: true, name: true } });
   const names = new Map(people.map((p) => [p.id, p.name]));
   return (
-    <section>
+    <section className="adm-card">
       <h2 className="mb-3 text-xl font-bold">History</h2>
       {!versions.length && <p>Nothing yet. A copy is kept each time someone edits or publishes.</p>}
-      <ul className="divide-y divide-slate-300">
+      <ul className="divide-y divide-line">
         {versions.map((v) => (
           <li key={v.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
             <span>{time.format(v.createdAt)} · {v.label}{names.has(v.authorId) && ` · ${names.get(v.authorId)}`}</span>
             <span className="flex flex-wrap items-center gap-4">
-              <Link href={`${previewHref}?version=${v.id}`} className="text-blue-800 underline">Look</Link>
+              <Link href={`${previewHref}?version=${v.id}`} className="adm-btn adm-btn-ghost">Look</Link>
               {restore && (
                 <ActionForm action={restore} submit="Restore" className="flex flex-wrap items-center gap-2">
                   <input type="hidden" name="id" value={id} /><input type="hidden" name="versionId" value={v.id} />

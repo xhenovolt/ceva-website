@@ -54,7 +54,7 @@ function Tools({ name, i, count, onMove, onRemove }) {
     <span className="flex gap-1">
       {button("up", "↑", -1, i === 0)}
       {button("down", "↓", 1, i === count - 1)}
-      <button type="button" className={`${small} text-red-800`} aria-label={`Remove ${name}`} onClick={onRemove}>Remove</button>
+      <button type="button" className={`${small} text-bad`} aria-label={`Remove ${name}`} onClick={onRemove}>Remove</button>
     </span>
   );
 }
@@ -75,7 +75,7 @@ function Entries({ items, pages, onChange, listName }) {
           </label>
           {tools}
         </div>
-        <ul className="ml-3 border-l-4 border-slate-300 pl-4 sm:ml-6"><Entries items={item.items} pages={pages} onChange={(next) => set({ ...item, items: next })} /></ul>
+        <ul className="ml-3 border-l-4 border-line pl-4 sm:ml-6"><Entries items={item.items} pages={pages} onChange={(next) => set({ ...item, items: next })} /></ul>
         <button type="button" className={`${quietButton} ml-3 sm:ml-6`} onClick={() => set({ ...item, items: [...item.items, newLink()] })}>Add a link to {item.label || "this list"}</button>
       </li>
     );
@@ -115,7 +115,7 @@ export function MenuStudio({ work, settings, look }) {
       <StudioBar title="Menus" dirty={changed[tab]} busy={busy} onPublish={publish} state={state}>
         <button type="button" className={quietButton} disabled={!changed[tab]} onClick={() => open(live[tab].menu)}>Undo changes</button>
       </StudioBar>
-      <section aria-label="Preview" onClickCapture={stay} className={`relative border-b border-slate-300 bg-slate-200 ${tab === "header" ? "z-10 pb-6" : ""}`}>
+      <section aria-label="Preview" onClickCapture={stay} className={`relative border-b border-line bg-soft ${tab === "header" ? "z-10 pb-6" : ""}`}>
         <h2 className="px-4 py-2 text-sm font-semibold">Preview</h2>
         {tab === "header" ? <SiteHeader menu={shown} look={look.header} /> : <SiteFooter menu={shown} settings={settings} look={look.footer} />}
       </section>
@@ -123,10 +123,10 @@ export function MenuStudio({ work, settings, look }) {
         <div role="group" aria-label="Which menu" className="flex gap-2">
           {Object.entries(TABS).map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => { setTab(key); setState(null); }} className={quietButton}>{label}{changed[key] && " (changed)"}</button>)}
         </div>
-        <section key={`${tab}-${round}`} className="space-y-4">
+        <section key={`${tab}-${round}`} className="adm-card space-y-4">
           <h2 className="text-xl font-bold">{tab === "header" ? "Links in the main menu" : "Columns in the footer"}</h2>
           <p>Links to pages that are not live stay hidden until those pages are published.</p>
-          <ul className="divide-y divide-slate-300 border-y border-slate-300"><Entries listName={tab === "header" ? "List name" : "Column name"} items={menu.items} pages={pages} onChange={(items) => change({ items })} /></ul>
+          <ul className="divide-y divide-line border-y border-line"><Entries listName={tab === "header" ? "List name" : "Column name"} items={menu.items} pages={pages} onChange={(items) => change({ items })} /></ul>
           <div className="flex flex-wrap gap-2">
             {tab === "header" && <button type="button" className={quietButton} onClick={() => change({ items: [...menu.items, newLink()] })}>Add a link</button>}
             <button type="button" className={quietButton} onClick={() => change({ items: [...menu.items, { key: crypto.randomUUID(), label: "", items: [newLink()] }] })}>{tab === "header" ? "Add a list of links" : "Add a column"}</button>
@@ -138,11 +138,11 @@ export function MenuStudio({ work, settings, look }) {
               {menu.button ? (
                 <div className="flex flex-wrap items-start gap-2">
                   <LinkFields item={menu.button} pages={pages} onChange={(button) => change({ button })} />
-                  <button type="button" className={`${small} text-red-800`} onClick={() => change({ button: null })}>Remove the button</button>
+                  <button type="button" className={`${small} text-bad`} onClick={() => change({ button: null })}>Remove the button</button>
                 </div>
               ) : <button type="button" className={quietButton} onClick={() => { const { label, page, href } = newLink(); change({ button: { label, page, href } }); }}>Add a button</button>}
               <label className="flex min-h-11 items-center gap-3">
-                <input suppressHydrationWarning type="checkbox" checked={menu.donateFirst} onChange={(e) => change({ donateFirst: e.target.checked })} className="h-5 w-5 accent-blue-800" />
+                <input suppressHydrationWarning type="checkbox" checked={menu.donateFirst} onChange={(e) => change({ donateFirst: e.target.checked })} className="h-5 w-5 accent-brand" />
                 Show a Donate button instead, as soon as the Donate page is live
               </label>
             </div>

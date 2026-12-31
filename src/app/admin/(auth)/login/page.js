@@ -14,8 +14,8 @@ const ERRORS = {
 async function Messages({ searchParams }) {
   const { ready, error } = await searchParams;
   const problem = error && (Object.hasOwn(ERRORS, error) ? ERRORS[error] : "Google sign-in did not finish. Please try again.");
-  if (problem) return <p role="alert" className="mb-5 border-l-4 border-red-700 bg-red-50 px-3 py-2 text-red-900">{problem}</p>;
-  if (ready) return <p role="status" className="mb-5 border-l-4 border-green-700 bg-green-50 px-3 py-2 text-green-900">Your password is set. Sign in with it now.</p>;
+  if (problem) return <p role="alert" className="mb-5 border-l-4 border-bad bg-bad-soft px-3 py-2 text-bad">{problem}</p>;
+  if (ready) return <p role="status" className="mb-5 border-l-4 border-good bg-good-soft px-3 py-2 text-good">Your password is set. Sign in with it now.</p>;
   return null;
 }
 
@@ -27,7 +27,7 @@ export default function LoginPage({ searchParams }) {
         <Messages searchParams={searchParams} />
       </Suspense>
       <GoogleButton />
-      <p className="my-6 border-t border-slate-300 pt-6 font-semibold">Or use your password</p>
+      <p className="my-6 border-t border-line pt-6 font-semibold">Or use your password</p>
       <LoginForm />
     </>
   );

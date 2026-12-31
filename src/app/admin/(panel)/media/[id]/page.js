@@ -25,17 +25,17 @@ export default async function MediaDetailPage({ params }) {
   const mayManage = can(staff.role, "media.manage");
 
   return (
-    <div className="space-y-8">
+    <div className="adm-grid">
       <div>
-        <Link href="/admin/media" className="text-blue-800 underline">Back to media</Link>
-        <h1 className="mt-2 break-words text-3xl font-bold">{file.filename}</h1>
-        <p className={`mt-2 border-l-4 px-3 py-2 ${problem ? "border-amber-600 bg-amber-50" : "border-green-700 bg-green-50"}`}>
+        <Link href="/admin/media" className="text-sm font-semibold text-brand hover:underline">← Back to media</Link>
+        <h1 className="mt-2 break-words text-2xl font-bold md:text-3xl">{file.filename}</h1>
+        <p className={`mt-2 border-l-4 px-3 py-2 ${problem ? "border-warn bg-warn-soft" : "border-good bg-good-soft"}`}>
           {problem ? `Visitors cannot see this file. ${problem}` : "Visitors can see this file."}
         </p>
       </div>
-      {!picture && <p><a href={mediaUrl(id)} target="_blank" rel="noreferrer" className="text-blue-800 underline">Open the PDF</a></p>}
+      {!picture && <p><a href={mediaUrl(id)} target="_blank" rel="noreferrer" className="text-brand underline">Open the PDF</a></p>}
       {mayEdit ? (
-        <ActionForm action={saveMedia} submit="Save details">
+        <ActionForm action={saveMedia} submit="Save details" className="adm-card space-y-5">
           <input type="hidden" name="id" value={id} />
           {picture ? (
             <FocalPicker src={mediaUrl(id, { w: 960 })} width={file.width} height={file.height} focalX={file.focalX} focalY={file.focalY} />
@@ -59,15 +59,15 @@ export default async function MediaDetailPage({ params }) {
           ) : <p>Consent: {CONSENT_LABELS[file.consent]}. An Editor can change this.</p>)}
         </ActionForm>
       ) : <p>{file.alt || "No description yet."}</p>}
-      <section>
+      <section className="adm-card">
         <h2 className="text-xl font-bold">Where this is used</h2>
         {uses.length ? <ul className="list-disc pl-5">{uses.map((u) => <li key={`${u.kind}-${u.id}`}>{u.kind}: {u.title}</li>)}</ul> : <p>Nowhere yet.</p>}
       </section>
       {mayManage && !uses.length && (
-        <details>
-          <summary className="cursor-pointer py-2 text-red-800 underline">Move to trash</summary>
+        <details className="adm-card">
+          <summary className="cursor-pointer py-2 text-bad underline">Move to trash</summary>
           <p className="mb-3">You can restore it from the trash.</p>
-          <ActionForm action={trashMedia} submit="Move to trash"><input type="hidden" name="id" value={id} /></ActionForm>
+          <ActionForm quiet action={trashMedia} submit="Move to trash"><input type="hidden" name="id" value={id} /></ActionForm>
         </details>
       )}
     </div>

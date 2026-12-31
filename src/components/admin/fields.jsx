@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { buttonClass, inputClass } from "./styles";
+import { buttonClass, inputClass, quietButton } from "./styles";
 
 // Password managers and form fillers add attributes to form controls before React
 // starts, which React reports as a mismatch. `suppressHydrationWarning` on those
@@ -11,7 +11,7 @@ export function Field({ label, help, id, children, ...props }) {
   return (
     <div>
       <label htmlFor={fieldId} className="font-semibold">{label}</label>
-      {help && <p id={`${fieldId}-help`} className="text-sm text-slate-600">{help}</p>}
+      {help && <p id={`${fieldId}-help`} className="text-sm text-dim">{help}</p>}
       {children ?? (
         <input suppressHydrationWarning id={fieldId} aria-describedby={help ? `${fieldId}-help` : undefined} className={inputClass} {...props} />
       )}
@@ -23,7 +23,7 @@ export function Notice({ state }) {
   return (
     <div role="status" aria-live="polite">
       {state?.message && (
-        <p className={`rounded border-l-4 px-3 py-2 ${state.ok ? "border-green-700 bg-green-50 text-green-900" : "border-red-700 bg-red-50 text-red-900"}`}>
+        <p className={`rounded-lg border-l-4 px-3 py-2 ${state.ok ? "border-good bg-good-soft text-good" : "border-bad bg-bad-soft text-bad"}`}>
           {state.message}
         </p>
       )}
@@ -31,14 +31,14 @@ export function Notice({ state }) {
   );
 }
 
-/** A form bound to a server action that returns { ok, message }. */
-export function ActionForm({ action, submit, children, className = "space-y-5" }) {
+/** A form bound to a server action that returns { ok, message }. `quiet` gives it the plain button. */
+export function ActionForm({ action, submit, children, quiet, className = "space-y-5" }) {
   const [state, formAction, pending] = useActionState(action, null);
   return (
     <form action={formAction} className={className}>
       {children}
       <Notice state={state} />
-      <button suppressHydrationWarning className={buttonClass} disabled={pending}>{pending ? "Saving…" : submit}</button>
+      <button suppressHydrationWarning className={quiet ? quietButton : buttonClass} disabled={pending}>{pending ? "Saving…" : submit}</button>
     </form>
   );
 }

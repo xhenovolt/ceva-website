@@ -37,24 +37,24 @@ export function EntryStudio({ entry, mayPublish }) {
     setDraft(newest.current);
     change(newest.current);
   }
-  const link = "py-2 text-blue-800 underline";
+  const link = "adm-btn adm-btn-ghost";
   return (
     <div className="min-h-full">
-      <div className="sticky top-0 z-[70] flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-300 bg-white px-4 py-3">
+      <div className="sticky top-0 z-[70] flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-panel px-4 py-3">
         <h1 className="mr-auto text-xl font-bold wrap-anywhere">{draft.title || "No title"}</h1>
-        <span role="status" className={`max-w-lg text-sm ${status.bad ? "font-semibold text-red-800" : ""}`}>{status.text}</span>
+        <span role="status" className={`max-w-lg text-sm ${status.bad ? "font-semibold text-bad" : ""}`}>{status.text}</span>
         <a href={`/admin/entries/${entry.id}`} className={link}>Settings and history</a>
         <a href={`/admin/entries?type=${entry.type}`} className={link}>Leave</a>
         {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
       </div>
       <div className="mx-auto grid max-w-7xl gap-10 p-4 pb-16 md:p-8 lg:grid-cols-2">
-        <section aria-label={label} className="min-w-0 space-y-5">
+        <section aria-label={label} className="adm-card min-w-0 space-y-5">
           <label className="block font-semibold">{nameLabel}
             <input suppressHydrationWarning value={draft.title} maxLength={140} onChange={(e) => edit((now) => ({ ...now, title: e.target.value }))} className={`${inputClass} font-normal`} />
           </label>
           {Object.entries(fields).map(([name, f]) => {
             const set = (value) => edit((now) => ({ ...now, data: { ...now.data, [name]: value } }));
-            const help = f.help && <p id={`${name}-help`} className="text-sm text-slate-600">{f.help}</p>;
+            const help = f.help && <p id={`${name}-help`} className="text-sm text-dim">{f.help}</p>;
             if (f.kind === "list") return <PicturesField key={name} f={f} value={draft.data[name]} onChange={set} />;
             if (f.kind === "image" || f.kind === "file") return <div key={name}><MediaField kind={f.kind} label={f.required ? `${f.label} (needed)` : f.label} value={draft.data[name]} onChange={set} />{help}</div>;
             const Label = f.kind === "richText" ? "p" : "label";
@@ -69,7 +69,7 @@ export function EntryStudio({ entry, mayPublish }) {
         </section>
         <section aria-label="Preview" onClickCapture={(event) => { if (event.target.closest("a")) event.preventDefault(); }} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <h2 className="mb-2 text-sm font-semibold">Preview</h2>
-          <div className="overflow-y-auto border border-slate-300 lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} media={new Map(filesOf(draft.data).map((m) => [m.id, m]))} /></div>
+          <div className="overflow-y-auto rounded-2xl border border-line lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} media={new Map(filesOf(draft.data).map((m) => [m.id, m]))} /></div>
         </section>
       </div>
     </div>

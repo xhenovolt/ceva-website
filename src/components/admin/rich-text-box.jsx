@@ -56,18 +56,18 @@ export function RichTextBox({ id, label, describedBy, value, onChange }) {
   }
 
   return (
-    <div className="mt-1 rounded border border-slate-400 bg-white focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-blue-700">
-      <div role="group" aria-label={`Styles for ${label}`} className="flex flex-wrap gap-1 border-b border-slate-300 p-1.5">
+    <div className="mt-1 rounded-lg border border-edge bg-panel focus-within:outline-3 focus-within:outline-offset-1 focus-within:outline-brand">
+      <div role="group" aria-label={`Styles for ${label}`} className="flex flex-wrap gap-1 border-b border-line p-1.5">
         {BUTTONS.map(([name, words, command]) => <button key={name} type="button" aria-pressed={active[name] ?? false} disabled={!editor} className={small} onClick={() => command(editor.chain().focus()).run()}>{words}</button>)}
         <button type="button" aria-pressed={active.link ?? false} aria-expanded={address !== null} disabled={!editor} className={small} onClick={() => { setProblem(false); setAddress(address === null ? editor.getAttributes("link").href ?? "" : null); }}>Link</button>
       </div>
       {address !== null && (
-        <div className="flex flex-wrap items-end gap-2 border-b border-slate-300 p-2">
+        <div className="flex flex-wrap items-end gap-2 border-b border-line p-2">
           <label className="grow text-sm font-semibold">Where the marked words lead. Leave it empty to remove the link.
             <input autoFocus value={address} placeholder="/contact or https://…" onChange={(e) => { setAddress(e.target.value); setProblem(false); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); setLink(); } }} className={`${inputClass} font-normal`} />
           </label>
           <button type="button" className={small} onClick={setLink}>Set link</button>
-          {problem && <p role="alert" className="basis-full text-sm text-red-800">That does not look right. Start it with https:// or /</p>}
+          {problem && <p role="alert" className="basis-full text-sm text-bad">That does not look right. Start it with https:// or /</p>}
         </div>
       )}
       <EditorContent editor={editor} />

@@ -1,23 +1,34 @@
-import { AdminNav } from "@/components/admin/nav";
+import { cookies } from "next/headers";
+import { AdminFrame } from "@/components/admin/nav";
+import { MODE_COOKIE, readMode, SLIM_COOKIE } from "@/lib/admin/look";
 import { requirePageStaff } from "@/lib/admin/page";
+import { countNew } from "@/lib/forms/store";
 import { can, ROLE_LABELS } from "@/lib/permissions";
 
-const LINKS = [
-  { href: "/admin", label: "Dashboard", needs: "admin.view" },
-  { href: "/admin/pages", label: "Pages", needs: "admin.view" },
-  { href: "/admin/entries", label: "News, stories and more", needs: "admin.view" },
-  { href: "/admin/sections", label: "Shared sections", needs: "admin.view" },
-  { href: "/admin/media", label: "Media", needs: "admin.view" },
-  { href: "/admin/inbox", label: "Inbox", needs: "inbox.manage" },
-  { href: "/admin/forms", label: "Forms", needs: "form.manage" },
-  { href: "/admin/menus", label: "Menus", needs: "menu.manage" },
-  { href: "/admin/announcement", label: "Announcement", needs: "content.publish" },
-  { href: "/admin/theme", label: "Theme", needs: "theme.manage" },
-  { href: "/admin/brand", label: "Logo and icon", needs: "theme.manage" },
-  { href: "/admin/donations", label: "Donations", needs: "donation.manage" },
-  { href: "/admin/settings", label: "Site settings", needs: "settings.manage" },
-  { href: "/admin/staff", label: "Staff", needs: "user.manage" },
-  { href: "/admin/activity", label: "Activity log", needs: "audit.view" },
+const GROUPS = [
+  { title: "Home", links: [
+    { href: "/admin", label: "Dashboard", icon: "home", needs: "admin.view" },
+    { href: "/admin/inbox", label: "Inbox", icon: "inbox", needs: "inbox.manage" },
+  ] },
+  { title: "Content", links: [
+    { href: "/admin/pages", label: "Pages", icon: "pages", needs: "admin.view" },
+    { href: "/admin/entries", label: "News and stories", icon: "entries", needs: "admin.view" },
+    { href: "/admin/sections", label: "Shared sections", icon: "sections", needs: "admin.view" },
+    { href: "/admin/media", label: "Media", icon: "media", needs: "admin.view" },
+    { href: "/admin/forms", label: "Forms", icon: "forms", needs: "form.manage" },
+  ] },
+  { title: "Design", links: [
+    { href: "/admin/theme", label: "Theme", icon: "theme", needs: "theme.manage" },
+    { href: "/admin/brand", label: "Logo and icon", icon: "brand", needs: "theme.manage" },
+    { href: "/admin/menus", label: "Menus", icon: "menus", needs: "menu.manage" },
+    { href: "/admin/announcement", label: "Announcement", icon: "announcement", needs: "content.publish" },
+  ] },
+  { title: "Manage", links: [
+    { href: "/admin/donations", label: "Donations", icon: "donations", needs: "donation.manage" },
+    { href: "/admin/settings", label: "Site settings", icon: "settings", needs: "settings.manage" },
+    { href: "/admin/staff", label: "Staff", icon: "staff", needs: "user.manage" },
+    { href: "/admin/activity", label: "Activity log", icon: "activity", needs: "audit.view" },
+  ] },
 ];
 
 // Depends on who is signed in, so it waits for the server.
@@ -25,11 +36,14 @@ export const instant = false;
 
 export default async function PanelLayout({ children }) {
   const staff = await requirePageStaff();
-  const links = LINKS.filter((l) => can(staff.role, l.needs)).map(({ href, label }) => ({ href, label }));
+  const [saved, waiting] = await Promise.all([cookies(), can(staff.role, "inbox.manage") ? countNew() : 0]);
+  const groups = GROUPS.map(({ title, links }) => ({
+    title,
+    links: links.filter((l) => can(staff.role, l.needs)).map(({ href, label, icon }) => ({ href, label, icon, count: href === "/admin/inbox" ? waiting : 0 })),
+  })).filter((group) => group.links.length);
   return (
-    <div className="min-h-full md:flex">
-      <AdminNav links={links} name={staff.name} roleLabel={ROLE_LABELS[staff.role]} />
-      <main className="w-full max-w-4xl p-4 md:p-8">{children}</main>
-    </div>
+    <AdminFrame groups={groups} name={staff.name} roleLabel={ROLE_LABELS[staff.role]} mode={readMode(saved.get(MODE_COOKIE)?.value)} slim={saved.get(SLIM_COOKIE)?.value === "true"}>
+      {children}
+    </AdminFrame>
   );
 }

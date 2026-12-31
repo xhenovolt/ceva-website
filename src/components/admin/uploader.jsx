@@ -67,16 +67,16 @@ export function Uploader({ folderId }) {
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
       onDrop={(e) => { e.preventDefault(); setOver(false); upload([...e.dataTransfer.files]); }}
-      className={`rounded border-2 border-dashed p-4 ${over ? "border-blue-700 bg-blue-50" : "border-slate-400"}`}
+      className={`rounded-2xl border-2 border-dashed p-6 text-center ${over ? "border-brand bg-brand-soft" : "border-edge bg-panel"}`}
     >
       <input ref={input} id="files" type="file" multiple accept="image/jpeg,image/png,image/webp,image/avif,image/gif,application/pdf" className="peer sr-only" disabled={busy} onChange={(e) => upload([...e.target.files])} suppressHydrationWarning />
-      <label htmlFor="files" className={`${buttonClass} inline-flex cursor-pointer items-center peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-700 peer-disabled:opacity-60`}>
+      <label htmlFor="files" className={`${buttonClass} inline-flex cursor-pointer items-center peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand peer-disabled:opacity-60`}>
         {busy ? "Uploading…" : "Choose files"}
       </label>
-      <p className="mt-2 text-sm text-slate-600">Or drop them here. Pictures or PDFs, up to 20 MB each. Location data is removed from photos.</p>
+      <p className="mt-2 text-sm text-dim">Or drop them here. Pictures or PDFs, up to 20 MB each. Location data is removed from photos.</p>
       <ul aria-live="polite" className="mt-2 text-sm">
         {items.map((item, i) => (
-          <li key={i} className="break-words">{item.name}: <span className={item.bad ? "font-semibold text-red-800" : ""}>{item.state}</span></li>
+          <li key={i} className="break-words">{item.name}: <span className={item.bad ? "font-semibold text-bad" : ""}>{item.state}</span></li>
         ))}
       </ul>
     </div>

@@ -34,22 +34,22 @@ export function BrandStudio({ work, menu, look }) {
       <StudioBar title="Logo and icon" dirty={dirty} busy={busy} onPublish={publish} state={state}>
         <button type="button" className={quietButton} disabled={!dirty} onClick={() => { setBrand(live); setState(null); }}>Undo changes</button>
       </StudioBar>
-      <section aria-label="Preview" onClickCapture={stay} className="relative z-10 border-b border-slate-300 bg-slate-200 pb-6">
+      <section aria-label="Preview" onClickCapture={stay} className="relative z-10 border-b border-line bg-soft pb-6">
         <h2 className="px-4 py-2 text-sm font-semibold">Preview</h2>
         <SiteHeader menu={menu} look={look} brand={brand} />
       </section>
-      <div className="mx-auto max-w-4xl space-y-10 p-4 pb-16 md:p-8">
+      <div className="mx-auto max-w-4xl space-y-6 p-4 pb-16 md:p-8">
         <p>Upload your picture in the media library first. Give it a description, and set consent to “Nobody can be recognised”.</p>
-        <section className="space-y-4">
+        <section className="adm-card space-y-4">
           <h2 className="text-xl font-bold">Logo</h2>
           <p>A PNG with a see-through background works best. Without one, CEVA’s round emblem is used.</p>
           <MediaField kind="image" label="Logo at the top of every page" value={brand.logo} onChange={(logo) => change({ logo })} />
           <label className="flex min-h-11 items-center gap-3">
-            <input suppressHydrationWarning type="checkbox" checked={brand.showName} onChange={(e) => change({ showName: e.target.checked })} className="h-5 w-5 accent-blue-800" />
+            <input suppressHydrationWarning type="checkbox" checked={brand.showName} onChange={(e) => change({ showName: e.target.checked })} className="h-5 w-5 accent-brand" />
             Write the name beside it. Turn this off if the logo already has the name in it.
           </label>
         </section>
-        <section className="space-y-4">
+        <section className="adm-card space-y-4">
           <h2 className="text-xl font-bold">Browser icon</h2>
           <p>The small picture on browser tabs. Use a simple square picture, because it is shown very small.</p>
           <MediaField kind="image" label="Browser icon" value={brand.icon} onChange={(icon) => change({ icon })} />

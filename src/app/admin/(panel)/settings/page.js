@@ -1,5 +1,6 @@
 import { saveSettings } from "@/app/admin/actions";
 import { ActionForm, Field } from "@/components/admin/fields";
+import { PageHead } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
 import { prisma } from "@/lib/prisma";
 import { siteSettingsSchema } from "@/lib/settings";
@@ -26,15 +27,15 @@ export default async function SettingsPage() {
   const saved = await prisma.setting.findUnique({ where: { key: "site" } });
   const values = siteSettingsSchema.safeParse(saved?.value ?? {}).data ?? {};
   return (
-    <>
-      <h1 className="mb-6 text-3xl font-bold">Site settings</h1>
-      <div className="max-w-xl">
+    <div className="space-y-6">
+      <PageHead title="Site settings" />
+      <div className="adm-card max-w-2xl">
         <ActionForm action={saveSettings} submit="Save settings">
           {FIELDS.map(([name, label, help, type]) => (
             <Field key={name} name={name} label={label} help={help} type={type} defaultValue={values[name] ?? ""} />
           ))}
         </ActionForm>
       </div>
-    </>
+    </div>
   );
 }

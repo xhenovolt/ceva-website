@@ -25,26 +25,26 @@ export default async function PageSettings({ params }) {
   const hiddenId = <input type="hidden" name="id" value={id} />;
 
   return (
-    <div className="space-y-10">
+    <div className="adm-grid">
       <div>
-        <Link href="/admin/pages" className="text-blue-800 underline">Back to pages</Link>
-        <h1 className="mt-2 text-3xl font-bold">{page.title}</h1>
+        <Link href="/admin/pages" className="text-sm font-semibold text-brand hover:underline">← Back to pages</Link>
+        <h1 className="mt-2 text-2xl font-bold md:text-3xl">{page.title}</h1>
         <p className="mt-1">
-          {live ? <>Live at <a href={page.path} className="text-blue-800 underline">{page.path}</a>{changed && ", with changes not published yet"}</>
+          {live ? <>Live at <a href={page.path} className="text-brand underline">{page.path}</a>{changed && ", with changes not published yet"}</>
             : page.status === "SCHEDULED" ? `Goes live ${time.format(page.publishAt)}, Uganda time` : "Draft. Visitors cannot see it."}
         </p>
-        <p className="mt-2 flex gap-5">
-          {can(staff.role, "content.draft") && <Link href={`/admin/pages/${id}/edit`} className="font-semibold text-blue-800 underline">Edit page</Link>}
-          <Link href={`/admin/pages/${id}/preview`} className="text-blue-800 underline">Preview draft</Link>
+        <p className="mt-3 flex flex-wrap gap-1">
+          {can(staff.role, "content.draft") && <Link href={`/admin/pages/${id}/edit`} className="adm-btn adm-btn-soft">Edit page</Link>}
+          <Link href={`/admin/pages/${id}/preview`} className="adm-btn adm-btn-ghost">Preview draft</Link>
         </p>
       </div>
       {mayPublish && (
         <>
-          <section className="max-w-lg space-y-4">
+          <section className="adm-card space-y-4">
             <h2 className="text-xl font-bold">Publishing</h2>
             {(!live || changed) && <ActionForm action={publishFromForm} submit={live ? "Publish changes" : "Publish now"}>{hiddenId}</ActionForm>}
             {live || page.status === "SCHEDULED" ? (
-              <ActionForm action={unpublishPage} submit={live ? "Take off the website" : "Cancel the schedule"}>{hiddenId}</ActionForm>
+              <ActionForm quiet action={unpublishPage} submit={live ? "Take off the website" : "Cancel the schedule"}>{hiddenId}</ActionForm>
             ) : (
               <ActionForm action={schedulePage} submit="Schedule">
                 {hiddenId}
@@ -52,7 +52,7 @@ export default async function PageSettings({ params }) {
               </ActionForm>
             )}
           </section>
-          <section className="max-w-lg">
+          <section className="adm-card">
             <h2 className="mb-3 text-xl font-bold">Name, address and search</h2>
             <ActionForm action={savePageDetails} submit="Save details">
               {hiddenId}
@@ -65,12 +65,12 @@ export default async function PageSettings({ params }) {
         </>
       )}
       <VersionList entityType="page" id={id} previewHref={`/admin/pages/${id}/preview`} restore={mayPublish ? restoreVersion : null} />
-      <section className="space-y-4">
+      <section className="adm-card space-y-4">
         <h2 className="text-xl font-bold">Copy or remove</h2>
         {can(staff.role, "content.draft") && <ActionForm action={duplicatePage} submit="Make a copy">{hiddenId}</ActionForm>}
         {mayPublish && (
-          <details className="max-w-lg">
-            <summary className="cursor-pointer py-2 text-blue-800 underline">Save as a template</summary>
+          <details>
+            <summary className="cursor-pointer py-2 text-brand underline">Save as a template</summary>
             <ActionForm action={saveTemplate} submit="Save template">
               {hiddenId}
               <Field label="Template name" name="name" required maxLength={60} />
@@ -80,9 +80,9 @@ export default async function PageSettings({ params }) {
         )}
         {can(staff.role, "content.delete") && (
           <details>
-            <summary className="cursor-pointer py-2 text-red-800 underline">Move to trash</summary>
+            <summary className="cursor-pointer py-2 text-bad underline">Move to trash</summary>
             <p className="mb-3">This also takes the page off the website. You can restore it as a draft.</p>
-            <ActionForm action={trashPage} submit="Move to trash">{hiddenId}</ActionForm>
+            <ActionForm quiet action={trashPage} submit="Move to trash">{hiddenId}</ActionForm>
           </details>
         )}
       </section>

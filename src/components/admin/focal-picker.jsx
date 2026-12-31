@@ -19,7 +19,7 @@ export function FocalPicker({ src, width, height, focalX, focalY }) {
   return (
     <fieldset className="space-y-3">
       <legend className="font-semibold">Most important spot</legend>
-      <p className="text-sm text-slate-600">Click a face or the main subject. When the picture is cropped to fit, this spot stays in view.</p>
+      <p className="text-sm text-dim">Click a face or the main subject. When the picture is cropped to fit, this spot stays in view.</p>
       <div className="relative inline-block cursor-crosshair" onClick={pick}>
         {/* eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route */}
         <img src={src} alt="" width={width} height={height} className="block h-auto max-h-96 w-auto max-w-full" />

@@ -17,7 +17,7 @@ function Box({ label, help, long, ...props }) {
   const Tag = long ? "textarea" : "input";
   return (
     <label className="block font-semibold">{label}
-      {help && <span className="block text-sm font-normal text-slate-600">{help}</span>}
+      {help && <span className="block text-sm font-normal text-dim">{help}</span>}
       <Tag suppressHydrationWarning {...props} rows={long} className={`${inputClass} font-normal`} />
     </label>
   );
@@ -43,12 +43,12 @@ function QuestionEditor({ f, i, count, onChange, onMove, onRemove }) {
       {hasOptions(f.kind) && <Box long={4} label="Choices" help="Write each choice on its own line." value={f.options.join("\n")} onChange={(e) => set({ options: e.target.value.split("\n") })} />}
       <div className="flex flex-wrap items-center gap-2">
         <label className="mr-auto flex min-h-11 items-center gap-3">
-          <input suppressHydrationWarning type="checkbox" checked={f.required} onChange={(e) => set({ required: e.target.checked })} className="h-5 w-5 accent-blue-800" />
+          <input suppressHydrationWarning type="checkbox" checked={f.required} onChange={(e) => set({ required: e.target.checked })} className="h-5 w-5 accent-brand" />
           Must be answered
         </label>
         {mover("up", "↑", -1, i === 0)}
         {mover("down", "↓", 1, i === count - 1)}
-        <button type="button" className={`${small} text-red-800`} aria-label={`Remove ${name}`} onClick={onRemove}>Remove</button>
+        <button type="button" className={`${small} text-bad`} aria-label={`Remove ${name}`} onClick={onRemove}>Remove</button>
       </div>
     </li>
   );
@@ -86,12 +86,12 @@ export function FormStudio({ work }) {
         <button type="button" className={quietButton} disabled={!dirty} onClick={() => { setForm(live.form); setState(null); }}>Undo changes</button>
       </StudioBar>
       <div className="mx-auto grid max-w-7xl gap-10 p-4 pb-16 md:p-8 lg:grid-cols-2">
-        <div className="space-y-8">
+        <div className="adm-card space-y-8">
           <Box label="Form name" help="Only staff see this." value={form.name} maxLength={80} onChange={(e) => change({ name: e.target.value })} />
           <section>
             <h2 className="text-xl font-bold">Questions</h2>
             <p className="mt-1">Ask only for what CEVA really needs.</p>
-            <ul className="mt-3 divide-y divide-slate-300 border-y border-slate-300">
+            <ul className="mt-3 divide-y divide-line border-y border-line">
               {form.fields.map((f, i) => (
                 <QuestionEditor key={f.id} f={f} i={i} count={form.fields.length} onMove={(by) => move(i, by)}
                   onChange={(next) => fields(form.fields.map((old, n) => (n === i ? next : old)))} onRemove={() => fields(form.fields.filter((_, n) => n !== i))} />
@@ -112,7 +112,7 @@ export function FormStudio({ work }) {
         </div>
         <section aria-label="Preview" className="lg:sticky lg:top-24 lg:self-start">
           <h2 className="mb-2 text-sm font-semibold">Preview</h2>
-          <div className="site overflow-y-auto border border-slate-300 p-5 lg:max-h-[calc(100vh-10rem)]"><FormView form={tidy(form)} preview /></div>
+          <div className="site overflow-y-auto rounded-2xl border border-line p-5 lg:max-h-[calc(100vh-10rem)]"><FormView form={tidy(form)} preview /></div>
         </section>
       </div>
     </div>

@@ -23,7 +23,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function Group({ title, open, children }) {
   return (
-    <details open={open} className="border-b border-slate-300 py-3">
+    <details open={open} className="border-b border-line py-3">
       <summary className="cursor-pointer py-1 text-lg font-bold">{title}</summary>
       <div className="space-y-4 pt-3">{children}</div>
     </details>
@@ -54,7 +54,7 @@ function Palettes({ tokens, onChange }) {
           <div className="flex flex-wrap gap-1">
             {names.map((name) => (
               <button key={name} type="button" title={title(name)} aria-label={`${label}: ${title(name)}`} aria-pressed={active && mix[role] === name} onClick={() => choose({ ...mix, [role]: name })}
-                className="h-9 w-9 cursor-pointer rounded border-2 border-white outline outline-1 outline-slate-300 focus-visible:outline-3 focus-visible:outline-blue-700 aria-pressed:outline-3 aria-pressed:outline-slate-900" style={{ background: PALETTES[name][role === "accent" ? 400 : 600] }} />
+                className="h-9 w-9 cursor-pointer rounded border-2 border-white outline outline-1 outline-line focus-visible:outline-3 focus-visible:outline-brand aria-pressed:outline-3 aria-pressed:outline-ink" style={{ background: PALETTES[name][role === "accent" ? 400 : 600] }} />
             ))}
           </div>
         </fieldset>
@@ -65,7 +65,7 @@ function Palettes({ tokens, onChange }) {
 
 function Swatches({ colors, names = ["background", "primary", "donate", "accent"] }) {
   return (
-    <span aria-hidden="true" className="flex overflow-hidden rounded border border-slate-400">
+    <span aria-hidden="true" className="flex overflow-hidden rounded border border-edge">
       {names.map((name) => <span key={name} className="h-6 w-6" style={{ background: colors[name] }} />)}
     </span>
   );
@@ -81,9 +81,9 @@ function ColorField({ name, value, onChange }) {
   }
   return (
     <div className="flex items-center gap-3">
-      <input suppressHydrationWarning type="color" aria-label={COLOR_LABELS[name]} value={value.toLowerCase()} onChange={(e) => { setTyped(null); onChange(e.target.value.toUpperCase()); }} className="h-11 w-12 shrink-0 cursor-pointer rounded border border-slate-400 bg-white p-1" />
-      <span className="flex-1">{COLOR_LABELS[name]}{bad && <span className="block text-sm text-red-800">Use a code like #1060B0</span>}</span>
-      <input suppressHydrationWarning type="text" aria-label={`${COLOR_LABELS[name]}, colour code`} aria-invalid={bad || undefined} value={typed ?? value} onChange={(e) => type(e.target.value)} onBlur={() => setTyped(null)} maxLength={7} spellCheck={false} className="w-24 rounded border border-slate-400 bg-white px-2 py-2 font-mono text-sm" />
+      <input suppressHydrationWarning type="color" aria-label={COLOR_LABELS[name]} value={value.toLowerCase()} onChange={(e) => { setTyped(null); onChange(e.target.value.toUpperCase()); }} className="h-11 w-12 shrink-0 cursor-pointer rounded border border-edge bg-panel p-1" />
+      <span className="flex-1">{COLOR_LABELS[name]}{bad && <span className="block text-sm text-bad">Use a code like #1060B0</span>}</span>
+      <input suppressHydrationWarning type="text" aria-label={`${COLOR_LABELS[name]}, colour code`} aria-invalid={bad || undefined} value={typed ?? value} onChange={(e) => type(e.target.value)} onBlur={() => setTyped(null)} maxLength={7} spellCheck={false} className="w-24 rounded border border-edge bg-panel px-2 py-2 font-mono text-sm" />
     </div>
   );
 }
@@ -120,10 +120,10 @@ function Preview({ tokens, pages, view, onView }) {
   const width = DEVICES[device];
   const scale = Math.min(1, size.width / width);
   return (
-    <section aria-label="Preview" className="flex min-h-[36rem] flex-col gap-3 bg-slate-200 p-4 lg:min-h-0">
+    <section aria-label="Preview" className="flex min-h-[36rem] flex-col gap-3 bg-soft p-4 lg:min-h-0">
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2">Page
-          <select suppressHydrationWarning value={path} onChange={(e) => setPath(e.target.value)} className="min-h-11 max-w-56 rounded border border-slate-500 bg-white px-2">
+          <select suppressHydrationWarning value={path} onChange={(e) => setPath(e.target.value)} className="min-h-11 max-w-56 rounded border border-edge bg-panel px-2">
             {pages.map((page) => <option key={page.path} value={page.path}>{page.title}</option>)}
           </select>
         </label>
@@ -196,7 +196,7 @@ export function ThemeStudio({ work, pages }) {
         <div className="px-4 pb-8 lg:overflow-y-auto">
           <div role="status" aria-live="polite">
             {warnings.length > 0 && (
-              <div className="mt-4 border-l-4 border-amber-600 bg-amber-50 px-3 py-2 text-amber-950">
+              <div className="mt-4 border-l-4 border-warn bg-warn-soft px-3 py-2 text-warn">
                 <p className="font-semibold">Hard to read</p>
                 <ul className="list-disc pl-5">{warnings.map((w) => <li key={w.label}>{w.label}: {w.ratio} to 1</li>)}</ul>
                 <p className="mt-1 text-sm">Aim for at least 4.5 to 1 by making one colour darker or lighter.</p>
@@ -218,7 +218,7 @@ export function ThemeStudio({ work, pages }) {
               {looks.map((look) => (
                 <li key={look.id} className="flex items-center gap-2">
                   <button type="button" aria-pressed={same(themeSchema.parse(look.tokens), tokens)} onClick={() => open(look.tokens)} className={`${quietButton} flex flex-1 items-center justify-between gap-3 text-left`}>{look.name}<Swatches colors={look.tokens.mode === "dark" ? look.tokens.dark : look.tokens.colors} /></button>
-                  {!look.builtIn && <button type="button" className="min-h-11 px-2 text-red-800 underline" onClick={() => remove(look)} aria-label={`Delete ${look.name}`}>Delete</button>}
+                  {!look.builtIn && <button type="button" className="min-h-11 px-2 text-bad underline" onClick={() => remove(look)} aria-label={`Delete ${look.name}`}>Delete</button>}
                 </li>
               ))}
             </ul>
@@ -238,12 +238,12 @@ export function ThemeStudio({ work, pages }) {
                 </div>
               </fieldset>
             ))}
-            <p className="text-sm text-slate-600">These fonts are already on people’s devices, so pages open fast. They can look slightly different on each device.</p>
+            <p className="text-sm text-dim">These fonts are already on people’s devices, so pages open fast. They can look slightly different on each device.</p>
           </Group>
           <Group title="Shape and layout">
             {Object.entries(SLIDERS).map(([key, [label, min, max, step, show]]) => (
               <label key={key} className="block font-semibold">{label}: <span className="font-normal">{show(tokens[key])}</span>
-                <input suppressHydrationWarning type="range" min={min} max={max} step={step} value={tokens[key]} aria-valuetext={show(tokens[key])} onChange={(e) => change({ [key]: Number(e.target.value) })} className="mt-1 block h-8 w-full accent-blue-800" />
+                <input suppressHydrationWarning type="range" min={min} max={max} step={step} value={tokens[key]} aria-valuetext={show(tokens[key])} onChange={(e) => change({ [key]: Number(e.target.value) })} className="mt-1 block h-8 w-full accent-brand" />
               </label>
             ))}
             {Object.entries(CHOICES).map(([key, [label, options]]) => (
@@ -259,7 +259,7 @@ export function ThemeStudio({ work, pages }) {
               <label className="block font-semibold">Name of this look
                 <input suppressHydrationWarning value={name} onChange={(e) => setName(e.target.value)} required minLength={2} maxLength={60} className={`${inputClass} font-normal`} />
               </label>
-              <p className="text-sm text-slate-600">Saving does not change the website. Using the same name again replaces the saved look.</p>
+              <p className="text-sm text-dim">Saving does not change the website. Using the same name again replaces the saved look.</p>
               <button className={quietButton} disabled={busy}>Save look</button>
             </form>
           </Group>

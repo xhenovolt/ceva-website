@@ -2,6 +2,7 @@ import Link from "next/link";
 import { EntryListForm } from "@/components/admin/entry-list";
 import { ActionForm, Field } from "@/components/admin/fields";
 import { buttonClass, inputClass, quietButton } from "@/components/admin/styles";
+import { Empty, PageHead, StateBadge } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
 import { COLLECTIONS, entryPath, isCollection } from "@/lib/collections";
 import { entryHasChanges } from "@/lib/entries";
@@ -17,9 +18,8 @@ const SIZE = 50;
 const STATES = { DRAFT: "Drafts", SCHEDULED: "Scheduled", PUBLISHED: "Live" };
 const time = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Kampala" });
 
-function stateOf(entry) {
-  if (isLive(entry)) return entryHasChanges(entry) ? "Live, with changes not published yet" : "Live";
-  return entry.status === "SCHEDULED" ? `Goes live ${time.format(entry.publishAt)}` : "Draft";
+function State({ entry }) {
+  return <StateBadge live={isLive(entry)} changed={entryHasChanges(entry)} scheduled={entry.status === "SCHEDULED" && `Goes live ${time.format(entry.publishAt)}`} />;
 }
 
 export default async function EntriesPage({ searchParams }) {
@@ -44,15 +44,12 @@ export default async function EntriesPage({ searchParams }) {
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Kinds of entry" className="flex flex-wrap gap-x-5">
-        {Object.entries(COLLECTIONS).map(([key, c]) => <Link key={key} href={`/admin/entries?type=${key}`} aria-current={key === type ? "page" : undefined} className="py-2 text-blue-800 underline aria-[current=page]:font-bold aria-[current=page]:text-slate-900 aria-[current=page]:no-underline">{c.label}</Link>)}
+      <nav aria-label="Kinds of entry" className="adm-tabs">
+        {Object.entries(COLLECTIONS).map(([key, c]) => <Link key={key} href={`/admin/entries?type=${key}`} aria-current={key === type ? "page" : undefined} className="adm-tab">{c.label}</Link>)}
       </nav>
-      <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="text-3xl font-bold">{label}{trash && " in the trash"}</h1>
-        <Link href={`/admin/entries?type=${type}${trash ? "" : "&view=trash"}`} className="text-blue-800 underline">{trash ? "Back to the list" : "Trash"}</Link>
-      </div>
+      <PageHead title={trash ? `${label} in the trash` : label} actions={<Link href={`/admin/entries?type=${type}${trash ? "" : "&view=trash"}`} className="adm-btn adm-btn-ghost">{trash ? "Back to the list" : "Trash"}</Link>} />
       {!trash && mayEdit && (
-        <ActionForm action={createEntry} submit={`Add ${/^[aeiou]/.test(add) ? "an" : "a"} ${add}`} className="flex flex-wrap items-end gap-3">
+        <ActionForm action={createEntry} submit={`Add ${/^[aeiou]/.test(add) ? "an" : "a"} ${add}`} className="adm-card flex flex-wrap items-end gap-3">
           <input type="hidden" name="type" value={type} />
           <div className="grow basis-60"><Field label={nameLabel} name="title" id="new-title" required maxLength={140} /></div>
         </ActionForm>
@@ -69,26 +66,26 @@ export default async function EntriesPage({ searchParams }) {
           <button suppressHydrationWarning className={buttonClass}>Show</button>
         </form>
       )}
-      {!entries.length ? <p>{trash ? "The trash is empty." : q || state ? "Nothing matches." : "Nothing here yet."}</p> : (
+      {!entries.length ? <Empty>{trash ? "The trash is empty." : q || state ? "Nothing matches." : "Nothing here yet."}</Empty> : (
         <EntryListForm key={type + trash} buttons={buttons}>
-          <ul className="divide-y divide-slate-300 border-y border-slate-300">
+          <ul className="adm-list">
             {entries.map((entry, i) => (
               <li key={entry.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3">
-                {buttons.length > 0 && <label className="grid min-h-11 min-w-8 place-items-center"><input suppressHydrationWarning type="checkbox" name="id" value={entry.id} className="h-5 w-5 accent-blue-800" /><span className="sr-only">Tick {entry.title}</span></label>}
+                {buttons.length > 0 && <label className="grid min-h-11 min-w-8 place-items-center"><input suppressHydrationWarning type="checkbox" name="id" value={entry.id} className="h-5 w-5 accent-brand" /><span className="sr-only">Tick {entry.title}</span></label>}
                 <div className="min-w-0 flex-1 basis-52">
                   <p className="font-semibold wrap-anywhere">{entry.title}</p>
-                  <p className="text-sm">{stateOf(entry)}{base && !trash && <span className="break-all text-slate-600"> · {entryPath(type, entry.slug)}</span>}</p>
+                  <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"><State entry={entry} />{base && !trash && <span className="break-all text-dim">{entryPath(type, entry.slug)}</span>}</p>
                 </div>
                 {!trash && (
-                  <div className="flex flex-wrap items-center gap-x-5">
+                  <div className="flex flex-wrap items-center gap-1">
                     {mayMove && (
                       <span className="flex gap-1">
                         <button suppressHydrationWarning name="do" value={`up:${entry.id}`} disabled={i === 0} aria-label={`Move ${entry.title} up`} className={quietButton}>↑</button>
                         <button suppressHydrationWarning name="do" value={`down:${entry.id}`} disabled={i === entries.length - 1} aria-label={`Move ${entry.title} down`} className={quietButton}>↓</button>
                       </span>
                     )}
-                    {mayEdit && <Link href={`/admin/entries/${entry.id}/edit`} className="py-2 font-semibold text-blue-800 underline">Edit<span className="sr-only"> {entry.title}</span></Link>}
-                    <Link href={`/admin/entries/${entry.id}`} className="py-2 text-blue-800 underline">Settings and history<span className="sr-only"> of {entry.title}</span></Link>
+                    {mayEdit && <Link href={`/admin/entries/${entry.id}/edit`} className="adm-btn adm-btn-soft">Edit<span className="sr-only"> {entry.title}</span></Link>}
+                    <Link href={`/admin/entries/${entry.id}`} className="adm-btn adm-btn-ghost">Settings and history<span className="sr-only"> of {entry.title}</span></Link>
                   </div>
                 )}
               </li>
@@ -97,10 +94,10 @@ export default async function EntriesPage({ searchParams }) {
         </EntryListForm>
       )}
       <div className="flex gap-5">
-        {page > 1 && <Link href={address({ page: page - 1 })} className="py-2 text-blue-800 underline">Previous</Link>}
-        {page * SIZE < count && <Link href={address({ page: page + 1 })} className="py-2 text-blue-800 underline">Next</Link>}
+        {page > 1 && <Link href={address({ page: page - 1 })} className="adm-btn adm-btn-ghost">Previous</Link>}
+        {page * SIZE < count && <Link href={address({ page: page + 1 })} className="adm-btn adm-btn-ghost">Next</Link>}
       </div>
-      {!trash && <p className="text-sm text-slate-600">To show a list on a page, add the block called List of entries. New entries then appear there by themselves.</p>}
+      {!trash && <p className="text-sm text-dim">To show a list on a page, add the block called List of entries. New entries then appear there by themselves.</p>}
     </div>
   );
 }

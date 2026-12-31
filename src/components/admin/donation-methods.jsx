@@ -6,6 +6,7 @@ import { deleteDonation, hideDonation, saveDonation, showDonation } from "@/app/
 import { KINDS } from "@/lib/donation-rules";
 import { Field, Notice } from "./fields";
 import { buttonClass, quietButton } from "./styles";
+import { Badge, Empty } from "./ui";
 
 const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeZone: "Africa/Kampala" });
 
@@ -75,20 +76,18 @@ function SimpleForm({ method, action, button }) {
 }
 
 function Part({ title, children }) {
-  return <details className="border-t border-slate-300 py-3"><summary className="min-h-6 cursor-pointer font-semibold text-blue-800">{title}</summary>{children}</details>;
+  return <details className="border-t border-line py-3 first:border-t-0"><summary className="min-h-6 cursor-pointer font-semibold text-brand">{title}</summary>{children}</details>;
 }
 
 function Method({ method }) {
   const { fields } = KINDS[method.kind];
   return (
-    <section aria-labelledby={`m-${method.id}`} className="border border-slate-300 bg-white p-4">
+    <section aria-labelledby={`m-${method.id}`} className="adm-card">
       <h2 id={`m-${method.id}`} className="text-xl font-bold">{method.label}</h2>
-      <p className={method.shown ? "font-semibold text-green-800" : "font-semibold text-amber-800"}>
-        {method.shown ? `On the website. Checked${method.checkedBy ? ` by ${method.checkedBy}` : ""} on ${when.format(new Date(method.checkedAt))}.` : "Not on the website."}
-      </p>
+      <p className="mt-1"><Badge tone={method.shown ? "good" : "warn"}>{method.shown ? `On the website. Checked${method.checkedBy ? ` by ${method.checkedBy}` : ""} on ${when.format(new Date(method.checkedAt))}.` : "Not on the website."}</Badge></p>
       <dl className="my-4 grid gap-x-6 gap-y-2 sm:grid-cols-[max-content_1fr]">
         {Object.entries(fields).map(([name, f]) => (
-          <div key={name} className="contents"><dt className="text-slate-600">{f.label}</dt><dd className="break-all font-semibold">{method.details[name] || "Not given"}</dd></div>
+          <div key={name} className="contents"><dt className="text-dim">{f.label}</dt><dd className="break-all font-semibold">{method.details[name] || "Not given"}</dd></div>
         ))}
       </dl>
       {method.shown ? <Part title="Take off the website"><SimpleForm method={method} action={hideDonation} button="Take off the website" /></Part>
@@ -103,13 +102,13 @@ export function DonationMethods({ methods }) {
   return (
     <div className="space-y-6">
       <div className="max-w-2xl space-y-2">
-        <h1 className="text-3xl font-bold">Donations</h1>
+        <h1 className="text-2xl font-bold md:text-3xl">Donations</h1>
         <p>Visitors see these wherever a page has the block called Ways to give. Only Super Admins can change them, and every change is logged.</p>
-        <p>Each change needs your password. If you sign in with Google, <Link href="/admin/set-password" className="text-blue-800 underline">set a password</Link> first.</p>
+        <p>Each change needs your password. If you sign in with Google, <Link href="/admin/set-password" className="text-brand underline">set a password</Link> first.</p>
       </div>
-      {!methods.length && <p className="font-semibold">Nothing has been added yet.</p>}
+      {!methods.length && <Empty>Nothing has been added yet.</Empty>}
       {methods.map((method) => <Method key={method.id} method={method} />)}
-      <div>
+      <div className="adm-card">
         {Object.entries(KINDS).map(([kind, { label }]) => <Part key={kind} title={kind === "bank" ? "Add a bank account" : `Add ${label}`}><EditForm kind={kind} /></Part>)}
       </div>
     </div>

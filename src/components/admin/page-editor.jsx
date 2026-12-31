@@ -34,7 +34,7 @@ function PickField({ kind, label, value, onChange }) {
   const sections = isForm ? forms : allSections;
   const home = isForm ? "/admin/forms" : "/admin/sections";
   return (
-    <div className="text-base text-slate-900">
+    <div className="text-base text-ink">
       <label className="text-sm font-semibold">{label}
         <select className={`${inputClass} font-normal`} value={value?.id ?? ""} onChange={(e) => { const s = sections.find((x) => x.id === e.target.value); onChange(s ? { id: s.id, name: s.name } : null); }}>
           <option value="">Choose one</option>
@@ -42,8 +42,8 @@ function PickField({ kind, label, value, onChange }) {
           {sections.map((s) => <option key={s.id} value={s.id}>{s.name}{!s.live && " (not published yet)"}</option>)}
         </select>
       </label>
-      <p className="mt-2 text-sm">{value && <><a href={isForm ? `${home}/${value.id}` : `${home}/${value.id}/edit`} target="_blank" rel="noreferrer" className="text-blue-800 underline">Edit this {isForm ? "form" : "section"}</a>. It changes on every page that shows it.</>}
-        {!sections.length && <>There are none yet. <a href={home} target="_blank" rel="noreferrer" className="text-blue-800 underline">Make the first one</a>, then reload this page.</>}</p>
+      <p className="mt-2 text-sm">{value && <><a href={isForm ? `${home}/${value.id}` : `${home}/${value.id}/edit`} target="_blank" rel="noreferrer" className="text-brand underline">Edit this {isForm ? "form" : "section"}</a>. It changes on every page that shows it.</>}
+        {!sections.length && <>There are none yet. <a href={home} target="_blank" rel="noreferrer" className="text-brand underline">Make the first one</a>, then reload this page.</>}</p>
     </div>
   );
 }
@@ -136,10 +136,10 @@ const EditorContext = createContext(null);
 function Actions() {
   const { id, home, status, publish, publishing, mayPublish } = useContext(EditorContext);
   return (
-    <div className="flex flex-wrap items-center gap-3 text-base text-slate-900">
-      <span role="status" className={`max-w-md text-sm ${status.bad ? "font-semibold text-red-800" : ""}`}>{status.text}</span>
-      <a href={`${home}/${id}/preview`} target="_blank" rel="noreferrer" className="py-2 text-blue-800 underline">Preview</a>
-      <a href={home} className="py-2 text-blue-800 underline">Leave</a>
+    <div className="flex flex-wrap items-center gap-3 text-base text-ink">
+      <span role="status" className={`max-w-md text-sm ${status.bad ? "font-semibold text-bad" : ""}`}>{status.text}</span>
+      <a href={`${home}/${id}/preview`} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">Preview</a>
+      <a href={home} className="adm-btn adm-btn-ghost">Leave</a>
       {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
     </div>
   );
@@ -166,7 +166,9 @@ export function PageEditor({ page, mayPublish, kind = "page", shared }) {
   return (
     <EditorContext value={{ id: page.id, home: actions.home, status, publish, publishing, mayPublish }}>
       <SharedContext value={shared ?? EMPTY}>
-        <Puck config={CONFIGS[kind]} data={page.data} onChange={edited} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />
+        <div className="contents" data-mode="light">
+          <Puck config={CONFIGS[kind]} data={page.data} onChange={edited} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />
+        </div>
       </SharedContext>
     </EditorContext>
   );

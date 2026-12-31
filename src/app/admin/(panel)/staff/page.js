@@ -1,6 +1,7 @@
 import { inviteStaff, updateStaff } from "@/app/admin/actions";
 import { ActionForm, Field } from "@/components/admin/fields";
 import { inputClass } from "@/components/admin/styles";
+import { Badge, PageHead } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
 import { ROLE_LABELS, ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -30,18 +31,18 @@ export default async function StaffPage() {
   const me = await requirePageStaff("user.manage");
   const people = await prisma.staff.findMany({ orderBy: [{ disabled: "asc" }, { name: "asc" }] });
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
+      <PageHead title="Staff" />
       <section>
-        <h1 className="mb-4 text-3xl font-bold">Staff</h1>
-        <ul className="divide-y divide-slate-300 border-y border-slate-300">
+        <ul className="adm-list">
           {people.map((p) => (
             <li key={p.id} className="py-4">
               <p className="font-semibold">{p.name}{p.id === me.id && " (you)"}</p>
-              <p className="break-all text-slate-600">{p.email}</p>
-              <p>{ROLE_LABELS[p.role]}{p.disabled && ", access turned off"}</p>
+              <p className="break-all text-dim">{p.email}</p>
+              <p className="mt-1 flex gap-1"><Badge tone="brand">{ROLE_LABELS[p.role]}</Badge>{p.disabled && <Badge tone="bad">Access turned off</Badge>}</p>
               {p.id !== me.id && (
                 <details className="mt-2">
-                  <summary className="cursor-pointer py-2 text-blue-800 underline">Change access</summary>
+                  <summary className="cursor-pointer py-2 text-brand underline">Change access</summary>
                   <div className="max-w-xl pt-2">
                     <ActionForm action={updateStaff} submit="Save access">
                       <input suppressHydrationWarning type="hidden" name="id" value={p.id} />
@@ -60,7 +61,7 @@ export default async function StaffPage() {
           ))}
         </ul>
       </section>
-      <section className="max-w-xl">
+      <section className="adm-card max-w-xl">
         <h2 className="mb-4 text-xl font-bold">Add someone</h2>
         <ActionForm action={inviteStaff} submit="Add to staff">
           <Field label="Name" name="name" autoComplete="off" required />

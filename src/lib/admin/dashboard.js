@@ -34,7 +34,7 @@ export async function getCounts() {
     prisma.entry.count({ where: { deletedAt: null } }),
     prisma.entry.count({ where: { deletedAt: null, ...live() } }),
     prisma.media.count({ where: { deletedAt: null } }),
-    prisma.media.count({ where: { deletedAt: null, mimeType: { startsWith: "image/" }, OR: [{ alt: "" }, { consent: "UNCONFIRMED" }] } }),
+    prisma.media.count({ where: { deletedAt: null, mimeType: { not: "application/pdf" }, OR: [{ alt: "" }, { consent: "UNCONFIRMED" }] } }),
   ]);
   return { pages, livePages, entries, liveEntries, files, filesToCheck };
 }

@@ -1,5 +1,6 @@
-import { choice, image, link, longText, richText, text } from "@/lib/blocks/fields";
+import { choice, image, link, longText, moving, richText, text, visual } from "@/lib/blocks/fields";
 import { Button, Heading, Hint, Picture, Title } from "./parts";
+import { Visual } from "./visual";
 
 export const RichText = {
   label: "Text",
@@ -14,20 +15,21 @@ export const RichText = {
 };
 
 export const ImageText = {
-  label: "Picture and text",
+  label: "Picture or video, and text",
   category: "main",
   fields: {
     heading: text("Heading"),
     body: richText("Text", { required: true }),
-    picture: image("Picture", { required: true }),
+    picture: image("Picture", visual),
+    ...moving,
     side: choice("Picture position", { left: "Left", right: "Right" }),
     shape: choice("Picture shape", { "4x3": "Landscape", "1x1": "Square", "3x4": "Portrait" }),
     buttonLabel: text("Button", { max: 40 }),
     buttonLink: link("Button link"),
   },
-  render: ({ heading, body, picture, side, shape, buttonLabel, buttonLink, puck }) => (
+  render: ({ heading, body, picture, video, videoUrl, side, shape, buttonLabel, buttonLink, puck }) => (
     <div className={`b-split b-split-${side}`}>
-      <Picture media={picture} ratio={shape} puck={puck} sizes="(min-width: 48rem) 50vw, 100vw" />
+      <Visual of={{ picture, video, videoUrl }} title={heading} ratio={shape} puck={puck} sizes="(min-width: 48rem) 50vw, 100vw" />
       <div className="b-prose">
         {heading && <Title>{heading}</Title>}
         {body || <Hint puck={puck}>Write your text in the panel on the right</Hint>}

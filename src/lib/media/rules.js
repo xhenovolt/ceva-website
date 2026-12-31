@@ -3,6 +3,11 @@
 export const WIDTHS = [320, 640, 960, 1280, 1920];
 export const RATIOS = { "1x1": 1, "4x3": 4 / 3, "16x9": 16 / 9, "3x4": 3 / 4, share: 1200 / 630 };
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 60 * 1024 * 1024;
+export const isVideo = (media) => Boolean(media?.mimeType?.startsWith("video/"));
+
+/** A photo that stays on another website. Its storage key is the address. */
+export const isLinked = (media) => media?.mimeType === "image/link";
 
 export const CONSENT_LABELS = {
   UNCONFIRMED: "Not confirmed yet",
@@ -15,7 +20,7 @@ export const CONSENT_LABELS = {
 export const CONSENT_CHOICES = { UNCONFIRMED: CONSENT_LABELS.UNCONFIRMED, CONFIRMED: CONSENT_LABELS.CONFIRMED, NOT_NEEDED: CONSENT_LABELS.NOT_NEEDED };
 
 /**
- * The single rule for what visitors may see. An image needs a description, and
+ * The single rule for what visitors may see. A picture or video needs a description, and
  * consent that is either on file or not needed. Anything else stays private.
  */
 export function isPublic(media) {
@@ -37,7 +42,7 @@ export function whyPrivate(media) {
 
 /** What the picture chooser knows about a file. */
 export const toChoice = (m) => ({
-  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED",
+  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED", film: isVideo(m),
 });
 
 /** The browser icon: a small square PNG, which every browser can show. */

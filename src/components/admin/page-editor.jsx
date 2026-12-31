@@ -13,6 +13,7 @@ import { initialValues } from "@/lib/blocks/fields";
 import { pickEntries } from "@/lib/collections";
 import { buttonClass, inputClass } from "./styles";
 import { MediaField } from "./media-field";
+import { VideoLink } from "./video-link";
 import { useAutosave } from "./use-autosave";
 
 const WITH_SLOTS = Object.keys(BLOCKS).filter((type) => BLOCKS[type].topLevel || Object.values(BLOCKS[type].fields).some((f) => f.kind === "slot"));
@@ -80,7 +81,8 @@ function toField(f) {
   const { label } = f;
   switch (f.kind) {
     case "text": return { type: "text", label };
-    case "link": return { type: "text", label, placeholder: f.video ? "https://youtu.be/…" : "/about or https://…" };
+    case "link": if (f.video) return { type: "custom", label, render: function Address({ value, onChange }) { return <VideoLink label={label} value={value} onChange={onChange} />; } };
+      return { type: "text", label, placeholder: "/about or https://…" };
     case "longText": return { type: "textarea", label };
     case "richText": return { type: "richtext", label, options: RICH_TEXT };
     case "choice": return { type: "select", label, options: Object.entries(f.options).map(([value, text]) => ({ value, label: text })) };
@@ -92,7 +94,7 @@ function toField(f) {
       type: "array", label, max: f.max, arrayFields: toFields(f.fields), defaultItemProps: initialValues(f.fields),
       getItemSummary: (item, i) => item.heading || item.title || item.name || item.question || item.label || item.caption || `${label} ${i + 1}`,
     };
-    case "image": case "file": return {
+    case "image": case "video": case "file": return {
       type: "custom", label,
       render: function Pick({ value, onChange }) { return <MediaField kind={f.kind} label={label} value={value} onChange={onChange} />; },
     };

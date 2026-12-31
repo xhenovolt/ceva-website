@@ -3,7 +3,8 @@ import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 import { BLOCKS } from "@/components/blocks";
 import { isPublic, whyPrivate } from "../media/rules";
-import { safeHref, videoEmbed } from "./fields";
+import { videoSource } from "../media/address";
+import { safeHref } from "./fields";
 
 export const SCHEMA_VERSION = 1;
 const MAX_BLOCKS = 300;
@@ -25,6 +26,9 @@ export function cleanHtml(html) {
     },
   });
 }
+
+/** Fields that point to something in the media library. */
+const FILES = new Set(["image", "file", "video"]);
 
 const mediaRef = z.object({
   id: z.string().min(1).max(60), alt: z.string().max(300).catch(""), filename: z.string().max(200).catch(""),
@@ -49,7 +53,7 @@ function fieldSchema(f) {
       return z.string().max(f.max, `${f.label} is too long. The limit is ${f.max} characters.`).default(f.initial);
     case "richText":
       return z.string().max(f.max, `${f.label} is too long.`).default("").transform(cleanHtml);
-    case "image": case "file": return mediaRef.default(null);
+    case "image": case "file": case "video": return mediaRef.default(null);
     case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);
     case "when": return z.string().refine((v) => !v || isReal(v, f.time), `${f.label}: choose a real date${f.time ? " and time" : ""}.`).default("");
@@ -99,19 +103,19 @@ export const parsePage = (input) => parse(pageSchema, input);
 /** The same, for a shared section. */
 export const parseSection = (input) => parse(sectionSchema, input);
 
-/** Calls `visit(value, field, block)` for every setting on a page, including nested ones. */
+/** Calls `visit(value, field, block, siblings)` for every setting on a page, including nested ones. */
 export function walkFields(content, visit, { skipHidden = false } = {}) {
   for (const item of content) {
     if (skipHidden && item.props.look.hidden) continue;
     const block = BLOCKS[item.type];
-    walkValues(item.props, block.fields, (value, f) => visit(value, f, block), (inner) => walkFields(inner, visit, { skipHidden }));
+    walkValues(item.props, block.fields, (value, f, siblings) => visit(value, f, block, siblings), (inner) => walkFields(inner, visit, { skipHidden }));
   }
 }
 
 function walkValues(values, fields, visit, enterSlot) {
   for (const [name, f] of Object.entries(fields)) {
     const value = values[name];
-    visit(value, f);
+    visit(value, f, values);
     if (f.kind === "group") walkValues(value, f.fields, visit, enterSlot);
     if (f.kind === "list") value.forEach((item) => walkValues(item, f.fields, visit, enterSlot));
     if (f.kind === "slot") enterSlot(value);
@@ -120,7 +124,7 @@ function walkValues(values, fields, visit, enterSlot) {
 
 export function mediaIds(content) {
   const ids = new Set();
-  walkFields(content, (value, f) => { if ((f.kind === "image" || f.kind === "file") && value) ids.add(value.id); });
+  walkFields(content, (value, f) => { if (FILES.has(f.kind) && value) ids.add(value.id); });
   return [...ids];
 }
 
@@ -170,8 +174,8 @@ export function showsEntries(content, type) {
 export function publishProblems(data, media, sections = new Map(), forms = new Map()) {
   const problems = new Set();
   if (!data.content.some((b) => !b.props.look.hidden)) problems.add("Add at least one section.");
-  walkFields(data.content, (value, f, block) => {
-    checkValue(value, f, (message) => problems.add(`${block.label}: ${message}`), { media, sections, forms });
+  walkFields(data.content, (value, f, block, siblings) => {
+    checkValue(value, f, (message) => problems.add(`${block.label}: ${message}`), { media, sections, forms, siblings });
   }, { skipHidden: true });
   return [...problems];
 }
@@ -179,22 +183,23 @@ export function publishProblems(data, media, sections = new Map(), forms = new M
 /** The same, for the settings of one entry. */
 export function valueProblems(values, fields, media) {
   const problems = new Set();
-  walkValues(values, fields, (value, f) => checkValue(value, f, (message) => problems.add(message[0].toUpperCase() + message.slice(1)), { media }));
+  walkValues(values, fields, (value, f, siblings) => checkValue(value, f, (message) => problems.add(message[0].toUpperCase() + message.slice(1)), { media, siblings }));
   return [...problems];
 }
 
 /** Marks a gap in a draft. Words with it can never go live. */
 const GAP = /needs content from ceva/i;
 
-function checkValue(value, f, say, { media, sections, forms }) {
+function checkValue(value, f, say, { media, sections, forms, siblings }) {
+  const instead = f.orVideo && (siblings.video || siblings.videoUrl);
   if (typeof value === "string" && GAP.test(value)) say(`${f.label} still says “Needs content from CEVA”. Fill in or remove that part.`);
   if (f.must && value !== f.must.value) say(f.must.message);
-  if (f.required && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
-    say(`${f.label} is empty.`);
+  if (f.required && !instead && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
+    say(f.orVideo ? "choose a picture or a video." : `${f.label} is empty.`);
   }
   if (f.kind === "link" && value) {
-    if (f.video ? !videoEmbed(value) : !safeHref(value)) {
-      say(f.video ? "use a YouTube or Vimeo address." : `“${value.slice(0, 60)}” is not a working link. Start it with https:// or /`);
+    if (f.video ? !videoSource(value) : !safeHref(value)) {
+      say(f.video ? "this address does not lead to a video. Use one from YouTube, TikTok, Facebook or Vimeo, or an MP4 file." : `“${value.slice(0, 60)}” is not a working link. Start it with https:// or /`);
     }
   }
   if (f.kind === "shared" && value) {
@@ -205,7 +210,7 @@ function checkValue(value, f, say, { media, sections, forms }) {
     const found = forms.get(value.id);
     if (!found?.active) say(found ? `the form “${found.name}” is not open. Publish it under Forms first.` : `the form “${value.name}” no longer exists.`);
   }
-  if ((f.kind === "image" || f.kind === "file") && value) {
+  if (FILES.has(f.kind) && value) {
     const found = media.get(value.id);
     if (!isPublic(found)) say(found ? `“${found.filename}” is still private. ${whyPrivate(found)}` : "a chosen file is no longer in the library.");
   }

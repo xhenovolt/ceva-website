@@ -4,7 +4,7 @@ import { ActionForm, Field } from "@/components/admin/fields";
 import { inputClass } from "@/components/admin/styles";
 import { FocalPicker } from "@/components/admin/focal-picker";
 import { requirePageStaff } from "@/lib/admin/page";
-import { CONSENT_LABELS, mediaUrl, whyPrivate } from "@/lib/media/rules";
+import { CONSENT_LABELS, isVideo, mediaUrl, whyPrivate } from "@/lib/media/rules";
 import { findUses } from "@/lib/media/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -20,6 +20,7 @@ export default async function MediaDetailPage({ params }) {
   if (!file) notFound();
   const [uses, folders] = await Promise.all([findUses(id), prisma.folder.findMany({ orderBy: { name: "asc" } })]);
   const picture = file.mimeType !== "application/pdf";
+  const film = isVideo(file);
   const problem = whyPrivate(file);
   const mayEdit = can(staff.role, "media.upload");
   const mayManage = can(staff.role, "media.manage");
@@ -33,16 +34,17 @@ export default async function MediaDetailPage({ params }) {
           {problem ? `Visitors cannot see this file. ${problem}` : "Visitors can see this file."}
         </p>
       </div>
+      {film && <video src={mediaUrl(id)} controls preload="metadata" className="max-h-[28rem] w-full rounded-2xl bg-black" />}
       {!picture && <p><a href={mediaUrl(id)} target="_blank" rel="noreferrer" className="text-brand underline">Open the PDF</a></p>}
       {mayEdit ? (
         <ActionForm action={saveMedia} submit="Save details" className="adm-card space-y-5">
           <input type="hidden" name="id" value={id} />
-          {picture ? (
+          {picture && !film ? (
             <FocalPicker src={mediaUrl(id, { w: 960 })} width={file.width} height={file.height} focalX={file.focalX} focalY={file.focalY} />
           ) : (
             <><input type="hidden" name="focalX" value="0.5" /><input type="hidden" name="focalY" value="0.5" /></>
           )}
-          <Field label={picture ? "Description for people who cannot see the picture" : "Description"} help={picture ? "Say what is happening, for example: Women at a savings group meeting under a tree. Do not name children." : undefined} name="alt" defaultValue={file.alt} maxLength={250} />
+          <Field label={picture ? "Description for people who cannot see it" : "Description"} help={picture ? "Say what is happening, for example: Women at a savings group meeting under a tree. Do not name children." : undefined} name="alt" defaultValue={file.alt} maxLength={250} />
           <Field label="Caption" help="Optional. Shown under the picture." name="caption" defaultValue={file.caption ?? ""} maxLength={500} />
           <Field label="Folder" name="folderId">
             <select suppressHydrationWarning id="folderId" name="folderId" defaultValue={file.folderId ?? ""} className={inputClass}>

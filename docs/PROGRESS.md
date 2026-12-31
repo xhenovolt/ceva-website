@@ -27,6 +27,8 @@
 - Events and News pages are live, and the home page lists coming events and latest news once there are any.
 - A page for each published person under Team and board, with their photo, role and a sharing card.
 - Sharing previews: a picture, title and description for every live page and entry, and structured facts for Google.
+- Carousels, cards and galleries hold pictures or videos, uploaded or by address, with the words beside, on top or under.
+- Theme colours for each part of the website, from the navbar to the footer.
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 

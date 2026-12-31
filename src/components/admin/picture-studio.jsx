@@ -2,26 +2,37 @@
 
 import { useRef, useState } from "react";
 import { publishNow, saveDraft } from "@/app/admin/(panel)/pages/actions";
-import { addPictures, insertPictures, movePicture, picturePlaces, setPicture } from "@/lib/blocks/pictures";
+import { addFilm, addPictures, insertPictures, movePicture, picturePlaces, setFilm, setFilmAddress, setPicture } from "@/lib/blocks/pictures";
 import { mediaUrl } from "@/lib/media/rules";
 import { buttonClass, quietButton } from "./styles";
 import { MediaField } from "./media-field";
+import { Thumb } from "./thumb";
+import { VideoLink } from "./video-link";
 import { Badge } from "./ui";
 import { useAutosave } from "./use-autosave";
 
 const known = (files) => new Map(files.map((file) => [file.id, file]));
 
-function Spot({ spot, file, onChange, onMove, isFirst, isLast }) {
-  const { value, whole, keep, label } = spot;
+function Spot({ spot, file, filmFile, onChange, onFilm, onAddress, onMove, isFirst, isLast }) {
+  const { value, whole, keep, label, film } = spot;
+  const filmProblem = film?.value && (filmFile ? filmFile.problem : "It is no longer in the library.");
   const problem = value && (file ? file.problem : "It is no longer in the library.");
   return (
     <li className="min-w-0 rounded-xl border border-line p-3">
-      {value ? (
+      {film?.value ? <Thumb file={{ ...film.value, ...filmFile }} film className="rounded-lg" /> : value ? (
         // eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route
         <img src={mediaUrl(value.id, { w: 640, ratio: "4x3", v: file?.v })} alt={file?.alt ?? ""} loading="lazy" className="aspect-4/3 w-full rounded-lg bg-soft object-cover" />
       ) : <p className="grid aspect-4/3 w-full place-items-center rounded-lg border-2 border-dashed border-edge text-dim">No picture</p>}
       <p className="mt-2 font-semibold wrap-anywhere">{label}</p>
-      <MediaField kind="image" bare value={value && { ...value, ...file }} keep={keep} problem={problem} onChange={onChange} />
+      {film?.value && <p className="mt-1 text-sm text-dim">{value ? "This video is shown. The picture is what people see before it plays." : "This video is shown. You can add a picture for people to see before it plays."}</p>}
+      <MediaField kind="image" bare value={value && { ...value, ...file }} keep={keep && !film?.value && !film?.address?.value} words={value ? "Change picture" : "Choose a picture"} problem={problem} onChange={onChange} />
+      {film && <div className="mt-2"><MediaField kind="video" bare value={film.value && { ...film.value, ...filmFile }} words={film.value ? "Change video" : "Use a video"} problem={filmProblem} onChange={onFilm} /></div>}
+      {film?.address && !film.value && (
+        <details className="mt-2" open={Boolean(film.address.value) || undefined}>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Video from YouTube, TikTok or Facebook</summary>
+          <VideoLink value={film.address.value} onChange={onAddress} />
+        </details>
+      )}
       {whole && (
         <p className="mt-2 flex gap-2">
           <button type="button" className={quietButton} disabled={isFirst} aria-label={`Move ${label} earlier`} onClick={() => onMove(-1)}>←</button>
@@ -51,7 +62,7 @@ export function PictureStudio({ page, files, mayPublish }) {
   }
 
   const places = picturePlaces(content);
-  const waiting = new Set(places.flatMap((s) => (s.hidden ? [] : s.spots)).filter((s) => s.value && (!library.has(s.value.id) || library.get(s.value.id).problem)).map((s) => s.value.id)).size;
+  const waiting = new Set(places.flatMap((s) => (s.hidden ? [] : s.spots)).flatMap((s) => [s.value, s.film?.value]).filter((f) => f && (!library.has(f.id) || library.get(f.id).problem)).map((f) => f.id)).size;
   const insert = (index) => (
     <MediaField kind="image" words="+ Add pictures here" value={null} onAdd={(pictures, chosen) => edit((now) => insertPictures(now, index, pictures, `Gallery-${crypto.randomUUID()}`), chosen)} />
   );
@@ -68,8 +79,8 @@ export function PictureStudio({ page, files, mayPublish }) {
         {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
       </div>
       <div className="mx-auto max-w-6xl space-y-4 p-4 pb-16 md:p-8">
-        <p>The sections are in the same order as on the page. Visitors see your changes after you press Publish.</p>
-        {waiting > 0 && <p className="rounded-xl border-l-4 border-warn bg-warn-soft px-4 py-3">{waiting === 1 ? "1 picture is" : `${waiting} pictures are`} not ready for visitors. Press “Finish it” on each one, or change or remove it. The page can be published after that.</p>}
+        <p>The sections are in the same order as on the page. Most places can hold a video as well. Visitors see your changes after you press Publish.</p>
+        {waiting > 0 && <p className="rounded-xl border-l-4 border-warn bg-warn-soft px-4 py-3">{waiting === 1 ? "1 picture or video is" : `${waiting} pictures or videos are`} not ready for visitors. Press “Finish it” on each one, or change or remove it. The page can be published after that.</p>}
         {insert(0)}
         {places.map((section, n) => {
           const last = section.spots.length - 1;
@@ -82,11 +93,13 @@ export function PictureStudio({ page, files, mayPublish }) {
                 {!section.spots.length && !section.more && <p className="text-dim">This section has words only.</p>}
                 <ul className="grid gap-4 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
                   {section.spots.map((spot, i) => (
-                    <Spot key={spot.path.join()} spot={spot} file={spot.value && library.get(spot.value.id)} isFirst={i === 0} isLast={i === last}
+                    <Spot key={spot.path.join()} spot={spot} file={spot.value && library.get(spot.value.id)} filmFile={spot.film?.value && library.get(spot.film.value.id)}
+                      onAddress={(address) => edit((now) => setFilmAddress(now, spot, address))}
+                      onFilm={(video, chosen) => edit((now) => setFilm(now, spot, video), chosen ? [chosen] : [])} isFirst={i === 0} isLast={i === last}
                       onChange={(picture, chosen) => edit((now) => setPicture(now, spot, picture), chosen ? [chosen] : [])} onMove={(by) => edit((now) => movePicture(now, spot, by))} />
                   ))}
                 </ul>
-                {section.more?.room > 0 && <div className="mt-4"><MediaField kind="image" words="Add pictures to this section" value={null} onAdd={(pictures, chosen) => edit((now) => addPictures(now, section.more, pictures), chosen)} /></div>}
+                {section.more?.room > 0 && <div className="mt-4 flex flex-wrap gap-2"><MediaField kind="video" words="Add a video to this section" value={null} onChange={(video, chosen) => edit((now) => addFilm(now, section.more, video), [chosen])} /><MediaField kind="image" words="Add pictures to this section" value={null} onAdd={(pictures, chosen) => edit((now) => addPictures(now, section.more, pictures), chosen)} /></div>}
               </section>
               {/* Not between the columns of one section. */}
               {(!next || next.index !== null) && insert(next ? next.index : content.length)}

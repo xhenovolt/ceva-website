@@ -2,9 +2,10 @@ import Link from "next/link";
 import { ActionForm, Field } from "@/components/admin/fields";
 import { buttonClass, inputClass } from "@/components/admin/styles";
 import { Uploader } from "@/components/admin/uploader";
+import { Thumb } from "@/components/admin/thumb";
 import { Badge, PageHead } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
-import { mediaUrl, whyPrivate } from "@/lib/media/rules";
+import { toChoice, whyPrivate } from "@/lib/media/rules";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { createFolder, restoreMedia } from "./actions";
@@ -29,7 +30,7 @@ export default async function MediaPage({ searchParams }) {
       { deletedAt: view === "trash" ? { not: null } : null },
       folder ? { folderId: folder } : {},
       q ? { OR: [{ filename: contains }, { alt: contains }, { caption: contains }] } : {},
-      view === "todo" ? { mimeType: { startsWith: "image/" }, OR: [{ alt: "" }, { consent: "UNCONFIRMED" }] } : {},
+      view === "todo" ? { mimeType: { not: "application/pdf" }, OR: [{ alt: "" }, { consent: "UNCONFIRMED" }] } : {},
     ],
   };
   const [files, total, folders] = await Promise.all([
@@ -71,12 +72,11 @@ export default async function MediaPage({ searchParams }) {
           const body = (
             <>
               {picture ? (
-                // eslint-disable-next-line @next/next/no-img-element -- private file, served by our own route
-                <img src={mediaUrl(file.id, { w: 320, ratio: "4x3", v: file.updatedAt.getTime() })} alt="" width="320" height="240" loading="lazy" className="aspect-4/3 w-full bg-soft object-cover" />
+                <Thumb file={toChoice(file)} />
               ) : (
                 <span className="flex aspect-4/3 w-full items-center justify-center bg-soft font-bold">PDF</span>
               )}
-              <span className="mt-2 block break-words px-3 text-sm font-semibold">{file.filename}</span>
+              <span className="mt-2 block break-words px-3 text-sm font-semibold">{file.mimeType.startsWith("video/") && "▶ "}{file.filename}</span>
             </>
           );
           return (

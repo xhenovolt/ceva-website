@@ -1,4 +1,4 @@
-import { choice, file, image, link, list, longText, richText, safeHref, text, when } from "./blocks/fields";
+import { choice, file, image, link, list, longText, richText, safeHref, text, video, when } from "./blocks/fields";
 
 const summary = longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." });
 const topics = text("Topics", { max: 200, help: "Optional. Separate them with commas, for example: Education, Water. A list on a page can show only one topic." });
@@ -110,13 +110,14 @@ export const COLLECTIONS = {
   video: {
     label: "Videos", add: "video", base: null,
     fields: {
-      url: link("YouTube or Vimeo address", { required: true, video: true }),
+      url: link("Video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { required: true, orVideo: true, video: true }),
+      video: video("Or a video from the library"),
       date: when("Date", { required: true }),
       summary: longText("About the video", { max: 300 }),
       picture: image("Picture shown first", { help: "Optional. The video itself loads only when someone presses play." }),
       topics,
     },
-    card: (d) => ({ meta: [showWhen(d.date)], from: d.date, url: d.url }),
+    card: (d) => ({ meta: [showWhen(d.date)], from: d.date, url: d.url, video: d.video }),
   },
   partner: {
     label: "Partners", add: "partner", base: null, sorted: true, nameLabel: "Name",
@@ -193,7 +194,7 @@ export function toCard(type, { slug, title, data, order, publishedAt }) {
 export const readTopics = (words) => (words ?? "").split(",").map((topic) => topic.trim()).filter(Boolean);
 
 /** Files that an entry, or its card, shows. */
-export const filesOf = ({ picture, document, pictures = [] }) => [picture, document, ...pictures.map((item) => item.picture)].filter(Boolean);
+export const filesOf = ({ picture, document, video: film, pictures = [] }) => [picture, document, film, ...pictures.map((item) => item.picture)].filter(Boolean);
 
 const by = (key, direction = 1) => (a, b) => direction * String(a[key] ?? "").localeCompare(String(b[key] ?? ""));
 /** Roles without a last day come after those that close soon. */
@@ -219,5 +220,5 @@ export function pickEntries({ type, topic, which, people, order, limit }, entrie
     if (order === "reverse") cards.reverse();
   }
   const find = (ref) => (ref && media.get(ref.id)) ?? null;
-  return cards.slice(0, Number(limit)).map((card) => ({ ...card, picture: find(card.picture), document: find(card.document) }));
+  return cards.slice(0, Number(limit)).map((card) => ({ ...card, picture: find(card.picture), document: find(card.document), video: find(card.video) }));
 }

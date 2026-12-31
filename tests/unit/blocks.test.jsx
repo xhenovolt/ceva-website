@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { BLOCKS } from "@/components/blocks";
 import { Blocks } from "@/components/blocks/render";
 import { toCard } from "@/lib/collections";
-import { safeHref, videoEmbed } from "@/lib/blocks/fields";
+import { safeHref } from "@/lib/blocks/fields";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
@@ -58,12 +58,6 @@ describe("lists of entries", () => {
 describe("links", () => {
   it.each(["/about", "https://cevacdo.org/x", "mailto:a@b.org", "tel:+256700000000", "#team"])("allows %s", (v) => expect(safeHref(v)).toBe(v));
   it.each(["javascript:alert(1)", " JAVASCRIPT:x", "//evil.org", "/\\evil.org", "data:text/html,x", "http://x.org", "about", ""])("refuses %s", (v) => expect(safeHref(v)).toBeNull());
-  it("only embeds YouTube and Vimeo", () => {
-    expect(videoEmbed("https://youtu.be/dQw4w9WgXcQ")).toBe("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ");
-    expect(videoEmbed("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1")).toContain("dQw4w9WgXcQ");
-    expect(videoEmbed("https://vimeo.com/12345")).toContain("/12345");
-    expect(videoEmbed("https://youtube.com.evil.org/watch?v=dQw4w9WgXcQ")).toBeNull();
-  });
 });
 
 describe("publishing checks", () => {

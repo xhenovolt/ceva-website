@@ -62,6 +62,32 @@ export function darkFrom(colors) {
   };
 }
 
+/** Parts of the website that can leave the theme's own colours. The names of their colours are what staff read. */
+export const PARTS = {
+  strip: { label: "Strip above the menu", colors: { bg: "Background", text: "Text", mark: "Icons" } },
+  header: { label: "Navbar", colors: { bg: "Background", text: "Text", mark: "Line under links" } },
+  drop: { label: "Menus that open from the navbar", colors: { bg: "Background", text: "Text" } },
+  slide: { label: "Opening carousel", colors: { bg: "Background", text: "Text" } },
+  over: { label: "Words on top of pictures", colors: { bg: "Shade over the picture", text: "Text" } },
+  title: { label: "Section headings", colors: { mark: "Coloured word and line" } },
+  card: { label: "Cards", colors: { bg: "Background", text: "Text", mark: "Line at the top and when pointed at" } },
+  main: { label: "Main buttons", colors: { bg: "Background", text: "Text" } },
+  donate: { label: "Donate buttons", colors: { bg: "Background", text: "Text" } },
+  form: { label: "Boxes in forms", colors: { bg: "Background", text: "Text", mark: "Outline" } },
+  footer: { label: "Footer", colors: { bg: "Background", text: "Text", mark: "Icons and lines" } },
+};
+
+/** Ready styles use the theme's colours, so they change along with it and work in the dark. */
+export const PART_STYLES = {
+  follow: "Usual", page: "Page background", soft: "Shaded", main: "Main colour", donate: "Donate colour", accent: "Highlight", ink: "Very dark", own: "My own colours",
+};
+/** Headings have one colour, so only some styles make sense for them. */
+export const stylesFor = (name) => (name === "title" ? ["follow", "main", "own"] : Object.keys(PART_STYLES));
+
+const partColors = z.object({ bg: hex, text: hex, mark: hex }).partial();
+const partSchema = z.object({ style: z.enum(Object.keys(PART_STYLES)), colors: partColors.optional(), dark: partColors.optional() });
+const partsSchema = z.object(Object.fromEntries(Object.keys(PARTS).map((name) => [name, partSchema.optional()])));
+
 export const MODES = { light: "Always light", dark: "Always dark", system: "Match each visitor’s device" };
 
 const colorsSchema = z.object({
@@ -94,6 +120,7 @@ export const themeSchema = z.object({
   button: z.enum(["solid", "outline", "pill"]),
   header: z.enum(["classic", "centered", "compact"]),
   footer: z.enum(["columns", "simple"]),
+  parts: partsSchema.default({}),
 }).transform(({ mode, colors, dark, ...rest }) => ({ ...rest, mode, colors, dark: dark ?? darkFrom(colors) }));
 
 const base = {
@@ -217,6 +244,90 @@ export function contrastWarnings(colors) {
     .map((p) => ({ ...p, ratio: Math.floor(p.ratio * 100) / 100 }));
 }
 
+/** The colours of a part when it keeps its usual look. */
+function usualColors(name, colors) {
+  const { background: bg, foreground: text, accent, muted } = colors;
+  const deep = deepOf(colors);
+  const { ink, on } = inkOf(colors);
+  return {
+    strip: { bg: ink, text: on, mark: accent }, header: { bg, text, mark: accent }, drop: { bg, text }, slide: { bg: deep.from, text: deep.on },
+    over: { bg: ink, text: on }, title: { mark: colors.donate }, card: { bg, text, mark: colors.primary }, main: { bg: colors.primary, text: colors.onPrimary },
+    donate: { bg: colors.donate, text: colors.onDonate }, form: { bg, text, mark: muted }, footer: { bg: ink, text: on, mark: accent },
+  }[name];
+}
+
+/** The colours a part really has, as #rrggbb. `key` is "colors" or "dark". */
+export function colorsOfPart(tokens, name, key) {
+  const colors = tokens[key];
+  const usual = usualColors(name, colors);
+  const part = tokens.parts[name];
+  const style = part?.style ?? "follow";
+  if (style === "follow") return usual;
+  if (style === "own") return { ...usual, ...part[key] };
+  if (name === "title") return { mark: colors.primary };
+  const { ink, on } = inkOf(colors);
+  const [bg, text] = {
+    page: [colors.background, colors.foreground], soft: [colors.surface, colors.foreground], main: [colors.primary, colors.onPrimary],
+    donate: [colors.donate, colors.onDonate], accent: [colors.accent, colors.onAccent], ink: [ink, on],
+  }[style];
+  return { bg, text, mark: contrast(colors.accent, bg) < 1.8 ? text : colors.accent };
+}
+
+/** Parts with words that are hard to read. The usual look is covered by `contrastWarnings`. */
+export function partWarnings(tokens, key) {
+  return Object.keys(PARTS).filter((name) => (tokens.parts[name]?.style ?? "follow") !== "follow").flatMap((name) => {
+    const { bg, text, mark } = colorsOfPart(tokens, name, key);
+    const { background, surface } = tokens[key];
+    // A bright or dark photo shows through the shade.
+    const pairs = name === "title" ? [[mark, background], [mark, surface]] : name === "over" ? [[text, mix(bg, "#FFFFFF", 0.72)], [text, mix(bg, "#000000", 0.72)]] : [[text, bg]];
+    const ratio = Math.min(...pairs.map(([a, b]) => contrast(a, b)));
+    return ratio < 4.5 ? [{ label: PARTS[name].label, ratio: Math.floor(ratio * 100) / 100 }] : [];
+  });
+}
+
+/** CSS variables for every part. A part with its usual look points at the theme's own variables. */
+function partVars(tokens, key) {
+  const vars = [];
+  const set = (name, value) => vars.push(`--p-${name}:${value}`);
+  const changed = (name) => (tokens.parts[name]?.style ?? "follow") !== "follow";
+  const usual = {
+    strip: ["ink", "on-ink", "accent"], header: ["background", "foreground", "accent"], drop: ["background", "foreground"], slide: ["deep-from", "on-deep"], over: ["ink", "on-ink"],
+    card: ["background", "foreground", "primary"], form: ["background", "foreground", "muted"], footer: ["ink", "on-ink", "accent"],
+  };
+  for (const [name, [bg, text, mark]] of Object.entries(usual)) {
+    const own = changed(name) && colorsOfPart(tokens, name, key);
+    set(`${name}-bg`, own ? own.bg : `var(--c-${bg})`);
+    set(`${name}-text`, own ? own.text : `var(--c-${text})`);
+    if (mark) set(`${name}-mark`, own ? own.mark : `var(--c-${mark})`);
+  }
+  const rainbow = "linear-gradient(90deg,var(--c-primary),var(--c-donate) 65%,var(--c-accent))";
+  for (const name of ["header", "footer"]) set(`${name}-line`, changed(name) ? "linear-gradient(var(--p-" + name + "-mark),var(--p-" + name + "-mark))" : rainbow);
+  if (changed("card")) set("card-top", "var(--p-card-mark)");
+  set("slide-to", changed("slide") ? "var(--p-slide-bg)" : "var(--c-deep-to)");
+  set("card-line", changed("card") ? "color-mix(in srgb,var(--p-card-text) 22%,var(--p-card-bg))" : "var(--c-border)");
+
+  // The main colour is used for the name and links only where it can be read.
+  const { primary } = tokens[key];
+  for (const [name, use] of [["header", "brand"], ["card", "link"]]) set(`${name}-${use}`, !changed(name) || contrast(primary, colorsOfPart(tokens, name, key).bg) >= 4.5 ? "var(--c-primary)" : `var(--p-${name}-text)`);
+
+  const title = changed("title") && colorsOfPart(tokens, "title", key).mark;
+  set("title-line", title || "var(--c-donate)");
+  if (title && tokens.titles === "two") vars.push(`--title-word:${title}`);
+
+  const bar = colorsOfPart(tokens, "header", key);
+  for (const [name, css] of [["main", "primary"], ["donate", "donate"]]) {
+    const button = colorsOfPart(tokens, name, key);
+    if (changed(name)) vars.push(`--button-${css}:${button.bg}`, `--button-${css}-text:${button.text}`, `--button-${css}-line:transparent`);
+    // A button in the colour of the navbar would disappear, so there it changes places with the words.
+    const lost = (tokens.button !== "outline" || changed(name)) && contrast(button.bg, bar.bg) < 1.6;
+    set(`header-${name}`, lost ? "var(--p-header-text)" : `var(--button-${css})`);
+    set(`header-${name}-text`, lost ? "var(--p-header-bg)" : `var(--button-${css}-text)`);
+  }
+  set("lift", changed("main") ? "var(--button-primary)" : "var(--c-background)");
+  set("lift-text", changed("main") ? "var(--button-primary-text)" : "var(--c-primary)");
+  return vars;
+}
+
 const SHADOWS = {
   none: "none",
   soft: "0 2px 12px rgb(0 0 0 / 0.08)",
@@ -255,6 +366,7 @@ export function themeToCss(tokens, selector = ":root") {
       `--button-${name}-line:${outline ? `var(--c-${name})` : "transparent"}`,
     );
   }
-  const night = t.mode === "system" ? `@media (prefers-color-scheme:dark){${selector}{${colorVars(t.dark).join(";")}}}` : "";
+  vars.push(...partVars(t, t.mode === "dark" ? "dark" : "colors"));
+  const night = t.mode === "system" ? `@media (prefers-color-scheme:dark){${selector}{${[...colorVars(t.dark), ...partVars(t, "dark")].join(";")}}}` : "";
   return `${selector}{${vars.join(";")}}${night}`;
 }

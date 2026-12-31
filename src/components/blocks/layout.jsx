@@ -1,20 +1,21 @@
-import { choice, link, slot, text, videoEmbed } from "@/lib/blocks/fields";
+import { choice, image, link, slot, text, video } from "@/lib/blocks/fields";
 import { Hint } from "./parts";
-import { VideoPlayer } from "./video-player";
+import { hasVisual, Visual } from "./visual";
 
 export const Video = {
   label: "Video",
   category: "media",
   fields: {
     title: text("What the video shows", { required: true, max: 140 }),
-    url: link("YouTube or Vimeo address", { required: true, video: true }),
+    url: link("Video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { required: true, orVideo: true, video: true }),
+    video: video("Or a video from the library"),
+    picture: image("Picture shown first"),
   },
-  render: ({ title, url, puck }) => {
-    const src = videoEmbed(url);
-    if (!src) return <Hint puck={puck}>Paste a YouTube or Vimeo address</Hint>;
+  render: ({ title, url, video: film, picture, puck }) => {
+    if (!hasVisual({ video: film, videoUrl: url })) return <Hint puck={puck}>Choose a video, or paste the address of one</Hint>;
     return (
       <figure className="b-video">
-        <VideoPlayer src={src} url={url} title={title} />
+        <Visual of={{ picture, video: film, videoUrl: url }} title={title} ratio="16x9" />
         {title && <figcaption>{title}</figcaption>}
       </figure>
     );

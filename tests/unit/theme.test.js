@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HUES, NEUTRALS, PALETTES } from "@/lib/palettes";
-import { contrast, contrastWarnings, darkFrom, fromPalettes, isDark, MIXES, PRESETS, themeSchema, themeToCss } from "@/lib/theme";
+import { contrast, contrastWarnings, darkFrom, fromPalettes, isDark, MIXES, PARTS, partWarnings, PRESETS, stylesFor, themeSchema, themeToCss } from "@/lib/theme";
 
 describe("theme", () => {
   it.each(Object.entries(PRESETS))("%s is valid and passes AA", (_key, preset) => {
@@ -76,5 +76,41 @@ describe("light and dark", () => {
     expect(css("dark")).toContain("--scheme:dark");
     expect(css("system")).toMatch(/^:root\{--c-background:#FFFDF8.*@media \(prefers-color-scheme:dark\)\{:root\{--c-background:#/);
     expect(() => themeToCss({ ...ceva.tokens, dark: { ...ceva.tokens.dark, primary: "red;}" } })).toThrow();
+  });
+});
+
+describe("colours for one part", () => {
+  const { ceva } = PRESETS;
+  const withPart = (name, part, more = {}) => themeSchema.parse({ ...ceva.tokens, ...more, parts: { [name]: part } });
+  const value = (css, name) => css.match(new RegExp(`--${name}:([^;}]+)`))?.[1];
+
+  it("keeps older looks the same, pointing every part at the theme", () => {
+    const { parts, ...older } = ceva.tokens;
+    expect(parts).toEqual({});
+    const css = themeToCss(older);
+    expect([value(css, "p-header-bg"), value(css, "p-card-bg"), value(css, "p-footer-bg")]).toEqual(["var(--c-background)", "var(--c-background)", "var(--c-ink)"]);
+  });
+  it("is readable in every ready style, light and dark, in every built-in look", () => {
+    for (const { tokens } of Object.values(PRESETS)) for (const name of Object.keys(PARTS)) for (const style of stylesFor(name)) {
+      const next = { ...tokens, parts: { [name]: { style } } };
+      // The shade over a photo lets the photo through, so bright colours there may get a warning.
+      if (name !== "over") for (const key of ["colors", "dark"]) expect(partWarnings(next, key), `${name} ${style} ${key}`).toEqual([]);
+    }
+  });
+  it("gives the navbar its own colours by day and by night", () => {
+    const css = themeToCss(withPart("header", { style: "own", colors: { bg: "#102030", text: "#FFFFFF", mark: "#FFCC00" }, dark: { bg: "#000000" } }, { mode: "system" }));
+    const [day, night] = css.split("@media");
+    expect([value(day, "p-header-bg"), value(day, "p-header-mark"), value(night, "p-header-bg")]).toEqual(["#102030", "#FFCC00", "#000000"]);
+    expect(value(night, "p-header-text")).toBe(ceva.tokens.dark.foreground);
+  });
+  it("never lets a navbar button disappear into the navbar", () => {
+    const css = themeToCss(withPart("header", { style: "main" }));
+    expect([value(css, "p-header-main"), value(css, "p-header-main-text"), value(css, "p-header-brand")]).toEqual(["var(--p-header-text)", "var(--p-header-bg)", "var(--p-header-text)"]);
+    expect(value(themeToCss(ceva.tokens), "p-header-main")).toBe("var(--button-primary)");
+  });
+  it("warns about words that are hard to read, and refuses anything that is not a colour", () => {
+    expect(partWarnings(withPart("card", { style: "own", colors: { bg: "#FFFFFF", text: "#DDDDDD" } }), "colors").map((w) => w.label)).toEqual(["Cards"]);
+    expect(partWarnings(withPart("over", { style: "own", colors: { bg: "#FF4500", text: "#FFFFFF" } }), "colors")).toHaveLength(1);
+    expect(() => themeToCss({ ...ceva.tokens, parts: { header: { style: "own", colors: { bg: "red;}body{display:none" } } } })).toThrow();
   });
 });

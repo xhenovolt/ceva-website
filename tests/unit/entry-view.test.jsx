@@ -34,7 +34,7 @@ describe.each(Object.keys(COLLECTIONS))("%s", (type) => {
   });
   it("draws while still empty, and shows no private files", () => {
     expect(() => listed(type, parseEntry(type))).not.toThrow();
-    expect(listed(type, full(type), {}, new Map())).not.toMatch(/\/media\//);
+    expect(listed(type, full(type), {}, new Map())).not.toMatch(/\/media\/(?!cover\/)/);
   });
 });
 

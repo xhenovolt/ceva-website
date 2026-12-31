@@ -8,6 +8,8 @@ export const richText = (label, o = {}) => ({ kind: "richText", label, max: 50_0
 export const link = (label, o = {}) => ({ kind: "link", label, max: 500, initial: "", ...o });
 export const image = (label, o = {}) => ({ kind: "image", label, initial: null, ...o });
 export const file = (label, o = {}) => ({ kind: "file", label, initial: null, ...o });
+/** A video kept in the library. */
+export const video = (label, o = {}) => ({ kind: "video", label, initial: null, ...o });
 /** `options` maps each stored value to the words staff see. The first one is the default. */
 export const choice = (label, options, o = {}) => ({ kind: "choice", label, options, initial: Object.keys(options)[0], ...o });
 export const toggle = (label, o = {}) => ({ kind: "toggle", label, initial: false, ...o });
@@ -24,6 +26,14 @@ export const shared = (label, o = {}) => ({ kind: "shared", label, initial: null
 
 /** Points to a form, which is edited under Forms. */
 export const formRef = (label, o = {}) => ({ kind: "form", label, initial: null, ...o });
+
+/** What turns a picture into a video. Put these next to a field called `picture`, which is then shown first. */
+export const moving = {
+  video: video("Video from the library, instead of the picture"),
+  videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
+};
+/** Marks a picture that is needed unless there is a video. */
+export const visual = { required: true, orVideo: true };
 
 /** Starting values for a set of fields. */
 export function initialValues(fields) {
@@ -51,14 +61,3 @@ export function safeHref(value) {
   return /^(https:\/\/[^\s/]+\.[^\s]+|mailto:[^\s@]+@[^\s@]+|tel:\+?[\d-]+|\/(?![/\\])[^\s\\]*|#[\w-]+)$/i.test(href) ? href : null;
 }
 
-/** Reads a YouTube or Vimeo address and returns a privacy-friendly player address. */
-export function videoEmbed(value) {
-  let url;
-  try { url = new URL(value); } catch { return null; }
-  const host = url.hostname.replace(/^(www|m)\./, "");
-  const youtube = host === "youtu.be" ? url.pathname.slice(1)
-    : host === "youtube.com" ? url.searchParams.get("v") ?? url.pathname.match(/^\/(?:embed|shorts|live)\/([\w-]+)/)?.[1] : null;
-  if (youtube && /^[\w-]{11}$/.test(youtube)) return `https://www.youtube-nocookie.com/embed/${youtube}`;
-  const vimeo = host === "vimeo.com" && url.pathname.match(/^\/(\d+)/)?.[1];
-  return vimeo ? `https://player.vimeo.com/video/${vimeo}?dnt=1` : null;
-}

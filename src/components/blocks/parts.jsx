@@ -35,14 +35,16 @@ export function Picture({ media, ratio, sizes = "100vw", priority = false, decor
     // eslint-disable-next-line @next/next/no-img-element -- sizes and crops come from our own media route
     <img
       src={url(widths.at(-1) > 960 ? 960 : widths.at(-1))}
-      srcSet={widths.map((w) => `${url(w)} ${w}w`).join(", ")}
-      sizes={sizes}
+      srcSet={media.linked ? undefined : widths.map((w) => `${url(w)} ${w}w`).join(", ")}
+      sizes={media.linked ? undefined : sizes}
       width={960}
       height={Math.round(960 / (crop ?? natural))}
       alt={decorative ? "" : media.alt}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : undefined}
       className={className}
+      // A photo on another website cannot be cut to size, so the browser does it.
+      style={media.linked && crop ? { aspectRatio: crop, objectFit: "cover" } : undefined}
     />
   );
 }

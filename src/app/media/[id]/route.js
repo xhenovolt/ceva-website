@@ -1,7 +1,7 @@
 import { requireStaff } from "@/lib/auth/staff";
 import { makeVariant } from "@/lib/media/process";
-import { isPublic, RATIOS, WIDTHS } from "@/lib/media/rules";
-import { readFile } from "@/lib/media/store";
+import { isLinked, isPublic, isVideo, RATIOS, WIDTHS } from "@/lib/media/rules";
+import { openLink, readFile } from "@/lib/media/store";
 import { prisma } from "@/lib/prisma";
 
 const OTHER = { png: "image/png", jpg: "image/jpeg" };
@@ -23,6 +23,15 @@ export async function GET(request, { params }) {
   if (!media) return notFound();
   const open = isPublic(media);
   if (!open && !(await isStaff())) return notFound();
+
+  if (isVideo(media)) {
+    // The link outlives this answer in the browser, so a video never stops halfway. Withdrawn consent takes effect within two hours.
+    return new Response(null, { status: 302, headers: { Location: await openLink(media.storageKey, 7200), "Cache-Control": open ? "public, max-age=600" : "private, no-store" } });
+  }
+
+  if (isLinked(media)) {
+    return new Response(null, { status: 302, headers: { Location: media.storageKey, "Referrer-Policy": "no-referrer", "Cache-Control": open ? "public, max-age=3600" : "private, no-store" } });
+  }
 
   const query = new URL(request.url).searchParams;
   const width = Number(query.get("w") ?? 1280);

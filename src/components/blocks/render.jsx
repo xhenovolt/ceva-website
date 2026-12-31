@@ -10,7 +10,7 @@ function resolve(values, fields, parts) {
   const out = { ...values };
   for (const [name, f] of Object.entries(fields)) {
     const value = values[name];
-    if (f.kind === "image" || f.kind === "file") out[name] = (value && media.get(value.id)) ?? null;
+    if (f.kind === "image" || f.kind === "file" || f.kind === "video") out[name] = (value && media.get(value.id)) ?? null;
     if (f.kind === "list") out[name] = value.map((item) => resolve(item, f.fields, parts));
     if (f.kind === "form") out[name] = (value && forms?.get(value.id)) ?? null;
     if (f.kind === "shared") {

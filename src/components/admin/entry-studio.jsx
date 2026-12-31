@@ -8,10 +8,12 @@ import { buttonClass, inputClass } from "./styles";
 import { MediaField } from "./media-field";
 import { PicturesField } from "./pictures-field";
 import { RichTextBox } from "./rich-text-box";
+import { VideoLink } from "./video-link";
 import { useAutosave } from "./use-autosave";
 
 function Control({ id, f, value, onChange, describedBy }) {
   const box = { id, value, "aria-describedby": describedBy, className: inputClass, suppressHydrationWarning: true, onChange: (e) => onChange(e.target.value) };
+  if (f.video) return <VideoLink id={id} value={value} onChange={onChange} describedBy={describedBy} />;
   switch (f.kind) {
     case "richText": return <RichTextBox id={id} label={f.label} describedBy={describedBy} value={value} onChange={onChange} />;
     case "longText": return <textarea {...box} rows={3} maxLength={f.max} />;
@@ -56,11 +58,11 @@ export function EntryStudio({ entry, mayPublish }) {
             const set = (value) => edit((now) => ({ ...now, data: { ...now.data, [name]: value } }));
             const help = f.help && <p id={`${name}-help`} className="text-sm text-dim">{f.help}</p>;
             if (f.kind === "list") return <PicturesField key={name} f={f} value={draft.data[name]} onChange={set} />;
-            if (f.kind === "image" || f.kind === "file") return <div key={name}><MediaField kind={f.kind} label={f.required ? `${f.label} (needed)` : f.label} value={draft.data[name]} onChange={set} />{help}</div>;
+            if (f.kind === "image" || f.kind === "video" || f.kind === "file") return <div key={name}><MediaField kind={f.kind} label={f.required && !f.orVideo ? `${f.label} (needed)` : f.label} value={draft.data[name]} onChange={set} />{help}</div>;
             const Label = f.kind === "richText" ? "p" : "label";
             return (
               <div key={name}>
-                <Label htmlFor={f.kind === "richText" ? undefined : name} className="font-semibold">{f.label}{f.required && <span className="font-normal"> (needed)</span>}</Label>
+                <Label htmlFor={f.kind === "richText" ? undefined : name} className="font-semibold">{f.label}{f.required && <span className="font-normal">{f.orVideo ? " (this or a video)" : " (needed)"}</span>}</Label>
                 {help}
                 <Control id={name} f={f} value={draft.data[name]} onChange={set} describedBy={f.help && `${name}-help`} />
               </div>

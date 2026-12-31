@@ -6,6 +6,7 @@ import { runStaffAction } from "@/lib/admin/action";
 import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/errors";
 import { CONSENT_CHOICES, CONSENT_LABELS, toChoice } from "@/lib/media/rules";
+import { addPhotoLink, openShortVideo } from "@/lib/media/links";
 import { findUses } from "@/lib/media/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -21,6 +22,19 @@ const detailsSchema = z.object({
   focalY: z.coerce.number().min(0).max(1),
   consent: z.enum(Object.keys(CONSENT_LABELS)).optional(),
 });
+
+const edge = z.number().int().min(1).max(30_000).nullable().catch(null);
+const address = z.string().trim().min(1, "Paste an address first.").max(2000, "This address is too long.");
+
+/** Adds a photo from its address on the internet. */
+export async function linkPhoto(input) {
+  return runStaffAction("media.upload", z.object({ address, width: edge, height: edge }), input, async (data, staff) => ({ file: toChoice(await addPhotoLink(data, staff.id)) }));
+}
+
+/** Finds the real address behind a short one from the TikTok or Facebook app. */
+export async function findShortVideo(input) {
+  return runStaffAction("media.upload", z.object({ address }), input, async (data) => ({ address: await openShortVideo(data.address) }));
+}
 
 /** Changes one file, and records who decided about consent. */
 async function changeMedia(tx, mediaId, { consent, ...input }, staff) {

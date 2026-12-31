@@ -1,10 +1,10 @@
-import { autoplay, choice, link, text, videoEmbed } from "@/lib/blocks/fields";
+import { autoplay, choice, link, text } from "@/lib/blocks/fields";
 import { COLLECTIONS } from "@/lib/collections";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
 import { Numbers, Questions, Testimonials } from "./lists";
 import { Button, Hint, Picture, Title } from "./parts";
-import { VideoPlayer } from "./video-player";
+import { Visual } from "./visual";
 
 /** Kinds that look the same as a block of their own. The others are drawn as cards. */
 const AS_BLOCK = {
@@ -22,10 +22,8 @@ const AS_BLOCK = {
 };
 
 function CardTop({ type, item }) {
-  const picture = item.picture && <Picture media={item.picture} ratio={type === "partner" ? undefined : type === "team" ? "1x1" : type === "video" ? "16x9" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />;
-  if (type !== "video") return picture;
-  const src = videoEmbed(item.url);
-  return src && <VideoPlayer src={src} url={item.url} title={item.title}>{picture}</VideoPlayer>;
+  if (type === "video") return <Visual of={{ picture: item.picture, video: item.video, videoUrl: item.url }} title={item.title} ratio="16x9" sizes="(min-width: 48rem) 24rem, 100vw" />;
+  return item.picture && <Picture media={item.picture} ratio={type === "partner" ? undefined : type === "team" ? "1x1" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />;
 }
 
 const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });

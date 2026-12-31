@@ -5,7 +5,7 @@ import sharp from "sharp";
 import { getTheme } from "@/lib/design";
 import { findLive } from "@/lib/live";
 import { makeVariant } from "@/lib/media/process";
-import { isPublic } from "@/lib/media/rules";
+import { isLinked, isPublic } from "@/lib/media/rules";
 import { readFile as readStored } from "@/lib/media/store";
 import { prisma } from "@/lib/prisma";
 import { cardLine, cardName, NAME } from "@/lib/sharing";
@@ -18,7 +18,7 @@ const inline = (png) => `data:image/png;base64,${png.toString("base64")}`;
 async function portrait(page) {
   const id = page.type === "team" && page.data.picture?.id;
   const media = id && (await prisma.media.findUnique({ where: { id } }));
-  if (!media || !isPublic(media)) return null;
+  if (!media || isLinked(media) || !isPublic(media)) return null;
   return inline(await makeVariant(await readStored(media.storageKey), media, { width: 640, ratio: 1, format: "png" }));
 }
 

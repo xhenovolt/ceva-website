@@ -5,6 +5,7 @@ import { Children, useEffect, useRef, useState } from "react";
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
+ * Starting a video with sound stops the automatic movement.
  * A row of slides that swipes and scrolls natively, so it works before any script
  * loads. Buttons, dots and optional automatic movement are added on top.
  * @param {{ label: string, seconds?: number, variant?: string }} props `seconds` 0 means it never moves by itself
@@ -60,6 +61,8 @@ export function Carousel({ label, seconds = 0, variant = "cards", children }) {
       role="group" aria-roledescription="carousel" aria-label={label} className={`b-carousel b-carousel-${variant}`}
       onMouseEnter={() => setResting(true)} onMouseLeave={() => setResting(false)}
       onFocus={() => setResting(true)} onBlur={() => setResting(false)}
+      onClickCapture={(event) => { if (event.target.closest(".b-player-start")) setPlaying(false); }}
+      onPlayCapture={(event) => { if (!event.target.muted) setPlaying(false); }}
     >
       <ul ref={track} className="b-track" tabIndex={moves ? 0 : undefined} aria-label={moves ? `${label}, scroll sideways` : undefined}>
         {slides.map((slide, i) => <li key={i} aria-label={`${i + 1} of ${count}`}>{slide}</li>)}

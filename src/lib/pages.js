@@ -4,7 +4,7 @@ import { audit } from "./audit";
 import { formIds, mediaIds, parsePage, publishProblems, sharedIds } from "./blocks/data";
 import { readEntryPath } from "./collections";
 import { UserError } from "./errors";
-import { isPublic } from "./media/rules";
+import { isPublic, isLinked } from "./media/rules";
 import { leadOldAddress } from "./old-addresses";
 import { prisma } from "./prisma";
 import { keepBeforeEditing, keepVersion as addVersion } from "./versions";
@@ -40,7 +40,7 @@ const keepVersion = (tx, page, staffId, label) =>
 export async function loadMedia(ids, { publicOnly }) {
   const files = await prisma.media.findMany({ where: { id: { in: ids }, deletedAt: null } });
   return new Map(files.filter((m) => !publicOnly || isPublic(m)).map((m) => [m.id, {
-    id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, v: m.updatedAt.getTime(),
+    id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, v: m.updatedAt.getTime(), linked: isLinked(m),
   }]));
 }
 

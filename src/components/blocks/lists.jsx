@@ -1,8 +1,11 @@
-import { autoplay, choice, file, image, link, list, longText, text } from "@/lib/blocks/fields";
+import { autoplay, choice, file, image, link, list, longText, moving, text, visual } from "@/lib/blocks/fields";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
 import { Icon, ICON_CHOICES } from "./icons";
 import { Button, Heading, Hint, Picture, Title } from "./parts";
+import { hasVisual, Visual } from "./visual";
+
+const words = choice("Where the words go", { below: "Below the picture", over: "On top of the picture" });
 
 const heading = text("Heading");
 const ICONS = new Set(Object.keys(ICON_CHOICES).slice(1));
@@ -13,16 +16,17 @@ export const Cards = {
   fields: {
     heading,
     layout: choice("Layout", { grid: "Side by side", carousel: "Carousel", rows: "One per row", lifted: "Side by side, over the opening carousel" }),
+    words,
     seconds: autoplay,
     items: list("Cards", {
-      title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), icon: choice("Icon", ICON_CHOICES), picture: image("Picture"),
+      title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), icon: choice("Icon", ICON_CHOICES), picture: image("Picture"), ...moving,
       linkLabel: text("Link words", { max: 60 }), href: link("Link"),
     }, { required: true, max: 12 }),
   },
-  render: ({ heading: title, layout, seconds, items, puck }) => {
+  render: ({ heading: title, layout, words: place, seconds, items, puck }) => {
     const cards = items.map((item, i) => (
-          <article key={i} className={`b-card${ICONS.has(item.icon) ? " b-card-icon" : ""}`}>
-            {item.picture && <Picture media={item.picture} ratio="4x3" sizes="(min-width: 48rem) 24rem, 100vw" />}
+          <article key={i} className={`b-card${ICONS.has(item.icon) ? " b-card-icon" : ""}${place === "over" && hasVisual(item) ? " b-card-over" : ""}`}>
+            {hasVisual(item) && <Visual of={item} title={item.title} ratio={place === "over" ? "3x4" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />}
             <div>
               {ICONS.has(item.icon) && <span className="b-icon"><Icon name={item.icon} size={28} /></span>}
               <Heading as="h3" puck={puck} hint="Card title">{item.title}</Heading>
@@ -113,13 +117,14 @@ export const Gallery = {
   fields: {
     heading,
     layout: choice("Layout", { carousel: "Carousel", grid: "Grid" }),
+    words,
     seconds: autoplay,
-    items: list("Pictures", { picture: image("Picture", { required: true }), caption: text("Caption", { max: 200 }) }, { required: true, max: 40 }),
+    items: list("Pictures and videos", { picture: image("Picture", visual), ...moving, caption: text("Caption", { max: 200 }) }, { required: true, max: 40 }),
   },
-  render: ({ heading: title, layout, seconds, items, puck }) => {
-    const pictures = items.filter((item) => item.picture || puck?.isEditing).map((item, i) => (
-            <figure key={i}>
-              <Picture media={item.picture} ratio="4x3" puck={puck} sizes="(min-width: 48rem) 24rem, 80vw" />
+  render: ({ heading: title, layout, words: place, seconds, items, puck }) => {
+    const pictures = items.filter((item) => hasVisual(item) || puck?.isEditing).map((item, i) => (
+            <figure key={i} className={place === "over" ? "b-figure-over" : undefined}>
+              <Visual of={item} title={item.caption} ratio="4x3" puck={puck} sizes="(min-width: 48rem) 24rem, 80vw" />
               {item.caption && <figcaption>{item.caption}</figcaption>}
             </figure>
     ));
@@ -143,7 +148,7 @@ export const Testimonials = {
     seconds: autoplay,
     items: list("Testimonials", {
       quote: longText("Their words", { required: true, max: 700 }),
-      name: text("Name", { required: true, max: 80 }), role: text("About them", { max: 120 }), picture: image("Picture"),
+      name: text("Name", { required: true, max: 80 }), role: text("About them", { max: 120 }), picture: image("Picture"), ...moving,
     }, { required: true }),
   },
   render: ({ heading: title, seconds, items, puck }) => (
@@ -153,6 +158,7 @@ export const Testimonials = {
       <Carousel label={title || "Testimonials"} seconds={puck?.isEditing ? 0 : Number(seconds)} variant="quotes">
         {items.map((item, i) => (
           <figure key={i} className="b-testimonial">
+            {(item.video || item.videoUrl) && <Visual of={{ ...item, picture: null }} title={`${item.name}, in their own words`} />}
             <blockquote>{item.quote}</blockquote>
             <figcaption>
               {item.picture && <Picture media={item.picture} ratio="1x1" sizes="4rem" />}

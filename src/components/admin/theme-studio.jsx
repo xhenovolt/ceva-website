@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteLook, publishTheme, saveLook } from "@/app/admin/(editor)/theme/actions";
 import { HUES, NEUTRALS, PALETTES } from "@/lib/palettes";
-import { COLOR_LABELS, contrastWarnings, darkFrom, FONT_LABELS, FONTS, fromPalettes, MIXES, MODES, PRESETS, themeSchema, themeToCss } from "@/lib/theme";
+import { COLOR_LABELS, colorsOfPart, contrastWarnings, darkFrom, FONT_LABELS, FONTS, fromPalettes, MIXES, MODES, PARTS, PART_STYLES, partWarnings, PRESETS, stylesFor, themeSchema, themeToCss } from "@/lib/theme";
 import { attempt, HistoryList, StudioBar, useUnsaved } from "./studio";
 import { inputClass, quietButton } from "./styles";
 
@@ -72,7 +72,7 @@ function Swatches({ colors, names = ["background", "primary", "donate", "accent"
   );
 }
 
-function ColorField({ name, value, onChange }) {
+function ColorField({ label, value, onChange }) {
   const [typed, setTyped] = useState(null);
   const bad = typed !== null && !/^#[0-9a-f]{6}$/i.test(typed);
   function type(text) {
@@ -82,11 +82,40 @@ function ColorField({ name, value, onChange }) {
   }
   return (
     <div className="flex items-center gap-3">
-      <input suppressHydrationWarning type="color" aria-label={COLOR_LABELS[name]} value={value.toLowerCase()} onChange={(e) => { setTyped(null); onChange(e.target.value.toUpperCase()); }} className="h-11 w-12 shrink-0 cursor-pointer rounded border border-edge bg-panel p-1" />
-      <span className="flex-1">{COLOR_LABELS[name]}{bad && <span className="block text-sm text-bad">Use a code like #1060B0</span>}</span>
-      <input suppressHydrationWarning type="text" aria-label={`${COLOR_LABELS[name]}, colour code`} aria-invalid={bad || undefined} value={typed ?? value} onChange={(e) => type(e.target.value)} onBlur={() => setTyped(null)} maxLength={7} spellCheck={false} className="w-24 rounded border border-edge bg-panel px-2 py-2 font-mono text-sm" />
+      <input suppressHydrationWarning type="color" aria-label={label} value={value.toLowerCase()} onChange={(e) => { setTyped(null); onChange(e.target.value.toUpperCase()); }} className="h-11 w-12 shrink-0 cursor-pointer rounded border border-edge bg-panel p-1" />
+      <span className="flex-1">{label}{bad && <span className="block text-sm text-bad">Use a code like #1060B0</span>}</span>
+      <input suppressHydrationWarning type="text" aria-label={`${label}, colour code`} aria-invalid={bad || undefined} value={typed ?? value} onChange={(e) => type(e.target.value)} onBlur={() => setTyped(null)} maxLength={7} spellCheck={false} className="w-24 rounded border border-edge bg-panel px-2 py-2 font-mono text-sm" />
     </div>
   );
+}
+
+/** Colours for the navbar, cards, buttons and so on, one part at a time. */
+function Parts({ tokens, sets, onChange }) {
+  const put = (name, part) => onChange({ parts: { ...tokens.parts, [name]: part } });
+  function choose(name, style) {
+    // "My own colours" starts from what is on the screen now.
+    put(name, style === "follow" ? undefined : style === "own" ? { style, colors: colorsOfPart(tokens, name, "colors"), dark: colorsOfPart(tokens, name, "dark") } : { style });
+  }
+  return Object.entries(PARTS).map(([name, { label, colors }]) => {
+    const part = tokens.parts[name];
+    return (
+      <div key={name} className="space-y-3 border-t border-line pt-4 first:border-0 first:pt-0">
+        <label className="block font-semibold">{label}
+          <select suppressHydrationWarning value={part?.style ?? "follow"} onChange={(e) => choose(name, e.target.value)} className={`${inputClass} font-normal`}>
+            {stylesFor(name).map((style) => <option key={style} value={style}>{PART_STYLES[style]}</option>)}
+          </select>
+        </label>
+        {part?.style === "own" && sets.map(([key, words]) => (
+          <fieldset key={key} className="space-y-2">
+            {sets.length > 1 && <legend className="mb-1 text-sm text-dim">{words}</legend>}
+            {Object.entries(colors).map(([color, what]) => (
+              <ColorField key={color} label={what} value={colorsOfPart(tokens, name, key)[color]} onChange={(value) => put(name, { ...part, [key]: { ...part[key], [color]: value } })} />
+            ))}
+          </fieldset>
+        ))}
+      </div>
+    );
+  });
 }
 
 /** Shows the real website, with the look being edited laid over it. */
@@ -161,7 +190,7 @@ export function ThemeStudio({ work, pages }) {
   const view = tokens.mode === "system" ? chosenView : tokens.mode;
   // Only the colours visitors can see need checking and editing.
   const sets = [["colors", "Light colours", "light"], ["dark", "Dark colours", "dark"]].filter(([, , mode]) => tokens.mode === "system" || tokens.mode === mode);
-  const warnings = sets.flatMap(([key, label]) => contrastWarnings(tokens[key]).map((w) => ({ ...w, label: sets.length > 1 ? `${label}: ${w.label.toLowerCase()}` : w.label })));
+  const warnings = sets.flatMap(([key, label]) => [...contrastWarnings(tokens[key]), ...partWarnings(tokens, key)].map((w) => ({ ...w, label: sets.length > 1 ? `${label}: ${w.label.toLowerCase()}` : w.label })));
 
   async function run(work_) {
     setBusy(true);
@@ -227,9 +256,13 @@ export function ThemeStudio({ work, pages }) {
           {sets.map(([key, label]) => (
             <Group key={key} title={label}>
               {key === "dark" && <button type="button" className={quietButton} onClick={() => change({ dark: darkFrom(tokens.colors) })}>Make these from the light colours</button>}
-              {Object.keys(COLOR_LABELS).map((name) => <ColorField key={name} name={name} value={tokens[key][name]} onChange={(value) => change({ [key]: { ...tokens[key], [name]: value } })} />)}
+              {Object.keys(COLOR_LABELS).map((name) => <ColorField key={name} label={COLOR_LABELS[name]} value={tokens[key][name]} onChange={(value) => change({ [key]: { ...tokens[key], [name]: value } })} />)}
             </Group>
           ))}
+          <Group title="Navbar, buttons and other parts" open>
+            <p className="text-sm text-dim">Each part can keep its usual colours, use one of the theme’s colours, or have its own.</p>
+            <Parts tokens={tokens} sets={sets} onChange={change} />
+          </Group>
           <Group title="Fonts and text">
             {[["headingFont", "Headings"], ["bodyFont", "Text"]].map(([key, label]) => (
               <fieldset key={key}>

@@ -6,6 +6,9 @@ const nameOf = (values) => NAMES.map((key) => values[key]).find((v) => typeof v 
 /** The setting inside a list that holds a picture, such as the picture of each card. */
 const pictureIn = (f) => Object.keys(f.fields).find((name) => f.fields[name].kind === "image");
 
+/** The library video that is shown instead of a picture, or can be. */
+const filmBeside = (fields, values, at) => (fields.video?.kind === "video" ? { film: { path: [...at, "video"], value: values.video, address: fields.videoUrl && { path: [...at, "videoUrl"], value: values.videoUrl } } } : {});
+
 /**
  * The sections of a page in order, each with every place that holds or can hold a picture.
  * `path` leads to the place inside `content`. `more` is set where any number of pictures can be added.
@@ -17,13 +20,13 @@ export function picturePlaces(content, base = []) {
     const section = { id: props.id, type, label, index: base.length ? null : i, heading: nameOf(props), hidden: props.look.hidden, spots: [], more: null };
     const inside = [];
     for (const [name, f] of Object.entries(fields)) {
-      if (f.kind === "image") section.spots.push({ path: [...at, name], label: f.label, value: props[name], keep: Boolean(f.required) });
+      if (f.kind === "image") section.spots.push({ path: [...at, name], label: f.label, value: props[name], keep: Boolean(f.required), ...filmBeside(fields, props, at) });
       if (f.kind === "slot") inside.push(...picturePlaces(props[name], [...at, name]));
       const key = f.kind === "list" && pictureIn(f);
       if (!key) continue;
       const whole = Boolean(f.fields[key].required);
       section.heading ||= nameOf(props[name][0] ?? {});
-      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole }));
+      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole, ...filmBeside(f.fields, item, [...at, name, n]) }));
       if (whole) section.more = { path: [...at, name], key, room: f.max - props[name].length };
     }
     return [section, ...inside];
@@ -36,9 +39,18 @@ function change(node, [step, ...rest], update) {
   return next;
 }
 
+/** Puts the address of a video in the place of a picture, or takes it out. */
+export const setFilmAddress = (content, { film }, address) => change(content, film.address.path, () => address);
+
+/** Puts a video in the place of a picture, or takes it out. A gallery entry with nothing left goes as a whole. */
+export function setFilm(content, { path, whole, value, film }, video) {
+  if (!video && whole && !value && !film.address?.value) return setPicture(content, { path, whole }, null);
+  return change(content, film.path, () => video);
+}
+
 /** Puts a picture in a place, or takes it out. In a gallery the whole entry goes, so no empty frame is left. */
-export function setPicture(content, { path, whole }, picture) {
-  if (picture || !whole) return change(content, path, () => picture);
+export function setPicture(content, { path, whole, film }, picture) {
+  if (picture || !whole || film?.value || film?.address?.value) return change(content, path, () => picture);
   return change(content, path.slice(0, -2), (items) => items.filter((_, n) => n !== path.at(-2)));
 }
 
@@ -58,6 +70,11 @@ const entry = (type, name, key) => (picture) => ({ ...initialValues(BLOCKS[type]
 /** Adds pictures at the end of a gallery. */
 export function addPictures(content, { path, key, room }, pictures) {
   return change(content, path, (items) => [...items, ...pictures.slice(0, room).map(entry("Gallery", "items", key))]);
+}
+
+/** Adds one video at the end of a gallery. */
+export function addFilm(content, { path }, video) {
+  return change(content, path, (items) => [...items, entry("Gallery", "items", "video")(video)]);
 }
 
 /** Adds a new section of pictures so that it becomes number `index` on the page. */

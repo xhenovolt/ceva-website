@@ -170,7 +170,11 @@ export function valueProblems(values, fields, media) {
   return [...problems];
 }
 
+/** Marks a gap in a draft. Words with it can never go live. */
+const GAP = /needs content from ceva/i;
+
 function checkValue(value, f, say, { media, sections, forms }) {
+  if (typeof value === "string" && GAP.test(value)) say(`${f.label} still says “Needs content from CEVA”. Fill in or remove that part.`);
   if (f.must && value !== f.must.value) say(f.must.message);
   if (f.required && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
     say(`${f.label} is empty.`);

@@ -8,6 +8,8 @@
 4. **Photo consent.** Do you hold consent from a parent or guardian for the photos of children? 10 photos are held back.
 5. **Mission and vision.** The home page and the profile have different wording. Which is current?
 6. **Legal status.** Is CEVA a community-based organisation, or a company limited by guarantee?
+7. **Privacy page.** How long are messages kept? Who answers privacy questions? How are records of home visits kept, and who sees them? Is CEVA registered with the Personal Data Protection Office, as the 2019 Act expects? Are you content that website messages are stored in the United States? Someone who knows Ugandan law should review the page.
+8. **Child safeguarding page.** Does the board agree to the rules and promises in the draft? Who is the safeguarding person, on which number, and who is the second person to call? How are staff and volunteers checked and trained?
 
 ## Missing content
 
@@ -22,4 +24,3 @@
 - Partners who agree to be named. The profile mentions World Vision, TASO, MUCOBAD and the Global Fund.
 - Annual reports or accounts, volunteer roles, news and events.
 - Better photographs: at least 2000 px wide, landscape, with consent.
-- Review of the privacy policy and the child safeguarding policy.

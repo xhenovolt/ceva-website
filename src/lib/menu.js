@@ -54,6 +54,7 @@ export const DEFAULT_MENUS = {
     items: [
       { label: "Explore", items: [to("About", "/about"), to("What we do", "/what-we-do"), to("Results and stories", "/success"), to("Contact", "/contact"), to("Get involved", "/get-started")] },
       { label: "Our work", items: WORK },
+      { label: "Your safety", items: [to("Child safeguarding", "/child-safeguarding"), to("Privacy", "/privacy")] },
     ],
   },
 };

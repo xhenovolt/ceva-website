@@ -20,6 +20,7 @@
 - Donations: bank and PayPal details that only a Super Admin can change, with their password. Nothing shows until someone confirms checking it. A "Ways to give" block, a log of every change, and a warning on Super Admins' dashboards for a week.
 - Admin redesign: grouped side menu with icons, top bar, light, dark or device colours, a dashboard with real counts and messages per week, and cards, badges and tabs on every screen.
 - Every old `.html` address leads to its new page. `sitemap.xml`, `robots.txt` and canonical addresses for search engines.
+- Privacy and child safeguarding pages, written as drafts for CEVA and a lawyer to check. Footer links to them appear once they are live.
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 

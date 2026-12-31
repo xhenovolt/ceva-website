@@ -68,3 +68,5 @@
 | 64 | An old address leads to the first live page in its list, and only the intended page gets a permanent redirect | Donate and Gallery are still drafts. Browsers and Google remember a permanent redirect, so a stand-in must be temporary |
 | 65 | The old profile PDF's address leads to About for now | The file names an unconfirmed phone number and address, a second email address, and partners who have not agreed to be named |
 | 66 | Search engines get the production domain that Vercel reports | It follows when cevacdo.org moves, with no new setting to keep |
+| 67 | Privacy and child safeguarding are drafts, with each gap marked in the text | They describe what the website really does; the promises are CEVA's to agree, after a legal review |
+| 68 | A page, shared section or entry whose words include "Needs content from CEVA" cannot be published | Unfinished text never reaches visitors by accident |

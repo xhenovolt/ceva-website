@@ -84,6 +84,7 @@ describe("publishing checks", () => {
     const hidden = block("RichText", { look: { hidden: true } });
     expect(publishProblems(page(hero(), hidden), new Map())).toEqual([]);
     expect(publishProblems(page(hidden), new Map())).toEqual(["Add at least one section."]);
+    expect(publishProblems(page(hero({ intro: "[Needs content from CEVA: a date]" })), new Map()).join()).toMatch(/still says/);
   });
 });
 

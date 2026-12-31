@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth/client";
-import { buttonClass, Field, Notice } from "./fields";
+import { Field, Notice } from "./fields";
+import { buttonClass } from "./styles";
 
 const OFFLINE = "We could not reach the login service. Check your connection and try again.";
 

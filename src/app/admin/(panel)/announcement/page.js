@@ -1,4 +1,5 @@
-import { ActionForm, Field, inputClass } from "@/components/admin/fields";
+import { ActionForm, Field } from "@/components/admin/fields";
+import { inputClass } from "@/components/admin/styles";
 import { requirePageStaff } from "@/lib/admin/page";
 import { TONES, toBox } from "@/lib/brand";
 import { prisma } from "@/lib/prisma";

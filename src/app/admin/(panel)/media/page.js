@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ActionForm, buttonClass, Field, inputClass } from "@/components/admin/fields";
+import { ActionForm, Field } from "@/components/admin/fields";
+import { buttonClass, inputClass } from "@/components/admin/styles";
 import { Uploader } from "@/components/admin/uploader";
 import { requirePageStaff } from "@/lib/admin/page";
 import { mediaUrl, whyPrivate } from "@/lib/media/rules";

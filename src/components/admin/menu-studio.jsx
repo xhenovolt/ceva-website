@@ -5,8 +5,8 @@ import { publishMenu } from "@/app/admin/(editor)/menus/actions";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
 import { DEFAULT_MENUS, linkToPages, resolveMenus } from "@/lib/menu";
-import { inputClass } from "./fields";
-import { attempt, HistoryList, quietButton, StudioBar, useUnsaved } from "./studio";
+import { attempt, HistoryList, StudioBar, useUnsaved } from "./studio";
+import { inputClass, quietButton } from "./styles";
 
 const TABS = { header: "Main menu", footer: "Footer" };
 const small = `${quietButton} min-w-11 text-sm`;

@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { changeMessage } from "@/app/admin/(panel)/inbox/actions";
 import { Notice } from "./fields";
-import { quietButton } from "./studio";
+import { quietButton } from "./styles";
 
 export function MessageActions({ id, buttons, mayErase }) {
   const [state, action, pending] = useActionState(changeMessage, null);

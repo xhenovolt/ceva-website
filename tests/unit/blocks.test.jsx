@@ -2,11 +2,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { BLOCKS } from "@/components/blocks";
 import { Blocks } from "@/components/blocks/render";
+import { toCard } from "@/lib/collections";
 import { safeHref, videoEmbed } from "@/lib/blocks/fields";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
-const { mediaIds, parsePage, publishProblems } = await import("@/lib/blocks/data");
+const { entryTypes, mediaIds, parsePage, publishProblems } = await import("@/lib/blocks/data");
 
 const block = (type, props = {}) => ({ type, props: { id: `${type}-${JSON.stringify(props).length}`, ...props } });
 const page = (...content) => parsePage({ content });
@@ -31,6 +32,26 @@ describe("page data", () => {
     const out = html(page(block("RichText", { body })));
     expect(out).not.toMatch(/script|onclick|onerror|<img/);
     expect(out).toContain('href="https://x.org/"');
+  });
+});
+
+describe("lists of entries", () => {
+  const lists = { now: "2027-01-10T12:00", lists: { event: [
+    toCard("event", { slug: "old", title: "Old", data: { starts: "2027-01-01T09:00", place: "Iganga" } }),
+    toCard("event", { slug: "later", title: "Later", data: { starts: "2027-03-01T09:00", place: "Iganga" } }),
+    toCard("event", { slug: "now", title: "Now", data: { starts: "2027-01-09T09:00", ends: "2027-01-11T09:00", place: "Iganga", picture: { id: "gone" } } }),
+  ] } };
+  const draw = (props) => { const data = page(block("Entries", { type: "event", ...props })); return renderToStaticMarkup(<Blocks content={data.content} media={new Map()} entries={lists} />); };
+  it("shows the right events in order, and never a private picture", () => {
+    const out = draw();
+    expect(out).not.toMatch(/Old|<img/);
+    expect(out.indexOf("/events/now")).toBeLessThan(out.indexOf("/events/later"));
+    expect(draw({ which: "past" })).toMatch(/Old/);
+    expect(draw({ which: "past" })).not.toMatch(/Later/);
+    expect(draw({ type: "news" })).toMatch(/Nothing here just now/);
+  });
+  it("finds which kinds a page needs, also inside columns", () => {
+    expect(entryTypes(page(block("Columns", { first: [block("Entries", { type: "story" })] })).content)).toEqual(["story"]);
   });
 });
 

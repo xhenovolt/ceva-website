@@ -3,15 +3,17 @@
 import "@puckeditor/core/puck.css";
 import "@/components/blocks/blocks.css";
 import { Puck } from "@puckeditor/core";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useContext, useRef } from "react";
 import { publishNow, saveDraft } from "@/app/admin/(panel)/pages/actions";
 import { publishSection, saveSectionDraft } from "@/app/admin/(panel)/sections/actions";
 import { BLOCKS, CATEGORIES } from "@/components/blocks";
 import { Hint, Section } from "@/components/blocks/parts";
 import { Blocks } from "@/components/blocks/render";
 import { initialValues } from "@/lib/blocks/fields";
-import { buttonClass, inputClass } from "./fields";
+import { pickEntries } from "@/lib/collections";
+import { buttonClass, inputClass } from "./styles";
 import { MediaField } from "./media-field";
+import { useAutosave } from "./use-autosave";
 
 const WITH_SLOTS = Object.keys(BLOCKS).filter((type) => BLOCKS[type].topLevel || Object.values(BLOCKS[type].fields).some((f) => f.kind === "slot"));
 const RICH_TEXT = { heading: { levels: [3, 4] }, code: false, codeBlock: false, horizontalRule: false, strike: false, underline: false, textAlign: false };
@@ -52,12 +54,18 @@ function FormPreview({ form, ...props }) {
   return <Block {...props} form={found?.form ?? null} />;
 }
 
+function EntriesPreview(props) {
+  const { entries, media } = useContext(SharedContext);
+  const Block = BLOCKS.Entries.render;
+  return <Block {...props} items={pickEntries(props, entries, media)} />;
+}
+
 function SharedPreview({ section, look, puck }) {
-  const { sections, forms, media } = useContext(SharedContext);
+  const { sections, forms, entries, media } = useContext(SharedContext);
   const found = sections.find((s) => s.id === section?.id);
   return (
     <div className={look.hidden ? "b-is-hidden" : undefined}>
-      {found?.content.length ? <Blocks content={found.content} media={media} forms={new Map(forms.map((f) => [f.id, f.form]))} nested />
+      {found?.content.length ? <Blocks content={found.content} media={media} forms={new Map(forms.map((f) => [f.id, f.form]))} entries={entries} nested />
         : <p className="b-section"><Hint puck={puck}>{!section ? "Choose a shared section" : found ? `“${found.name}” is still empty` : "This shared section was removed"}</Hint></p>}
     </div>
   );
@@ -89,6 +97,9 @@ function toField(f) {
 
 const toFields = (fields) => Object.fromEntries(Object.entries(fields).map(([name, f]) => [name, toField(f)]));
 
+/** Blocks that show something kept elsewhere. */
+const LIVE = { Form: FormPreview, Entries: EntriesPreview };
+
 const configFor = (allowed) => ({
   root: { fields: {}, render: ({ children }) => <div className="site">{children}</div> },
   categories: Object.fromEntries(Object.entries(CATEGORIES).map(([key, title]) => [
@@ -96,7 +107,7 @@ const configFor = (allowed) => ({
   ])),
   components: Object.fromEntries(allowed.map((type) => {
     const block = BLOCKS[type];
-    const Block = type === "Form" ? FormPreview : block.render;
+    const Block = LIVE[type] ?? block.render;
     return [type, {
       label: block.label, fields: toFields(block.fields), defaultProps: block.initial,
       render: block.topLevel ? SharedPreview : (props) => <Section look={props.look} puck={props.puck}><Block {...props} /></Section>,
@@ -134,68 +145,23 @@ const overrides = { headerActions: Actions };
 /** The visual editor. Saves the draft by itself shortly after each change. */
 export function PageEditor({ page, mayPublish, kind = "page", shared }) {
   const actions = KINDS[kind];
-  const [status, setStatus] = useState({ text: "All changes saved" });
-  const [publishing, setPublishing] = useState(false);
-  const work = useRef({ base: page.base, latest: page.data, dirty: false, stopped: false, timer: null, running: null });
+  const latest = useRef(page.data.content);
+  const { status, publishing, change, publish } = useAutosave({
+    base: page.base,
+    save: (data, base) => actions.save({ id: page.id, data, base }),
+    publish: () => actions.publish({ id: page.id }),
+  });
 
-  async function flush() {
-    const w = work.current;
-    clearTimeout(w.timer);
-    if (w.running) await w.running;
-    if (!w.dirty || w.stopped) return !w.stopped;
-    w.dirty = false;
-    setStatus({ text: "Saving…" });
-    w.running = actions.save({ id: page.id, data: w.latest, base: w.base }).catch(() => null);
-    const result = await w.running;
-    w.running = null;
-    if (result?.ok) {
-      w.base = result.base;
-      if (!w.dirty) setStatus({ text: result.message });
-      return true;
-    }
-    w.dirty = true;
-    if (result) {
-      // Someone else's version, or data the server refuses: trying again would not help.
-      w.stopped = /Reload/.test(result.message);
-      setStatus({ text: result.message, bad: true });
-    } else {
-      setStatus({ text: "Not saved. Trying again in a few seconds.", bad: true });
-      w.timer = setTimeout(flush, 5000);
-    }
-    return false;
+  function edited(data) {
+    if (JSON.stringify(data.content) === JSON.stringify(latest.current)) return;
+    latest.current = data.content;
+    change(data);
   }
-
-  function change(data) {
-    const w = work.current;
-    if (JSON.stringify(data.content) === JSON.stringify(w.latest.content)) return;
-    w.latest = data;
-    w.dirty = true;
-    if (w.stopped) return;
-    clearTimeout(w.timer);
-    w.timer = setTimeout(flush, 1500);
-  }
-
-  async function publish() {
-    setPublishing(true);
-    if (await flush()) {
-      const result = await actions.publish({ id: page.id }).catch(() => ({ ok: false, message: "Not published. Check your connection and try again." }));
-      if (result.ok) work.current.base = result.base;
-      setStatus({ text: result.message, bad: !result.ok });
-    }
-    setPublishing(false);
-  }
-
-  useEffect(() => {
-    const w = work.current;
-    const warn = (event) => { if (w.dirty || w.running) event.preventDefault(); };
-    window.addEventListener("beforeunload", warn);
-    return () => { window.removeEventListener("beforeunload", warn); clearTimeout(w.timer); };
-  }, []);
 
   return (
     <EditorContext value={{ id: page.id, home: actions.home, status, publish, publishing, mayPublish }}>
       <SharedContext value={shared ?? EMPTY}>
-        <Puck config={CONFIGS[kind]} data={page.data} onChange={change} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />
+        <Puck config={CONFIGS[kind]} data={page.data} onChange={edited} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />
       </SharedContext>
     </EditorContext>
   );

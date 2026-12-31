@@ -5,7 +5,8 @@ import { publishBrand } from "@/app/admin/(editor)/brand/actions";
 import { SiteHeader } from "@/components/site/header";
 import { iconUrl } from "@/lib/media/rules";
 import { MediaField } from "./media-field";
-import { attempt, quietButton, StudioBar, useUnsaved } from "./studio";
+import { attempt, StudioBar, useUnsaved } from "./studio";
+import { quietButton } from "./styles";
 
 const only = ({ logo, icon, showName }) => ({ logo: logo && { id: logo.id }, icon: icon && { id: icon.id }, showName });
 const same = (a, b) => JSON.stringify(only(a)) === JSON.stringify(only(b));

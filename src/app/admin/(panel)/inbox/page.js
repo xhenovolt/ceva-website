@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MessageList } from "@/components/admin/message-list";
-import { buttonClass, inputClass } from "@/components/admin/fields";
+import { buttonClass, inputClass } from "@/components/admin/styles";
 import { requirePageStaff } from "@/lib/admin/page";
 import { VIEWS } from "@/lib/forms/store";
 import { can } from "@/lib/permissions";

@@ -1,0 +1,75 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { publishEntry, saveEntryDraft } from "@/app/admin/(panel)/entries/actions";
+import { COLLECTIONS } from "@/lib/collections";
+import { EntryPreview } from "./entry-preview";
+import { buttonClass, inputClass } from "./styles";
+import { MediaField } from "./media-field";
+import { RichTextBox } from "./rich-text-box";
+import { useAutosave } from "./use-autosave";
+
+function Control({ id, f, value, onChange, describedBy }) {
+  const box = { id, value, "aria-describedby": describedBy, className: inputClass, suppressHydrationWarning: true, onChange: (e) => onChange(e.target.value) };
+  switch (f.kind) {
+    case "richText": return <RichTextBox id={id} label={f.label} describedBy={describedBy} value={value} onChange={onChange} />;
+    case "longText": return <textarea {...box} rows={3} maxLength={f.max} />;
+    case "when": return <input {...box} type={f.time ? "datetime-local" : "date"} />;
+    case "choice": return <select {...box}>{Object.entries(f.options).map(([key, words]) => <option key={key} value={key}>{words}</option>)}</select>;
+    default: return <input {...box} maxLength={f.max} />;
+  }
+}
+
+/** Writes one entry. The draft saves by itself, and visitors see nothing until it is published. */
+export function EntryStudio({ entry, mayPublish }) {
+  const { label, fields, nameLabel = "Title" } = COLLECTIONS[entry.type];
+  const [draft, setDraft] = useState({ title: entry.title, data: entry.data });
+  const { status, publishing, change, publish } = useAutosave({
+    base: entry.base,
+    save: (latest, base) => saveEntryDraft({ id: entry.id, base, ...latest }),
+    publish: () => publishEntry({ id: entry.id }),
+  });
+  // The text box reports changes on its own time, so each one builds on the newest copy.
+  const newest = useRef(draft);
+  function edit(update) {
+    newest.current = update(newest.current);
+    setDraft(newest.current);
+    change(newest.current);
+  }
+  const link = "py-2 text-blue-800 underline";
+  return (
+    <div className="min-h-full">
+      <div className="sticky top-0 z-[70] flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-slate-300 bg-white px-4 py-3">
+        <h1 className="mr-auto text-xl font-bold wrap-anywhere">{draft.title || "No title"}</h1>
+        <span role="status" className={`max-w-lg text-sm ${status.bad ? "font-semibold text-red-800" : ""}`}>{status.text}</span>
+        <a href={`/admin/entries/${entry.id}`} className={link}>Settings and history</a>
+        <a href={`/admin/entries?type=${entry.type}`} className={link}>Leave</a>
+        {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
+      </div>
+      <div className="mx-auto grid max-w-7xl gap-10 p-4 pb-16 md:p-8 lg:grid-cols-2">
+        <section aria-label={label} className="min-w-0 space-y-5">
+          <label className="block font-semibold">{nameLabel}
+            <input suppressHydrationWarning value={draft.title} maxLength={140} onChange={(e) => edit((now) => ({ ...now, title: e.target.value }))} className={`${inputClass} font-normal`} />
+          </label>
+          {Object.entries(fields).map(([name, f]) => {
+            const set = (value) => edit((now) => ({ ...now, data: { ...now.data, [name]: value } }));
+            const help = f.help && <p id={`${name}-help`} className="text-sm text-slate-600">{f.help}</p>;
+            if (f.kind === "image") return <div key={name}><MediaField kind="image" label={f.label} value={draft.data[name]} onChange={set} />{help}</div>;
+            const Label = f.kind === "richText" ? "p" : "label";
+            return (
+              <div key={name}>
+                <Label htmlFor={f.kind === "richText" ? undefined : name} className="font-semibold">{f.label}{f.required && <span className="font-normal"> (needed)</span>}</Label>
+                {help}
+                <Control id={name} f={f} value={draft.data[name]} onChange={set} describedBy={f.help && `${name}-help`} />
+              </div>
+            );
+          })}
+        </section>
+        <section aria-label="Preview" onClickCapture={(event) => { if (event.target.closest("a")) event.preventDefault(); }} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+          <h2 className="mb-2 text-sm font-semibold">Preview</h2>
+          <div className="overflow-y-auto border border-slate-300 lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} picture={draft.data.picture} /></div>
+        </section>
+      </div>
+    </div>
+  );
+}

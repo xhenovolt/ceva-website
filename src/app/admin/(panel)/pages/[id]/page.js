@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ActionForm, Field, inputClass } from "@/components/admin/fields";
+import { ActionForm, Field } from "@/components/admin/fields";
+import { inputClass } from "@/components/admin/styles";
 import { VersionList } from "@/components/admin/version-list";
 import { requirePageStaff } from "@/lib/admin/page";
 import { hasChanges, isLive } from "@/lib/pages";

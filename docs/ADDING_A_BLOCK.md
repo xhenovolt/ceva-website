@@ -22,3 +22,7 @@ Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `
 - If you change the shape of a block already in use, raise `SCHEMA_VERSION` in `src/lib/blocks/data.js` and add an entry to `UPGRADES`.
 
 `npm test` checks that every block draws with nothing filled in.
+
+## Adding a kind of entry
+
+Add it to `COLLECTIONS` in `src/lib/collections.js`. The admin screens, checks, list block and public page follow from there. The extra field kind `when` holds a date, or a date and time. To show facts such as a place under the title, add a line to `FACTS` in `src/components/blocks/entry-view.jsx`.

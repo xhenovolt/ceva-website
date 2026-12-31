@@ -33,6 +33,16 @@ const mediaRef = z.object({
 
 const namedRef = z.object({ id: z.string().min(1).max(60), name: z.string().max(120).catch("") }).nullable().catch(null);
 
+const DAY = /^\d{4}-\d\d-\d\d$/;
+const DAY_TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/;
+
+/** JavaScript reads 31 February as 3 March, so the date must also come back unchanged. */
+function isReal(value, time) {
+  if (!(time ? DAY_TIME : DAY).test(value)) return false;
+  const date = new Date(`${value}${time ? ":00" : "T00:00:00"}Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
 function fieldSchema(f) {
   switch (f.kind) {
     case "text": case "longText": case "link":
@@ -42,6 +52,7 @@ function fieldSchema(f) {
     case "image": case "file": return mediaRef.default(null);
     case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);
+    case "when": return z.string().refine((v) => !v || isReal(v, f.time), `${f.label}: choose a real date${f.time ? " and time" : ""}.`).default("");
     case "toggle": return z.boolean().catch(f.initial);
     case "list": return z.array(objectSchema(f.fields)).max(f.max, `${f.label}: the limit is ${f.max}.`).default([]);
     case "group": return objectSchema(f.fields).prefault({});
@@ -51,7 +62,7 @@ function fieldSchema(f) {
   }
 }
 
-const objectSchema = (fields) =>
+export const objectSchema = (fields) =>
   z.object(Object.fromEntries(Object.entries(fields).map(([name, f]) => [name, fieldSchema(f)])));
 
 const hasSlots = (block) => Object.values(block.fields).some((f) => f.kind === "slot");
@@ -90,18 +101,20 @@ export const parseSection = (input) => parse(sectionSchema, input);
 
 /** Calls `visit(value, field, block)` for every setting on a page, including nested ones. */
 export function walkFields(content, visit, { skipHidden = false } = {}) {
-  const each = (values, fields, block) => {
-    for (const [name, f] of Object.entries(fields)) {
-      const value = values[name];
-      visit(value, f, block);
-      if (f.kind === "group") each(value, f.fields, block);
-      if (f.kind === "list") value.forEach((item) => each(item, f.fields, block));
-      if (f.kind === "slot") walkFields(value, visit, { skipHidden });
-    }
-  };
   for (const item of content) {
     if (skipHidden && item.props.look.hidden) continue;
-    each(item.props, BLOCKS[item.type].fields, BLOCKS[item.type]);
+    const block = BLOCKS[item.type];
+    walkValues(item.props, block.fields, (value, f) => visit(value, f, block), (inner) => walkFields(inner, visit, { skipHidden }));
+  }
+}
+
+function walkValues(values, fields, visit, enterSlot) {
+  for (const [name, f] of Object.entries(fields)) {
+    const value = values[name];
+    visit(value, f);
+    if (f.kind === "group") walkValues(value, f.fields, visit, enterSlot);
+    if (f.kind === "list") value.forEach((item) => walkValues(item, f.fields, visit, enterSlot));
+    if (f.kind === "slot") enterSlot(value);
   }
 }
 
@@ -121,6 +134,13 @@ export const sharedIds = (content) => refIds(content, "shared");
 /** Forms a page shows, not counting those inside shared sections. */
 export const formIds = (content) => refIds(content, "form");
 
+/** Kinds of entry that lists on a page show. */
+export function entryTypes(content) {
+  const types = new Set();
+  walkFields(content, (value, f) => { if (f.entryType) types.add(value); });
+  return [...types];
+}
+
 /**
  * What must be fixed before a page can go live, in plain words.
  * @param {Map<string, object>} media the page's files, straight from the database
@@ -131,27 +151,38 @@ export function publishProblems(data, media, sections = new Map(), forms = new M
   const problems = new Set();
   if (!data.content.some((b) => !b.props.look.hidden)) problems.add("Add at least one section.");
   walkFields(data.content, (value, f, block) => {
-    const say = (message) => problems.add(`${block.label}: ${message}`);
-    if (f.required && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
-      say(`${f.label} is empty.`);
-    }
-    if (f.kind === "link" && value) {
-      if (f.video ? !videoEmbed(value) : !safeHref(value)) {
-        say(f.video ? "use a YouTube or Vimeo address." : `“${value.slice(0, 60)}” is not a working link. Start it with https:// or /`);
-      }
-    }
-    if (f.kind === "shared" && value) {
-      const found = sections.get(value.id);
-      if (!found?.published) say(found ? `“${found.name}” has not been published yet.` : `“${value.name}” no longer exists.`);
-    }
-    if (f.kind === "form" && value) {
-      const found = forms.get(value.id);
-      if (!found?.active) say(found ? `the form “${found.name}” is not open. Publish it under Forms first.` : `the form “${value.name}” no longer exists.`);
-    }
-    if ((f.kind === "image" || f.kind === "file") && value) {
-      const found = media.get(value.id);
-      if (!isPublic(found)) say(found ? `“${found.filename}” is still private. ${whyPrivate(found)}` : "a chosen file is no longer in the library.");
-    }
+    checkValue(value, f, (message) => problems.add(`${block.label}: ${message}`), { media, sections, forms });
   }, { skipHidden: true });
   return [...problems];
+}
+
+/** The same, for the settings of one entry. */
+export function valueProblems(values, fields, media) {
+  const problems = new Set();
+  walkValues(values, fields, (value, f) => checkValue(value, f, (message) => problems.add(message[0].toUpperCase() + message.slice(1)), { media }));
+  return [...problems];
+}
+
+function checkValue(value, f, say, { media, sections, forms }) {
+  if (f.must && value !== f.must.value) say(f.must.message);
+  if (f.required && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
+    say(`${f.label} is empty.`);
+  }
+  if (f.kind === "link" && value) {
+    if (f.video ? !videoEmbed(value) : !safeHref(value)) {
+      say(f.video ? "use a YouTube or Vimeo address." : `“${value.slice(0, 60)}” is not a working link. Start it with https:// or /`);
+    }
+  }
+  if (f.kind === "shared" && value) {
+    const found = sections.get(value.id);
+    if (!found?.published) say(found ? `“${found.name}” has not been published yet.` : `“${value.name}” no longer exists.`);
+  }
+  if (f.kind === "form" && value) {
+    const found = forms.get(value.id);
+    if (!found?.active) say(found ? `the form “${found.name}” is not open. Publish it under Forms first.` : `the form “${value.name}” no longer exists.`);
+  }
+  if ((f.kind === "image" || f.kind === "file") && value) {
+    const found = media.get(value.id);
+    if (!isPublic(found)) say(found ? `“${found.filename}” is still private. ${whyPrivate(found)}` : "a chosen file is no longer in the library.");
+  }
 }

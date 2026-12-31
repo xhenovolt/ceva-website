@@ -4,8 +4,8 @@ import { useState } from "react";
 import { publishForm } from "@/app/admin/(panel)/forms/actions";
 import { FormView } from "@/components/blocks/form-view";
 import { hasOptions, KINDS } from "@/lib/forms/kinds";
-import { inputClass } from "./fields";
-import { attempt, HistoryList, quietButton, StudioBar, useUnsaved } from "./studio";
+import { attempt, HistoryList, StudioBar, useUnsaved } from "./studio";
+import { inputClass, quietButton } from "./styles";
 
 const small = `${quietButton} min-w-11 text-sm`;
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);

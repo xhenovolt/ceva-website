@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ActionForm, Field, inputClass } from "@/components/admin/fields";
+import { ActionForm, Field } from "@/components/admin/fields";
+import { inputClass } from "@/components/admin/styles";
 import { FocalPicker } from "@/components/admin/focal-picker";
 import { requirePageStaff } from "@/lib/admin/page";
 import { CONSENT_LABELS, mediaUrl, whyPrivate } from "@/lib/media/rules";

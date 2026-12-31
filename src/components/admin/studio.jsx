@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { buttonClass, Notice } from "./fields";
-
-export const quietButton = "min-h-11 rounded border border-slate-500 bg-white px-3 py-2 font-semibold text-slate-900 hover:bg-slate-100 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-blue-700 disabled:opacity-60 aria-disabled:opacity-40 aria-pressed:border-blue-800 aria-pressed:bg-blue-50 aria-pressed:text-blue-900";
+import { Notice } from "./fields";
+import { buttonClass, quietButton } from "./styles";
 
 /** Asks before leaving with work that is not published. */
 export function useUnsaved(dirty) {

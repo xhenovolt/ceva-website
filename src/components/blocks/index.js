@@ -1,4 +1,5 @@
 import { initialValues, look } from "@/lib/blocks/fields";
+import { Entries } from "./entries";
 import { Form } from "./form";
 import { Hero, Slides } from "./hero";
 import { Columns, Divider, Video } from "./layout";
@@ -16,7 +17,7 @@ export const CATEGORIES = { main: "Words and pictures", lists: "Lists", media: "
 export const BLOCKS = Object.fromEntries(
   Object.entries({
     Hero, Slides, RichText, ImageText, Quote, CallToAction, Form,
-    Cards, Testimonials, Numbers, Timeline, Questions,
+    Cards, Entries, Testimonials, Numbers, Timeline, Questions,
     Gallery, Video, Downloads,
     Columns, Divider, Shared,
   }).map(([type, block]) => {

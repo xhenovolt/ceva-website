@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteLook, publishTheme, saveLook } from "@/app/admin/(editor)/theme/actions";
 import { COLOR_LABELS, contrastWarnings, FONT_LABELS, FONTS, PRESETS, themeSchema, themeToCss } from "@/lib/theme";
-import { inputClass } from "./fields";
-import { attempt, HistoryList, quietButton, StudioBar, useUnsaved } from "./studio";
+import { attempt, HistoryList, StudioBar, useUnsaved } from "./studio";
+import { inputClass, quietButton } from "./styles";
 
 const CHOICES = {
   button: ["Buttons", { solid: "Filled", outline: "Outlined", pill: "Filled, fully rounded" }],

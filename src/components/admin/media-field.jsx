@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { mediaUrl } from "@/lib/media/rules";
-import { buttonClass, inputClass } from "./fields";
+import { buttonClass, inputClass } from "./styles";
 
 const quiet = "min-h-11 rounded border border-slate-500 bg-white px-3 text-slate-900";
 

@@ -181,3 +181,11 @@
 .b-form-problem, .b-form-sent { padding: 0.8rem 1rem; border-left: 5px solid var(--c-donate); background: var(--c-surface); color: var(--c-foreground); font-weight: 600; }
 .b-form-sent { border-left-color: var(--c-primary); white-space: pre-line; }
 .site .b-button:disabled { opacity: 0.65; }
+
+.b-meta { font-size: 0.95em; font-weight: 600; }
+.b-more { margin-top: 2rem; }
+.b-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin: 1.25rem 0; }
+.b-facts dt { font-size: 0.9em; }
+.b-facts dd { font-weight: 700; }
+.b-entry-picture { margin-bottom: 2rem; }
+.b-entry-picture img { width: 100%; }

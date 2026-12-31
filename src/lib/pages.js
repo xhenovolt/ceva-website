@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
 import { formIds, mediaIds, parsePage, publishProblems, sharedIds } from "./blocks/data";
+import { readEntryPath } from "./collections";
 import { UserError } from "./errors";
 import { isPublic } from "./media/rules";
 import { prisma } from "./prisma";
@@ -14,6 +15,7 @@ const PATH = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)*)?$/;
 export function checkPath(path) {
   if (!PATH.test(path) || path.length > 200) throw new UserError("Use an address like /about/our-team, with small letters, numbers and dashes.");
   if (RESERVED.test(path)) throw new UserError("That address is used by the website itself. Please choose another.");
+  if (readEntryPath(path)) throw new UserError("Addresses like that belong to single entries, such as news. Please choose another.");
   return path;
 }
 

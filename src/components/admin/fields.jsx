@@ -1,11 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-
-export const inputClass =
-  "mt-1 block w-full rounded border border-slate-400 bg-white px-3 py-2 text-base text-slate-900 focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-blue-700";
-export const buttonClass =
-  "min-h-11 rounded bg-blue-800 px-4 py-2 font-semibold text-white hover:bg-blue-900 focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-blue-700 disabled:opacity-60";
+import { buttonClass, inputClass } from "./styles";
 
 // Password managers and form fillers add attributes to form controls before React
 // starts, which React reports as a mismatch. `suppressHydrationWarning` on those

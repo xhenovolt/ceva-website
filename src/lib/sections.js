@@ -1,7 +1,9 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
-import { formIds, mediaIds, parseSection, publishProblems, sharedIds } from "./blocks/data";
+import { entryTypes, formIds, mediaIds, parseSection, publishProblems, sharedIds } from "./blocks/data";
+import { COLLECTIONS } from "./collections";
+import { buildLists, getLiveEntries } from "./entries";
 import { UserError } from "./errors";
 import { getFormsForEditor, getLiveForms } from "./forms/store";
 import { getLiveMedia, loadMedia } from "./pages";
@@ -103,14 +105,18 @@ export async function untrashSection({ id }, staffId) {
   });
 }
 
+const entryPictures = (entries) => Object.values(entries.lists).flat().map((card) => card.picture?.id).filter(Boolean);
+
 /** Everything the editor can place on a page. Sections show what visitors see, or the draft if never published. */
 export async function getEditorParts() {
-  const [rows, forms] = await Promise.all([
+  const [rows, forms, entries] = await Promise.all([
     prisma.section.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" } }),
     getFormsForEditor(),
+    buildLists(Object.keys(COLLECTIONS)),
   ]);
   const sections = rows.map((s) => ({ id: s.id, name: s.name, live: Boolean(s.published), content: parseSection(s.published ?? s.draft).content }));
-  return { sections, forms, media: await loadMedia(sections.flatMap((s) => mediaIds(s.content)), { publicOnly: false }) };
+  const files = [...sections.flatMap((s) => mediaIds(s.content)), ...entryPictures(entries)];
+  return { sections, forms, entries, media: await loadMedia(files, { publicOnly: false }) };
 }
 
 // ---------- What visitors see ----------
@@ -123,14 +129,16 @@ async function getLiveSections(ids) {
   return new Map(rows.filter((s) => s.published).map((s) => [s.id, parseSection(s.published).content]));
 }
 
-/** The shared sections, open forms and public files that a live page needs. */
+/** The shared sections, open forms, entries and public files that a live page needs. */
 export async function getLiveParts(content) {
   const ids = sharedIds(content);
   const sections = ids.length ? await getLiveSections(ids) : new Map();
   const everything = [content, ...sections.values()];
+  const types = [...new Set(everything.flatMap(entryTypes))].sort();
+  const entries = types.length ? await getLiveEntries(types) : undefined;
   const [media, forms] = await Promise.all([
-    getLiveMedia([...new Set(everything.flatMap(mediaIds))]),
+    getLiveMedia([...new Set([...everything.flatMap(mediaIds), ...(entries ? entryPictures(entries) : [])])]),
     getLiveForms([...new Set(everything.flatMap(formIds))]),
   ]);
-  return { sections, media, forms };
+  return { sections, media, forms, entries };
 }

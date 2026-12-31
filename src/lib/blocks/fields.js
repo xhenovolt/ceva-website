@@ -16,6 +16,9 @@ export const group = (label, fields, o = {}) => ({ kind: "group", label, fields,
 /** A space other blocks can be dropped into. */
 export const slot = (label, o = {}) => ({ kind: "slot", label, initial: [], ...o });
 
+/** A day, or a day and time, as Uganda's clock shows it. For collections only: the page editor has no box for it. */
+export const when = (label, o = {}) => ({ kind: "when", label, time: false, initial: "", ...o });
+
 /** Points to a shared section, which is edited in one place. */
 export const shared = (label, o = {}) => ({ kind: "shared", label, initial: null, ...o });
 

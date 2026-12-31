@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { MAX_UPLOAD_BYTES } from "@/lib/media/rules";
-import { buttonClass } from "./fields";
+import { buttonClass } from "./styles";
 
 const MAX_EDGE = 2400;
 

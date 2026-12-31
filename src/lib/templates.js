@@ -32,6 +32,10 @@ export const BUILT_IN = {
     name: "People", description: "Introduce a team, a group or your partners.",
     blocks: [block("Hero"), block("RichText"), block("Cards", { look: { background: "shaded" } }), join],
   },
+  entries: {
+    name: "List of entries", description: "All your news, events, stories or roles, always up to date.",
+    blocks: [block("Hero"), block("Entries", { layout: "grid", limit: "48" }), join],
+  },
   resources: {
     name: "Reports and downloads", description: "Files to download, with a short introduction.",
     blocks: [block("Hero"), block("Downloads"), block("Questions", { heading: "Questions people ask", look: { background: "shaded" } }), join],

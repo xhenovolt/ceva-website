@@ -45,3 +45,7 @@
 | 41 | Each answer is stored with the question as it was asked | Changing a form later does not change the meaning of old answers |
 | 42 | One connection can send 20 messages in ten minutes. Only a scrambled form of its address is kept, and it is cleared later | Phone networks put many people behind one address |
 | 43 | Editors read messages. Only Admins download them or delete them for good, and both are logged | They are people's private details |
+| 44 | A story cannot go live until staff confirm that the person agreed, and that CEVA has it on file | The brief's rules on consent |
+| 45 | Event dates are stored as Uganda's clock shows them | They never shift with the visitor's time zone |
+| 46 | Past events and closed roles leave the lists by themselves, usually within an hour or so. Their own pages stay | No out-of-date lists, and shared links keep working |
+| 47 | Entries have set boxes to fill in, not free layouts | Quick to write on a phone, and every entry looks right. Pages remain for free layouts |

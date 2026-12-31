@@ -1,6 +1,9 @@
 import { notFound, permanentRedirect, redirect } from "next/navigation";
+import { EntryView } from "@/components/blocks/entry-view";
 import { SitePage } from "@/components/blocks/site-page";
-import { getLivePage, getLivePaths } from "@/lib/pages";
+import { COLLECTIONS, readEntryPath } from "@/lib/collections";
+import { getLiveEntry, pictureOf } from "@/lib/entries";
+import { getLiveMedia, getLivePage, getLivePaths } from "@/lib/pages";
 import { getLiveParts } from "@/lib/sections";
 
 // The whole page is made before the answer is sent and then kept, so missing and moved
@@ -17,18 +20,25 @@ export async function generateStaticParams() {
 async function find(params) {
   const path = `/${(await params).path.map(decodeURIComponent).join("/")}`;
   // Anything that could not be a page or an old address never reaches the database.
-  return /^\/[\w./-]{1,200}$/.test(path) ? getLivePage(path) : null;
+  if (!/^\/[\w./-]{1,200}$/.test(path)) return null;
+  const address = readEntryPath(path);
+  // An entry that moved is found among the redirects, like a page.
+  return (address && (await getLiveEntry(address.type, address.slug))) ?? getLivePage(path);
 }
 
 export async function generateMetadata({ params }) {
   const page = await find(params);
   if (!page?.data) return {};
-  return { title: page.seo.title || `${page.title} | CEVA`, description: page.seo.description || undefined };
+  return { title: page.seo.title || `${page.title} | CEVA`, description: page.seo.description || page.data.summary || undefined };
 }
 
 export default async function PublicPage({ params }) {
   const page = await find(params);
   if (!page) notFound();
   if (page.redirect) (page.permanent ? permanentRedirect : redirect)(page.redirect);
+  if (page.type) {
+    const [media, list] = await Promise.all([getLiveMedia(pictureOf(page.data)), getLivePage(COLLECTIONS[page.type].base)]);
+    return <EntryView {...page} picture={media.get(page.data.picture?.id)} list={list?.data && COLLECTIONS[page.type].base} />;
+  }
   return <SitePage title={page.title} data={page.data} {...await getLiveParts(page.data.content)} />;
 }

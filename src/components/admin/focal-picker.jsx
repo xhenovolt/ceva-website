@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { inputClass } from "./fields";
+import { inputClass } from "./styles";
 
 const PREVIEWS = [["1 / 1", "Square"], ["16 / 9", "Wide"], ["3 / 4", "Tall"]];
 

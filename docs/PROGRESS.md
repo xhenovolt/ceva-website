@@ -29,6 +29,7 @@
 - Sharing previews: a picture, title and description for every live page and entry, and structured facts for Google.
 - Carousels, cards and galleries hold pictures or videos, uploaded or by address, with the words beside, on top or under.
 - Theme colours for each part of the website, from the navbar to the footer.
+- A Visitors page in the admin with people and robots apart, and a cookie notice.
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 

@@ -3,6 +3,7 @@ import { ActionForm, Field } from "@/components/admin/fields";
 import { PageHead } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
 import { prisma } from "@/lib/prisma";
+import { NOTICE } from "@/lib/visits/choice";
 import { siteSettingsSchema } from "@/lib/settings";
 
 export const metadata = { title: "Site settings" };
@@ -17,6 +18,7 @@ const FIELDS = [
   ["registrationNumber", "Registration number", null, "text"],
   ["facebook", "Facebook page", "Paste the full link, starting with https://", "url"],
   ["youtube", "YouTube channel", "Paste the full link, starting with https://", "url"],
+  ["cookieNotice", "Words of the cookie notice", `Leave empty to use: “${NOTICE}”`, "text"],
 ];
 
 // Depends on who is signed in, so it waits for the server.

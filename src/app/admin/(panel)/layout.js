@@ -8,6 +8,7 @@ import { can, ROLE_LABELS } from "@/lib/permissions";
 const GROUPS = [
   { title: "Home", links: [
     { href: "/admin", label: "Dashboard", icon: "home", needs: "admin.view" },
+    { href: "/admin/visitors", label: "Visitors", icon: "visitors", needs: "admin.view" },
     { href: "/admin/inbox", label: "Inbox", icon: "inbox", needs: "inbox.manage" },
   ] },
   { title: "Content", links: [

@@ -2,6 +2,7 @@
 const PATHS = {
   home: "M4 11l8-7 8 7M6 9.5V20h12V9.5M10 20v-5h4v5",
   inbox: "M4 5h16v14H4zM4 14h5l1.5 2.5h3L15 14h5",
+  visitors: "M4 20h16M6.5 20v-6M12 20V5M17.5 20v-9.500",
   pages: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   entries: "M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12.5h7M7 16h4",
   sections: "M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z",

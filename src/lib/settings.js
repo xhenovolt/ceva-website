@@ -20,4 +20,5 @@ export const siteSettingsSchema = z.object({
   registrationNumber: text(60),
   facebook: link,
   youtube: link,
+  cookieNotice: text(400),
 });

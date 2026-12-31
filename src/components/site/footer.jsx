@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieChoices } from "./visits";
 import { Contact, contactsOf, socialsOf } from "./contact";
 
 export function SiteFooter({ menu, settings, look }) {
@@ -26,7 +27,7 @@ export function SiteFooter({ menu, settings, look }) {
           </ul>
         </div>
       </div>
-      <p className="s-footer-end">© CEVA Community Development Organization{settings.registrationNumber && `. Registration number ${settings.registrationNumber}`}</p>
+      <p className="s-footer-end">© CEVA Community Development Organization{settings.registrationNumber && `. Registration number ${settings.registrationNumber}`} <CookieChoices /></p>
     </footer>
   );
 }

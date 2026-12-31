@@ -13,6 +13,7 @@ import { mediaUrl } from "@/lib/media/rules";
 import { hasChanges, isLive } from "@/lib/pages";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { visitorsThisWeek } from "@/lib/visits/store";
 
 const MISSING = [
   ["phone", "Phone number"],
@@ -37,7 +38,7 @@ export default async function DashboardPage({ searchParams }) {
   const { denied } = await searchParams;
   const mayRead = can(staff.role, "inbox.manage");
   const mayEdit = can(staff.role, "content.draft");
-  const [settings, logs, waiting, giving, counts, weeks, pages, events, pictures] = await Promise.all([
+  const [settings, logs, waiting, giving, counts, weeks, pages, events, pictures, people] = await Promise.all([
     prisma.setting.findUnique({ where: { key: "site" } }),
     can(staff.role, "audit.view")
       ? prisma.auditLog.findMany({ take: 8, orderBy: { createdAt: "desc" }, include: { staff: { select: { name: true } } } })
@@ -49,6 +50,7 @@ export default async function DashboardPage({ searchParams }) {
     recentPages(),
     comingEvents(),
     latestPictures(),
+    visitorsThisWeek(),
   ]);
   const missing = MISSING.filter(([key]) => !settings?.value?.[key]);
   const shortcuts = SHORTCUTS.filter((s) => can(staff.role, s.needs));
@@ -62,7 +64,8 @@ export default async function DashboardPage({ searchParams }) {
             <p className="mt-1 text-lg">{waiting > 0 ? `${waiting === 1 ? "1 new message is" : `${waiting} new messages are`} waiting for you.` : "Here is how the website is doing."}</p>
           </div>
         </div>
-        <div className="relative z-10 -mt-12 grid gap-4 px-3 sm:grid-cols-2 md:px-6 xl:grid-cols-3">
+        <div className="relative z-10 -mt-12 grid gap-4 px-3 sm:grid-cols-2 md:px-6 xl:grid-cols-4">
+          <Stat href="/admin/visitors" icon="visitors" label="Visitors in 7 days" value={people.visitors} note={`${people.today} today`} />
           <Stat href="/admin/pages" icon="pages" label="Pages live" value={counts.livePages} total={counts.pages} />
           <Stat href="/admin/entries" icon="entries" label="News and stories live" value={counts.liveEntries} total={counts.entries} />
           <Stat href="/admin/media?view=todo" icon="media" label="Photos ready" value={counts.files - counts.filesToCheck} total={counts.files} note={counts.filesToCheck ? `${counts.filesToCheck} need a description or consent` : undefined} />

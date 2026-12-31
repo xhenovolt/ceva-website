@@ -102,3 +102,14 @@ html:has(> body > .s-header) { background: var(--c-background); color-scheme: va
 .s-top a:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
 .s-top-end { margin-left: auto; }
 @media (min-width: 64rem) { .s-top { display: block; } }
+
+.s-cookies { position: fixed; z-index: 45; inset: auto 1rem 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.5rem; max-width: 44rem; margin-inline: auto; padding: 1.1rem 1.25rem; background: var(--p-cookies-bg); color: var(--p-cookies-text); border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: var(--radius); box-shadow: 0 12px 40px rgb(0 0 0 / 0.28); font: 400 1rem/1.5 var(--f-body); }
+.s-cookies p { flex: 1 1 18rem; }
+.s-cookies a { text-decoration: underline; text-underline-offset: 0.18em; }
+.s-cookies div { display: flex; gap: 0.6rem; }
+.s-cookies button { min-height: 2.75rem; min-width: 6.5rem; padding: 0.4rem 1.1rem; border: 2px solid currentColor; border-radius: var(--button-radius); font-weight: 700; cursor: pointer; }
+.s-cookies button:hover, .s-cookies-again:hover { text-decoration: underline; }
+.s-cookies :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+.s-cookies-again { min-height: 2.75rem; margin-left: 0.75rem; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
+@media (max-width: 47.99rem) { .s-cookies { inset: auto 0.5rem 0.5rem; padding: 1rem; font-size: 0.95rem; } .s-cookies div { flex: 1; } .s-cookies button { flex: 1; } }
+@media print { .s-cookies { display: none; } }

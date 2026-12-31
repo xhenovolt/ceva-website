@@ -296,3 +296,29 @@ model Subscriber {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 }
+
+// ---------- Visits ----------
+
+// One page opened. `robot` is empty for people. `visitor` is a scrambled code that
+// cannot be turned back into an address, and `day` is the day in Uganda.
+model Visit {
+  id        String   @id @default(cuid())
+  day       String
+  path      String
+  visitor   String
+  returning Boolean  @default(false)
+  robot     String?
+  source    String?
+  device    String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  @@index([day])
+  @@index([visitor, createdAt])
+}
+
+// The key that scrambles visitors on one day. It is deleted the day after, so nobody can link the codes to people.
+model VisitKey {
+  day String @id
+  key String
+}

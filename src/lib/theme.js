@@ -74,6 +74,7 @@ export const PARTS = {
   main: { label: "Main buttons", colors: { bg: "Background", text: "Text" } },
   donate: { label: "Donate buttons", colors: { bg: "Background", text: "Text" } },
   form: { label: "Boxes in forms", colors: { bg: "Background", text: "Text", mark: "Outline" } },
+  cookies: { label: "Cookie notice", colors: { bg: "Background", text: "Text" } },
   footer: { label: "Footer", colors: { bg: "Background", text: "Text", mark: "Icons and lines" } },
 };
 
@@ -252,7 +253,7 @@ function usualColors(name, colors) {
   return {
     strip: { bg: ink, text: on, mark: accent }, header: { bg, text, mark: accent }, drop: { bg, text }, slide: { bg: deep.from, text: deep.on },
     over: { bg: ink, text: on }, title: { mark: colors.donate }, card: { bg, text, mark: colors.primary }, main: { bg: colors.primary, text: colors.onPrimary },
-    donate: { bg: colors.donate, text: colors.onDonate }, form: { bg, text, mark: muted }, footer: { bg: ink, text: on, mark: accent },
+    donate: { bg: colors.donate, text: colors.onDonate }, form: { bg, text, mark: muted }, cookies: { bg, text }, footer: { bg: ink, text: on, mark: accent },
   }[name];
 }
 
@@ -291,7 +292,7 @@ function partVars(tokens, key) {
   const set = (name, value) => vars.push(`--p-${name}:${value}`);
   const changed = (name) => (tokens.parts[name]?.style ?? "follow") !== "follow";
   const usual = {
-    strip: ["ink", "on-ink", "accent"], header: ["background", "foreground", "accent"], drop: ["background", "foreground"], slide: ["deep-from", "on-deep"], over: ["ink", "on-ink"],
+    strip: ["ink", "on-ink", "accent"], header: ["background", "foreground", "accent"], drop: ["background", "foreground"], cookies: ["background", "foreground"], slide: ["deep-from", "on-deep"], over: ["ink", "on-ink"],
     card: ["background", "foreground", "primary"], form: ["background", "foreground", "muted"], footer: ["ink", "on-ink", "accent"],
   };
   for (const [name, [bg, text, mark]] of Object.entries(usual)) {

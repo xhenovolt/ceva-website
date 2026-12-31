@@ -185,6 +185,7 @@ export async function getSiteFrame() {
   return {
     menu: resolveMenus({ header: menu("header"), footer: menu("footer") }, pages, redirects),
     settings: siteSettingsSchema.safeParse(saved?.value ?? {}).data ?? {},
+    privacy: pages.some((page) => page.path === "/privacy"),
   };
 }
 

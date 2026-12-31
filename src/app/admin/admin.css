@@ -52,6 +52,7 @@
 .adm-banner a:hover { background: rgb(255 255 255 / 0.28); }
 .adm .adm-banner a:focus-visible { outline-color: #ffffff; }
 
+.visitors-lists.adm-grid > :first-child { grid-column: auto; }
 .adm-bars { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; height: 11rem; border-bottom: 1px solid var(--a-line); }
 .adm-bar { position: relative; display: flex; align-items: flex-end; justify-content: center; }
 .adm-bar > span { width: min(1.5rem, 70%); border-radius: 4px 4px 0 0; background: var(--a-brand); }

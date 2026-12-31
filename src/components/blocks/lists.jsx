@@ -1,27 +1,30 @@
 import { autoplay, choice, file, image, link, list, longText, text } from "@/lib/blocks/fields";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
-import { Button, Heading, Hint, Picture } from "./parts";
+import { Icon, ICON_CHOICES } from "./icons";
+import { Button, Heading, Hint, Picture, Title } from "./parts";
 
 const heading = text("Heading");
+const ICONS = new Set(Object.keys(ICON_CHOICES).slice(1));
 
 export const Cards = {
   label: "Cards",
   category: "lists",
   fields: {
     heading,
-    layout: choice("Layout", { grid: "Side by side", carousel: "Carousel", rows: "One per row" }),
+    layout: choice("Layout", { grid: "Side by side", carousel: "Carousel", rows: "One per row", lifted: "Side by side, over the opening carousel" }),
     seconds: autoplay,
     items: list("Cards", {
-      title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), picture: image("Picture"),
+      title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), icon: choice("Icon", ICON_CHOICES), picture: image("Picture"),
       linkLabel: text("Link words", { max: 60 }), href: link("Link"),
     }, { required: true, max: 12 }),
   },
   render: ({ heading: title, layout, seconds, items, puck }) => {
     const cards = items.map((item, i) => (
-          <article key={i} className="b-card">
+          <article key={i} className={`b-card${ICONS.has(item.icon) ? " b-card-icon" : ""}`}>
             {item.picture && <Picture media={item.picture} ratio="4x3" sizes="(min-width: 48rem) 24rem, 100vw" />}
             <div>
+              {ICONS.has(item.icon) && <span className="b-icon"><Icon name={item.icon} size={28} /></span>}
               <Heading as="h3" puck={puck} hint="Card title">{item.title}</Heading>
               {item.body && <p>{item.body}</p>}
               <Button href={item.href} label={item.linkLabel} tone="link" />
@@ -30,7 +33,7 @@ export const Cards = {
     ));
     return (
       <>
-        {title && <h2>{title}</h2>}
+        {title && <Title>{title}</Title>}
         {!items.length && <Hint puck={puck}>Add a card in the panel on the right</Hint>}
         {layout === "carousel"
           ? <Carousel label={title || "Cards"} seconds={puck?.isEditing ? 0 : Number(seconds)}>{cards}</Carousel>
@@ -52,7 +55,7 @@ export const Numbers = {
   },
   render: ({ heading: title, items, source, puck }) => (
     <>
-      {title && <h2>{title}</h2>}
+      {title && <Title>{title}</Title>}
       {!items.length && <Hint puck={puck}>Add a number CEVA can prove</Hint>}
       <dl className="b-numbers">
         {items.map((item, i) => <div key={i}><dt>{item.label}</dt><dd>{item.value}</dd></div>)}
@@ -73,7 +76,7 @@ export const Timeline = {
   },
   render: ({ heading: title, items, puck }) => (
     <>
-      {title && <h2>{title}</h2>}
+      {title && <Title>{title}</Title>}
       {!items.length && <Hint puck={puck}>Add a moment in the panel on the right</Hint>}
       <ol className="b-timeline">
         {items.map((item, i) => (
@@ -95,7 +98,7 @@ export const Questions = {
   },
   render: ({ heading: title, items, puck }) => (
     <>
-      {title && <h2>{title}</h2>}
+      {title && <Title>{title}</Title>}
       {!items.length && <Hint puck={puck}>Add a question in the panel on the right</Hint>}
       <div className="b-questions">
         {items.map((item, i) => <details key={i}><summary>{item.question}</summary><p>{item.answer}</p></details>)}
@@ -122,7 +125,7 @@ export const Gallery = {
     ));
     return (
       <>
-        {title && <h2>{title}</h2>}
+        {title && <Title>{title}</Title>}
         {!items.length && <Hint puck={puck}>Add pictures in the panel on the right</Hint>}
         {layout === "carousel"
           ? <Carousel label={title || "Pictures"} seconds={puck?.isEditing ? 0 : Number(seconds)}>{pictures}</Carousel>
@@ -145,7 +148,7 @@ export const Testimonials = {
   },
   render: ({ heading: title, seconds, items, puck }) => (
     <>
-      {title && <h2>{title}</h2>}
+      {title && <Title>{title}</Title>}
       {!items.length && <Hint puck={puck}>Add words someone really gave CEVA, with their agreement</Hint>}
       <Carousel label={title || "Testimonials"} seconds={puck?.isEditing ? 0 : Number(seconds)} variant="quotes">
         {items.map((item, i) => (
@@ -171,7 +174,7 @@ export const Downloads = {
   },
   render: ({ heading: title, items, puck }) => (
     <>
-      {title && <h2>{title}</h2>}
+      {title && <Title>{title}</Title>}
       {!items.length && <Hint puck={puck}>Add a document in the panel on the right</Hint>}
       <ul className="b-downloads">
         {items.map((item, i) => item.document

@@ -74,3 +74,6 @@
 | 70 | Cards at `/share/…` only show titles of live pages, as small JPGs | Nobody can use the website to make a picture with their own words, and WhatsApp skips large files |
 | 71 | Google is told facts only from details staff filled in: CEVA itself, the way to each page, news, stories and events | No unconfirmed phone number or address is given out this way |
 | 72 | Each published person under Team and board has a page at `/team/…`. Its card holds their whole portrait | A wide cut of a portrait would lose the head, and the old portraits are only 231 px wide |
+| 73 | The default look borrows ideas, not files, from the eCharity template: layered sections, cards over the opening, two-colour headings, date tiles and a full footer | It is a paid template from 2016. Our own code is lighter, works in dark mode and follows CEVA's colours |
+| 74 | Areas without an approved photo show rings and a sun drawn from the emblem | Pages look finished before photo consent is confirmed |
+| 75 | Section headings are a theme setting (two colours, one colour, plain) and cards can have an icon | Staff can tone the look down or up without code |

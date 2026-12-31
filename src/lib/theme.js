@@ -89,6 +89,7 @@ export const themeSchema = z.object({
   textScale: z.number().min(0.9).max(1.25),
   radius: z.number().min(0).max(2),
   spacing: z.number().min(0.75).max(1.5),
+  titles: z.enum(["two", "line", "plain"]).default("two"),
   shadow: z.enum(["none", "soft", "strong"]),
   button: z.enum(["solid", "outline", "pill"]),
   header: z.enum(["classic", "centered", "compact"]),
@@ -103,7 +104,7 @@ const base = {
   textScale: 1,
   radius: 0.5,
   spacing: 1,
-  shadow: "none",
+  shadow: "soft",
   button: "solid",
   header: "classic",
   footer: "columns",
@@ -189,24 +190,28 @@ const PAIRS = [
   ["muted", "surface", "Secondary text on shaded sections"],
   ["primary", "background", "Links on the page background"],
   ["primary", "surface", "Links on shaded sections"],
+  ["donate", "background", "Coloured words and outlined buttons"],
+  ["donate", "surface", "Coloured words on shaded sections"],
   ["onPrimary", "primary", "Text on main buttons"],
   ["onDonate", "donate", "Text on the donate button"],
   ["onAccent", "accent", "Text on highlights"],
 ];
 
-/** Outlined buttons put their colour on the page background. */
-const OUTLINE_PAIRS = [["donate", "background", "Text on the outlined donate button"]];
-
-/** The footer and the deep gradient. At night full-strength colours would glare, so they are toned down. */
+/** The deep gradient. At night full-strength colours would glare, so they are toned down. */
 export const deepOf = (colors) => (isDark(colors)
   ? { from: mix(colors.primary, colors.background, 0.22), to: mix(colors.donate, colors.background, 0.22), on: colors.foreground }
   : { from: colors.primary, to: colors.donate, on: colors.onPrimary });
 
+/** The footer and the strip above the menu: nearly black by day, a shaded section at night. */
+const inkOf = (colors) => (isDark(colors)
+  ? { ink: colors.surface, on: colors.foreground }
+  : { ink: mix(colors.primary, "#0A1020", 0.2), on: "#FFFFFF" });
+
 /** Lists colour pairs that fail WCAG AA (4.5:1). */
-export function contrastWarnings(colors, button) {
+export function contrastWarnings(colors) {
   const { from, to, on } = deepOf(colors);
-  const checks = [...PAIRS, ...(button === "outline" ? OUTLINE_PAIRS : [])].map(([fg, bg, label]) => ({ label, ratio: contrast(colors[fg], colors[bg]) }));
-  checks.push({ label: "Text on the footer and deep gradient", ratio: Math.min(contrast(on, from), contrast(on, to)) });
+  const checks = PAIRS.map(([fg, bg, label]) => ({ label, ratio: contrast(colors[fg], colors[bg]) }));
+  checks.push({ label: "Text on the deep gradient", ratio: Math.min(contrast(on, from), contrast(on, to)) });
   return checks
     .filter((p) => p.ratio < 4.5)
     .map((p) => ({ ...p, ratio: Math.floor(p.ratio * 100) / 100 }));
@@ -220,9 +225,10 @@ const SHADOWS = {
 
 function colorVars(colors) {
   const { from, to, on } = deepOf(colors);
+  const { ink, on: onInk } = inkOf(colors);
   return [
     ...Object.entries(colors).map(([k, v]) => `--c-${k.replace(/[A-Z]/g, (m) => `-${m.toLowerCase()}`)}:${v}`),
-    `--c-deep-from:${from}`, `--c-deep-to:${to}`, `--c-on-deep:${on}`, `--scheme:${isDark(colors) ? "dark" : "light"}`,
+    `--c-deep-from:${from}`, `--c-deep-to:${to}`, `--c-on-deep:${on}`, `--c-ink:${ink}`, `--c-on-ink:${onInk}`, `--scheme:${isDark(colors) ? "dark" : "light"}`,
   ];
 }
 
@@ -238,6 +244,8 @@ export function themeToCss(tokens, selector = ":root") {
     `--button-radius:${t.button === "pill" ? "999px" : `${t.radius}rem`}`,
     `--space:${t.spacing}`,
     `--shadow:${SHADOWS[t.shadow]}`,
+    `--title-word:${t.titles === "two" ? "var(--c-donate)" : "inherit"}`,
+    `--title-line:${t.titles === "plain" ? "none" : "block"}`,
   );
   for (const [name, on] of [["primary", "on-primary"], ["donate", "on-donate"]]) {
     const outline = t.button === "outline";

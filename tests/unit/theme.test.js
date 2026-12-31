@@ -5,8 +5,8 @@ import { contrast, contrastWarnings, darkFrom, fromPalettes, isDark, MIXES, PRES
 describe("theme", () => {
   it.each(Object.entries(PRESETS))("%s is valid and passes AA", (_key, preset) => {
     expect(themeSchema.safeParse(preset.tokens).success).toBe(true);
-    expect(contrastWarnings(preset.tokens.colors, "outline")).toEqual([]);
-    expect(contrastWarnings(preset.tokens.dark, "outline")).toEqual([]);
+    expect(contrastWarnings(preset.tokens.colors)).toEqual([]);
+    expect(contrastWarnings(preset.tokens.dark)).toEqual([]);
     expect([isDark(preset.tokens.colors), isDark(preset.tokens.dark)]).toEqual([false, true]);
   });
   it("measures contrast", () => {
@@ -30,10 +30,15 @@ describe("theme choices", () => {
     expect(themeToCss(tokens)).toContain("--button-primary:var(--c-background)");
     expect(themeToCss(PRESETS.ceva.tokens)).toContain("--button-primary:var(--c-primary)");
     const pale = { ...tokens.colors, donate: "#F0A0C8" };
-    const labels = (button) => contrastWarnings(pale, button).map((w) => w.label);
-    expect(labels("outline")).toContain("Text on the outlined donate button");
-    expect(labels("solid")).not.toContain("Text on the outlined donate button");
+    expect(contrastWarnings(pale).map((w) => w.label)).toContain("Coloured words and outlined buttons");
   });
+});
+
+it("lets a theme choose its section headings, and keeps older themes working", () => {
+  const { titles, ...older } = PRESETS.ceva.tokens;
+  expect(titles).toBe("two");
+  expect(themeToCss(older)).toContain("--title-word:var(--c-donate)");
+  expect(themeToCss({ ...older, titles: "plain" })).toMatch(/--title-word:inherit;--title-line:none/);
 });
 
 describe("Tailwind palettes", () => {
@@ -50,7 +55,7 @@ describe("Tailwind palettes", () => {
     // Each colour is only ever compared with greys, white or its own partner, so pairing each hue with itself covers them all.
     for (const neutral of NEUTRALS) for (const hue of HUES) {
       const made = fromPalettes({ main: hue, donate: hue, accent: hue, neutral });
-      for (const set of [made.colors, made.dark]) expect(contrastWarnings(set, "outline"), `${hue} ${neutral}`).toEqual([]);
+      for (const set of [made.colors, made.dark]) expect(contrastWarnings(set), `${hue} ${neutral}`).toEqual([]);
     }
   });
 });

@@ -1,13 +1,17 @@
 import Link from "next/link";
+import { Contact, contactsOf, socialsOf } from "./contact";
 
 export function SiteFooter({ menu, settings, look }) {
-  const email = settings.email || "info@cevacdo.org";
+  const socials = socialsOf(settings);
   return (
     <footer className="s-footer" data-look={look}>
       <div className="s-footer-inner">
-        <div>
+        <div className="s-footer-about">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a 6 KB file that needs no resizing */}
+          <img src="/emblem.webp" alt="" width="72" height="72" loading="lazy" />
           <p className="s-footer-name">CEVA Community Development Organization</p>
           <p>United to prosper</p>
+          {socials.length > 0 && <p className="s-social">{socials.map(([name, href]) => <a key={name} href={href}>{name}</a>)}</p>}
         </div>
         {menu.footer.map((column, i) => (
           <nav key={i} aria-label={column.label}>
@@ -17,15 +21,8 @@ export function SiteFooter({ menu, settings, look }) {
         ))}
         <div>
           <h2>Contact</h2>
-          <ul>
-            <li><a href={`mailto:${email}`}>{email}</a></li>
-            {settings.phone && <li><a href={`tel:${settings.phone.replace(/ /g, "")}`}>{settings.phone}</a></li>}
-            {settings.whatsapp && <li><a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`}>WhatsApp</a></li>}
-            <li>{settings.address || "Iganga District, Uganda"}</li>
-            {settings.poBox && <li>{settings.poBox}</li>}
-            {settings.officeHours && <li>{settings.officeHours}</li>}
-            {settings.facebook && <li><a href={settings.facebook}>Facebook</a></li>}
-            {settings.youtube && <li><a href={settings.youtube}>YouTube</a></li>}
+          <ul className="s-contact">
+            {contactsOf(settings).map((item) => <li key={item.text}><Contact {...item} /></li>)}
           </ul>
         </div>
       </div>

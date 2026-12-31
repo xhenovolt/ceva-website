@@ -2,7 +2,7 @@ import Link from "next/link";
 import { longText, richText, text } from "@/lib/blocks/fields";
 import { KINDS, paypalUrl } from "@/lib/donation-rules";
 import { CopyButton } from "./copy-button";
-import { Button, Hint } from "./parts";
+import { Button, Hint, Title } from "./parts";
 
 function Method({ method: { kind, label, details } }) {
   return (
@@ -38,7 +38,7 @@ export const Donate = {
   },
   render: ({ heading, intro, supports, methods = [], puck }) => (
     <div className="b-donate">
-      {heading && <h2>{heading}</h2>}
+      {heading && <Title>{heading}</Title>}
       {intro && <p className="b-lead">{intro}</p>}
       {supports && <div className="b-prose">{supports}</div>}
       {methods.length > 0 ? <div className="b-gives">{methods.map((method) => <Method key={method.id} method={method} />)}</div>

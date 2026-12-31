@@ -1,4 +1,5 @@
 /* Public page styles. Every colour, font and radius comes from the active theme. */
+body { --wrap: 76rem; }
 .site { color-scheme: var(--scheme); background: var(--c-background); color: var(--c-foreground); font-family: var(--f-body); font-size: calc(1.0625rem * var(--text-scale)); line-height: 1.6; flex: 1; width: 100%; overflow-wrap: break-word; }
 .site h1, .site h2, .site h3, .site h4 { font-family: var(--f-heading); font-weight: 700; line-height: 1.15; text-wrap: balance; }
 .site h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.75rem); letter-spacing: -0.015em; }
@@ -9,11 +10,13 @@
 .site a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 0.18em; }
 .site :focus-visible { outline: 3px solid var(--c-primary); outline-offset: 3px; }
 
+/* --edge lines full-width areas up with the text column. */
+.site { --edge: max(1.25rem, calc((100% - var(--wrap)) / 2)); }
 .b-section { --pad: calc(4rem * var(--space)); padding: var(--pad) 1.25rem; }
 .b-space-small { --pad: calc(1.75rem * var(--space)); }
 .b-space-large { --pad: calc(6.5rem * var(--space)); }
 .b-space-none { --pad: 0rem; }
-.b-inner { margin-inline: auto; max-width: 68rem; }
+.b-inner { margin-inline: auto; max-width: var(--wrap); }
 .b-width-narrow > .b-inner { max-width: 44rem; }
 .b-width-wide > .b-inner { max-width: 88rem; }
 .b-align-center > .b-inner { text-align: center; }
@@ -84,9 +87,8 @@
 .b-card p { white-space: pre-line; }
 @media (min-width: 48rem) {
   .b-cards-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .b-cards-rows .b-card:has(> img) { grid-template-columns: 16rem 1fr; gap: 2rem; align-items: center; }
+  .b-cards-rows .b-card:has(> img) { grid-template-columns: 18rem 1fr; align-items: center; }
 }
-.b-cards-rows li + li { border-top: 1px solid var(--c-border); padding-top: 2rem; }
 
 .b-numbers { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
 .b-numbers > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }
@@ -118,7 +120,7 @@
 .b-dots i { width: 0.6rem; height: 0.6rem; border-radius: 1rem; border: 2px solid currentColor; }
 .b-dots i[data-on] { width: 1.6rem; background: currentColor; }
 
-.b-testimonial { display: flex; flex-direction: column; gap: 1.25rem; justify-content: space-between; height: 100%; text-align: left; border-top: 4px solid var(--c-accent); padding-top: 1.25rem; }
+.b-testimonial { display: flex; flex-direction: column; gap: 1.25rem; justify-content: space-between; height: 100%; text-align: left; }
 .b-testimonial blockquote { font: 500 1.25em/1.5 var(--f-heading); white-space: pre-line; }
 .b-testimonial figcaption { display: flex; gap: 1rem; align-items: center; }
 .b-testimonial figcaption span span { display: block; }
@@ -133,9 +135,11 @@
   .b-slide > * { grid-area: 1 / 1; }
   .site .b-slide img { height: 100%; aspect-ratio: auto; position: absolute; inset: 0; }
   .b-slide { position: relative; }
-  .b-slide-words { position: relative; padding: 3rem; width: 56%; }
-  .b-slide-plain .b-slide-words { width: 100%; }
-  .site .b-slide:not(.b-slide-plain) img { left: 56%; width: 44%; }
+  .b-slide { background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); min-height: min(40rem, 78vh); }
+  .b-slide-words { position: relative; background: none; }
+  .b-slide-words > * { max-width: min(36rem, 46vw); }
+  /* The photo only starts to show where the words have ended. */
+  .site .b-slide:not(.b-slide-plain) img { left: 48%; width: 52%; mask-image: linear-gradient(90deg, transparent, #000 45%); }
 }
 
 .b-gallery { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); }
@@ -161,8 +165,6 @@
 .b-rule { border: 0; border-top: 1px solid var(--c-border); }
 .b-rule-star { border: 0; text-align: center; }
 .b-rule-star::before { content: "★"; color: var(--c-accent); font-size: 1.75rem; line-height: 1; }
-
-.b-carousel-cards .b-card { height: 100%; box-shadow: var(--shadow); padding: 1.5rem; background: linear-gradient(90deg, var(--c-primary), var(--c-donate)) top / 100% 5px no-repeat, var(--c-background); border: 1px solid var(--c-border); border-top: 0; border-radius: var(--radius); }
 
 .b-form-wrap { max-width: 42rem; }
 .b-align-center .b-form-wrap { margin-inline: auto; text-align: left; }
@@ -196,7 +198,7 @@
 .site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-deep); text-decoration: none; background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); }
 .site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
 .b-player-start > span { position: relative; padding: 0.6rem 1.35rem; border-radius: var(--button-radius); background: var(--c-background); color: var(--c-primary); font-weight: 700; }
-.site .b-card-partner img { width: auto; max-width: 12rem; max-height: 7rem; object-fit: contain; background: none; border-radius: 0; }
+.site .b-card-partner > img { width: auto; margin: 1.5rem 1.5rem 0; max-width: 12rem; max-height: 7rem; object-fit: contain; background: none; border-radius: 0; }
 .b-documents { display: grid; }
 .b-documents li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--c-border); }
 .site .b-documents a { font-weight: 700; }
@@ -208,3 +210,73 @@
 .b-copy { min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid currentColor; border-radius: var(--button-radius); background: none; color: var(--c-primary); font: inherit; font-weight: 700; cursor: pointer; }
 .site .b-give h3 { margin: 0 0 0.75rem; }
 .site .b-give p + p { margin-top: 1rem; }
+
+/* Section headings: the theme chooses the colour of the last word and the line. */
+.b-title > span { color: var(--title-word); }
+.site .b-title::after { content: ""; display: var(--title-line); width: 4.5rem; height: 4px; margin-top: 0.85rem; border-radius: 4px; background: linear-gradient(90deg, var(--c-donate) 62%, transparent 62% 72%, var(--c-accent) 72%); }
+.site h2.b-title { margin-bottom: 1.75rem; }
+.b-align-center .b-title::after { margin-inline: auto; }
+:is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) .b-title > span { color: inherit; }
+:is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) .b-title::after { background: currentColor; }
+
+/* Rings and a sun, drawn from the emblem, so deep areas look finished without a photo. */
+.b-bg-dusk, .b-slide-plain { position: relative; isolation: isolate; overflow: hidden; }
+.b-bg-dusk::before, .b-slide-plain::before { content: ""; position: absolute; z-index: -1; right: -9rem; top: 50%; width: 38rem; aspect-ratio: 1; translate: 0 -50%; border-radius: 50%; opacity: 0.16; background: radial-gradient(circle, var(--c-accent) 0 17%, transparent 17.4%), repeating-radial-gradient(circle, transparent 0 2.6rem, currentColor 2.65rem 2.8rem, transparent 2.85rem 3rem); }
+.b-slide-plain { color: var(--c-on-deep); background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); }
+.b-slide-plain::before { opacity: 0.3; }
+.site .b-slide-plain .b-slide-words { background: none; }
+
+/* The opening carousel fills the window. */
+.b-section:has(> .b-inner > .b-carousel-slides) { padding: 0; }
+.b-section > .b-inner:has(> .b-carousel-slides) { max-width: none; }
+.b-section > .b-inner > .b-carousel-slides .b-track { border-radius: 0; }
+.b-carousel-slides .b-slide-words { padding-block: 3rem 5.5rem; }
+.b-carousel-slides .b-controls { position: absolute; inset: auto 0 0; margin: 0; padding: 0 var(--edge) 1.25rem; color: var(--c-on-deep); pointer-events: none; }
+.b-carousel-slides .b-controls button { pointer-events: auto; background: color-mix(in srgb, var(--c-deep-from) 70%, transparent); }
+.b-carousel-slides .b-slide-words { padding-inline: var(--edge); }
+
+/* Cards */
+.b-card { height: 100%; overflow: hidden; background: var(--c-background); color: var(--c-foreground); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: var(--shadow); gap: 0; text-align: left; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
+.b-card > div { padding: 1.5rem; gap: 0.6rem; }
+.site .b-card > img { border-radius: 0; transition: scale 0.5s; }
+.b-align-center .b-card { text-align: center; }
+.site .b-card .b-button-link { margin-top: 0.25rem; }
+.site .b-card .b-button-link::after { content: "→"; margin-left: 0.45rem; transition: translate 0.2s; }
+.b-icon { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; margin-bottom: 0.5rem; border-radius: 50%; background: linear-gradient(135deg, var(--c-deep-from), var(--c-deep-to)); color: var(--c-on-deep); box-shadow: 0 0 0 6px color-mix(in oklab, var(--c-accent) 30%, transparent); }
+.b-card > img + div > .b-icon { position: relative; margin-top: -3.4rem; }
+.site :is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) .b-card a:not(.b-button-main, .b-button-donate) { color: var(--c-primary); }
+@media (hover: hover) {
+  .b-card:hover { transform: translateY(-0.35rem); border-color: var(--c-primary); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
+  .site .b-card:hover > img { scale: 1.05; }
+  .b-card:hover .b-button-link::after { translate: 0.3rem 0; }
+}
+.b-card-event { position: relative; }
+.b-date { position: relative; display: grid; justify-items: center; width: 4.25rem; margin: 1.25rem 0 -0.5rem 1.5rem; padding: 0.5rem 0; background: var(--c-donate); color: var(--c-on-donate); border-radius: min(var(--radius), 0.75rem); font-weight: 600; line-height: 1.15; }
+.b-date b { font: 700 1.75rem/1 var(--f-heading); }
+.b-card > img + .b-date { margin-top: -2.5rem; }
+
+/* Cards that sit over the bottom of the opening carousel. */
+.b-cards-lifted { position: relative; z-index: 2; }
+.b-section:has(.b-cards-lifted) { background: none; }
+.b-cards-lifted .b-card { border-top: 4px solid var(--c-accent); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
+@media (min-width: 48rem) {
+  .b-cards-lifted { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem; }
+  .b-section:has(.b-carousel-slides) + .b-section:has(> .b-inner > .b-cards-lifted:first-child) { padding-top: 0; margin-top: -5.5rem; }
+  .b-section:has(.b-carousel-slides):has(+ .b-section > .b-inner > .b-cards-lifted:first-child) { .b-slide-words { padding-bottom: 12rem; } .b-controls { padding-bottom: 7rem; } }
+}
+
+/* Numbers */
+.b-numbers > div { padding-left: 1.25rem; border-left: 3px solid var(--c-accent); }
+
+.b-testimonial { padding: 1.75rem; background: var(--c-background); color: var(--c-foreground); border: 1px solid var(--c-border); border-radius: var(--radius); box-shadow: var(--shadow); }
+.b-testimonial::before { content: "“"; height: 2.5rem; color: var(--c-donate); font: 700 5rem/1 Georgia, serif; }
+
+/* Sections settle into place as they come into view. Words never fade, so nothing can stay hidden. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .b-section > .b-inner > :is(.b-title, .b-cards, .b-split, .b-numbers, .b-cta, .b-prose) { animation: b-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    .b-section > .b-inner > .b-cards-lifted { animation: none; }
+  }
+}
+@keyframes b-rise { from { translate: 0 2rem; } }
+@media (prefers-reduced-motion: reduce) { .b-card, .site .b-card > img, .site .b-card .b-button-link::after { transition: none; } }

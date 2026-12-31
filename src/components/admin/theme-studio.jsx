@@ -9,6 +9,7 @@ import { inputClass, quietButton } from "./styles";
 
 const CHOICES = {
   button: ["Buttons", { solid: "Filled", outline: "Outlined", pill: "Filled, fully rounded" }],
+  titles: ["Section headings", { two: "Last word coloured, with a line", line: "One colour, with a line", plain: "Plain" }],
   shadow: ["Shadow on cards", { none: "None", soft: "Soft", strong: "Strong" }],
   header: ["Top of the page", { classic: "Logo left, menu right", centered: "Logo above the menu", compact: "Slim" }],
   footer: ["Bottom of the page", { columns: "Columns", simple: "Simple, centred" }],
@@ -160,7 +161,7 @@ export function ThemeStudio({ work, pages }) {
   const view = tokens.mode === "system" ? chosenView : tokens.mode;
   // Only the colours visitors can see need checking and editing.
   const sets = [["colors", "Light colours", "light"], ["dark", "Dark colours", "dark"]].filter(([, , mode]) => tokens.mode === "system" || tokens.mode === mode);
-  const warnings = sets.flatMap(([key, label]) => contrastWarnings(tokens[key], tokens.button).map((w) => ({ ...w, label: sets.length > 1 ? `${label}: ${w.label.toLowerCase()}` : w.label })));
+  const warnings = sets.flatMap(([key, label]) => contrastWarnings(tokens[key]).map((w) => ({ ...w, label: sets.length > 1 ? `${label}: ${w.label.toLowerCase()}` : w.label })));
 
   async function run(work_) {
     setBusy(true);

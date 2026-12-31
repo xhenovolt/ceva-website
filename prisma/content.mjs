@@ -25,37 +25,37 @@ const join = (props = {}) => block("CallToAction", {
 
 const PROGRAMMES = [
   {
-    slug: "advocacy", title: "Advocacy", photo: "outdoor",
+    slug: "advocacy", icon: "voice", title: "Advocacy", photo: "outdoor",
     short: "Community meetings where people learn their rights and responsibilities, and how to hold leaders to account.",
     intro: "We help people know their rights, speak with one voice, and be heard by the leaders who serve them.",
     body: "<h3>Learning together</h3><p>We hold community gatherings about public policies, rights and responsibilities, so that people are able to ask for accountability from those in charge of services.</p><h3>Speaking to those responsible</h3><p>We speak up for vulnerable people through lobbying and partnerships. We engage the officials responsible for local services, and look at the quality of the staff and services people receive.</p>",
   },
   {
-    slug: "youth-and-women", title: "Youth and women’s empowerment", photo: "members",
+    slug: "youth-and-women", icon: "people", title: "Youth and women’s empowerment", photo: "members",
     short: "Awareness, skills training and economic projects that help young people and women support themselves.",
     intro: "People go through many challenges. Together we can thrive and grow stronger.",
     body: "<h3>What we do</h3><ul><li>Regular awareness programmes that encourage a change of mindset</li><li>Economic empowerment projects</li><li>Skills training, so that people can support themselves</li></ul><p>CEVA was formed so that young people and women have the knowledge and skills to handle the challenges they meet every day.</p>",
   },
   {
-    slug: "vulnerable-children-and-women", title: "Support for vulnerable children and women", photo: "group",
+    slug: "vulnerable-children-and-women", icon: "care", title: "Support for vulnerable children and women", photo: "group",
     short: "Home visits, school materials, clothes, medical help and more for the people who need it most.",
     intro: "We find the children, mothers and older people who most need support, and visit them at home.",
     body: "<h3>How we work</h3><p>We identify vulnerable children, orphans, widows, child mothers and older people. We visit their homes to confirm their situation and keep a record.</p><h3>The support we give</h3><ul><li>School materials and clothes</li><li>Medical help</li><li>Shelter</li><li>Seedlings and loans</li></ul>",
   },
   {
-    slug: "ending-violence-against-women", title: "Ending violence against women", photo: "office",
+    slug: "ending-violence-against-women", icon: "shield", title: "Ending violence against women", photo: "office",
     short: "Legal awareness, and honest conversations about the causes and dangers of violence at home.",
     intro: "Domestic and gender-based violence harm women in our community. We work to end them.",
     body: "<h3>What we do</h3><ul><li>Legal awareness campaigns</li><li>Awareness of the causes and dangers of domestic violence</li><li>Conversations about how oppressing women affects the whole home</li></ul><p>We work for equity and equality for all women.</p>",
   },
   {
-    slug: "savings-and-loans", title: "Savings and loan associations", photo: "table",
+    slug: "savings-and-loans", icon: "savings", title: "Savings and loan associations", photo: "table",
     short: "Groups that save together, support each other and start small businesses.",
     intro: "Saving groups help people put money aside, learn together and start earning.",
     body: "<h3>Saving as a group</h3><p>In the sub-counties where we work, the members we identify form saving groups. They save, support each other to start a business or project, and share what they know about earning, saving and spending.</p><h3>Ways to earn</h3><p>Members take up work such as growing vegetables, keeping poultry and keeping rabbits.</p><h3>So far</h3><p>73 people have been trained in savings and loans, and 28 of them have started businesses.</p>",
   },
   {
-    slug: "environment-and-water", title: "Environment and water conservation", photo: "water",
+    slug: "environment-and-water", icon: "leaf", title: "Environment and water conservation", photo: "water",
     short: "Planting trees, protecting wetlands, handling waste well and cooking with cleaner fuel.",
     intro: "Caring for land and water is part of caring for people.",
     body: "<h3>What we encourage</h3><ul><li>Planting trees and protecting vegetation</li><li>Protecting wetlands and speaking up against deforestation</li><li>Disposing of rubbish properly</li><li>Using biogas systems, or fuel made from waste, in place of charcoal and firewood</li></ul><p>We also speak up for better health, safe water, sanitation and hygiene.</p>",
@@ -63,7 +63,7 @@ const PROGRAMMES = [
 ];
 
 const programmeCards = (skip) => PROGRAMMES.filter((p) => p.slug !== skip).map((p) => ({
-  title: p.title, body: p.short, picture: pic(p.photo), linkLabel: "Read about this work", href: `/what-we-do/${p.slug}`,
+  title: p.title, icon: p.icon, body: p.short, picture: pic(p.photo), linkLabel: "Read about this work", href: `/what-we-do/${p.slug}`,
 }));
 
 const NUMBERS = [
@@ -86,6 +86,11 @@ export const PAGES = [
           { heading: "73 people trained to save. 28 new businesses.", body: "Savings groups help members put money aside, support each other and start earning.", picture: pic("table"), buttonLabel: "How saving groups work", buttonLink: "/what-we-do/savings-and-loans" },
         ],
       }),
+      block("Cards", { layout: "lifted", items: [
+        { title: "Give", icon: "gift", body: "Support the education of vulnerable children and the work of vulnerable mothers.", linkLabel: "How to give", href: "/get-started" },
+        { title: "Volunteer", icon: "hand", body: "Offer your time and skills to people in Iganga.", linkLabel: "Offer your time", href: "/get-started" },
+        { title: "Partner with us", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "/contact" },
+      ] }),
       text("<p>CEVA stands for <strong>Citizen Education, Voice and Action</strong>. We believe that when citizens are informed about policies, rights and responsibilities, they can raise their voices together, and the people responsible can act.</p><p><a href=\"/about\">Read how CEVA began</a></p>", { heading: "What our name means", look: { width: "narrow" } }),
       block("Numbers", { heading: "What we have done together", items: NUMBERS, source: "Figures reported by CEVA.", look: { background: "dusk" } }),
       block("Cards", { heading: "Six ways we work", layout: "carousel", items: programmeCards(), look: { background: "glow", spacing: "large" } }),

@@ -1,5 +1,5 @@
 import { choice, image, link, longText, richText, text } from "@/lib/blocks/fields";
-import { Button, Heading, Hint, Picture } from "./parts";
+import { Button, Heading, Hint, Picture, Title } from "./parts";
 
 export const RichText = {
   label: "Text",
@@ -7,7 +7,7 @@ export const RichText = {
   fields: { heading: text("Heading"), body: richText("Text", { required: true }) },
   render: ({ heading, body, puck }) => (
     <div className="b-prose">
-      {heading && <h2>{heading}</h2>}
+      {heading && <Title>{heading}</Title>}
       {body || <Hint puck={puck}>Write your text in the panel on the right</Hint>}
     </div>
   ),
@@ -29,7 +29,7 @@ export const ImageText = {
     <div className={`b-split b-split-${side}`}>
       <Picture media={picture} ratio={shape} puck={puck} sizes="(min-width: 48rem) 50vw, 100vw" />
       <div className="b-prose">
-        {heading && <h2>{heading}</h2>}
+        {heading && <Title>{heading}</Title>}
         {body || <Hint puck={puck}>Write your text in the panel on the right</Hint>}
         <Button href={buttonLink} label={buttonLabel} />
       </div>

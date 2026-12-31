@@ -11,6 +11,13 @@ export function Heading({ as: Tag = "h2", puck, hint = "Write a heading", childr
   return <Tag className={className}>{children || <Hint puck={puck}>{hint}</Hint>}</Tag>;
 }
 
+/** A section heading. The theme decides whether its last word is coloured and whether a line sits under it. */
+export function Title({ children }) {
+  const words = typeof children === "string" ? children.trim() : "";
+  const cut = words.lastIndexOf(" ");
+  return <h2 className="b-title">{cut < 1 ? children : <>{words.slice(0, cut + 1)}<span>{words.slice(cut + 1)}</span></>}</h2>;
+}
+
 export function Button({ href, label, tone = "main" }) {
   const target = safeHref(href);
   if (!label || !target) return null;

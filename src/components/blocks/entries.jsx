@@ -3,7 +3,7 @@ import { COLLECTIONS } from "@/lib/collections";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
 import { Numbers, Questions, Testimonials } from "./lists";
-import { Button, Hint, Picture } from "./parts";
+import { Button, Hint, Picture, Title } from "./parts";
 import { VideoPlayer } from "./video-player";
 
 /** Kinds that look the same as a block of their own. The others are drawn as cards. */
@@ -13,7 +13,7 @@ const AS_BLOCK = {
   question: ({ items, heading }) => <Questions.render heading={heading} items={items.map((item) => ({ question: item.title, answer: item.answer }))} />,
   document: ({ items, heading }) => (
     <>
-      {heading && <h2>{heading}</h2>}
+      {heading && <Title>{heading}</Title>}
       <ul className="b-documents">
         {items.filter((item) => item.document).map((item, i) => <li key={i}><a href={mediaUrl(item.document.id)}>{item.title} (PDF)</a><span>{item.meta[0]}</span></li>)}
       </ul>
@@ -26,6 +26,14 @@ function CardTop({ type, item }) {
   if (type !== "video") return picture;
   const src = videoEmbed(item.url);
   return src && <VideoPlayer src={src} url={item.url} title={item.title}>{picture}</VideoPlayer>;
+}
+
+const MONTH = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+/** The day of an event as a tile. The full date is in the words below it. */
+function DateTile({ day }) {
+  const date = new Date(`${day.slice(0, 10)}T00:00:00Z`);
+  return <span className="b-date" aria-hidden="true"><b>{date.getUTCDate()}</b>{MONTH.format(date)}</span>;
 }
 
 export const Entries = {
@@ -53,6 +61,7 @@ export const Entries = {
     const cards = items.map((item, i) => (
       <article key={i} className={`b-card b-card-${type}`}>
         <CardTop type={type} item={item} />
+        {type === "event" && item.from && <DateTile day={item.from} />}
         <div>
           <h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
           {item.meta.length > 0 && <p className="b-meta">{item.meta.join(" · ")}</p>}
@@ -62,7 +71,7 @@ export const Entries = {
     ));
     return (
       <>
-        {heading && <h2>{heading}</h2>}
+        {heading && <Title>{heading}</Title>}
         {!items.length && (empty ? <p>{empty}</p> : <Hint puck={puck}>Nothing to show yet</Hint>)}
         {items.length > 0 && (layout === "carousel"
           ? <Carousel label={heading || COLLECTIONS[type].label} seconds={puck?.isEditing ? 0 : Number(seconds)}>{cards}</Carousel>

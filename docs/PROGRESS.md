@@ -24,6 +24,7 @@
 - A richer default look: contact strip, full-width opening, icon cards, coloured headings, date tiles for events and a dark footer.
 - Fuller wording on 12 pages, a news draft and 14 field photos, with the wording published on 31 December 2026. The news item and 13 photos still wait for CEVA.
 - Picture view for every page, uploads inside the picture chooser, and a dashboard with quick actions, upcoming events and newest pictures.
+- Events and News pages are live, and the home page lists coming events and latest news once there are any.
 - A page for each published person under Team and board, with their photo, role and a sharing card.
 - Sharing previews: a picture, title and description for every live page and entry, and structured facts for Google.
 

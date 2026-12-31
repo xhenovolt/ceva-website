@@ -24,3 +24,7 @@
 - Partners who agree to be named. The profile mentions World Vision, TASO, MUCOBAD and the Global Fund.
 - Annual reports or accounts, volunteer roles, news and events.
 - Better photographs: at least 2000 px wide, landscape, with consent.
+- Consent for the 13 field day photos of 8 February 2026, most of which show children.
+- The news draft "School materials for children in our communities": villages, how many children, who paid, and the right date.
+- A check of the new wording by CEVA, above all the short explanations of each value and the steps on each programme page.
+- The CEVA banner shows four phone numbers: 0700749203, 0783962913, 0776751775 and a fourth that is hard to read in the photo. Which should the website show?

@@ -77,3 +77,6 @@
 | 73 | The default look borrows ideas, not files, from the eCharity template: layered sections, cards over the opening, two-colour headings, date tiles and a full footer | It is a paid template from 2016. Our own code is lighter, works in dark mode and follows CEVA's colours |
 | 74 | Areas without an approved photo show rings and a sun drawn from the emblem | Pages look finished before photo consent is confirmed |
 | 75 | Section headings are a theme setting (two colours, one colour, plain) and cards can have an icon | Staff can tone the look down or up without code |
+| 76 | World Vision and Musana guide which topics a page covers (why it matters, how it works, questions). No wording, figures or stories are taken from them | Their results are not CEVA's, and Musana works in the same district. World Vision's site refuses automated reading, so the notes of 30 December 2026 are used |
+| 77 | 14 of 236 photos from the field day of 8 February 2026 are in the media library. 13 show people and stay private until consent is confirmed. The photo of exercise books shows nobody and can be used | The photos show children |
+| 78 | `npm run db:seed -- --refresh` loads new wording as drafts on pages no one has edited, and keeps the old wording as a version. Adding `--publish` makes it live | New wording can be checked first, and staff edits are never overwritten |

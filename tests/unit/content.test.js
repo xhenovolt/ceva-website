@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildPage, PAGES, PHOTOS } from "../../prisma/content.mjs";
+import { buildPage, NEWS, PAGES, PHOTOS } from "../../prisma/content.mjs";
 
 vi.mock("server-only", () => ({}));
 const { parsePage, publishProblems, walkFields } = await import("@/lib/blocks/data");
@@ -12,6 +12,12 @@ describe("CEVA's starting pages", () => {
     const data = parsePage(buildPage(page));
     if (page.publish) expect(publishProblems(data, new Map())).toEqual([]);
     else expect(page.note).toMatch(/^Needs content from CEVA/);
+  });
+  it("keeps news with gaps from going live", () => {
+    for (const item of NEWS) { expect(item.body).toMatch(/Needs content from CEVA/); expect(photos.has(item.photo)).toBe(true); }
+  });
+  it("starts photos of people as unconfirmed", () => {
+    expect(PHOTOS.filter(([, , , consent]) => consent).map(([key]) => key)).toEqual(["materials"]);
   });
   it("has no links to pages that are not live", () => {
     const paths = new Set(live.map((p) => p.path));

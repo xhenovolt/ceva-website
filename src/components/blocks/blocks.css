@@ -197,3 +197,11 @@
 .b-documents { display: grid; }
 .b-documents li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 1.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--c-border); }
 .site .b-documents a { font-weight: 700; }
+.b-gives { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; margin-top: 1.5rem; }
+.b-give { padding: 1.5rem; background: var(--c-background); color: var(--c-text); border: 1px solid var(--c-border); border-top: 4px solid var(--c-donate); }
+.b-give dl { margin: 0; }
+.b-give dl > div { padding: 0.6rem 0; border-top: 1px solid var(--c-border); }
+.b-give dd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.b-copy { min-height: 2.75rem; padding: 0.4rem 1rem; border: 1px solid currentColor; border-radius: var(--button-radius); background: none; color: var(--c-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.site .b-give h3 { margin: 0 0 0.75rem; }
+.site .b-give p + p { margin-top: 1rem; }

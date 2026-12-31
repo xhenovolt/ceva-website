@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/admin/announcement", label: "Announcement", needs: "content.publish" },
   { href: "/admin/theme", label: "Theme", needs: "theme.manage" },
   { href: "/admin/brand", label: "Logo and icon", needs: "theme.manage" },
+  { href: "/admin/donations", label: "Donations", needs: "donation.manage" },
   { href: "/admin/settings", label: "Site settings", needs: "settings.manage" },
   { href: "/admin/staff", label: "Staff", needs: "user.manage" },
   { href: "/admin/activity", label: "Activity log", needs: "audit.view" },

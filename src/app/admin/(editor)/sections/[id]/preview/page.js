@@ -29,7 +29,7 @@ export default async function PreviewSection({ params, searchParams }) {
         {version ? "An earlier version" : "Preview of the draft"}. Private pictures show here but not to visitors.{" "}
         <Link href={`/admin/sections/${id}`} className="underline">Settings and history</Link>
       </p>
-      <SitePage title={section.name} data={data} media={new Map([...shared.media, ...own])} forms={new Map(shared.forms.map((f) => [f.id, f.form]))} entries={shared.entries} themeCss={theme.css} />
+      <SitePage title={section.name} data={data} media={new Map([...shared.media, ...own])} forms={new Map(shared.forms.map((f) => [f.id, f.form]))} entries={shared.entries} donations={shared.donations} themeCss={theme.css} />
     </>
   );
 }

@@ -53,3 +53,8 @@
 | 49 | Topics are words typed on an entry, separated by commas, and saved with its draft | Nothing extra to manage, and a changed topic goes live only on publishing |
 | 50 | Partners and testimonials also need confirmed agreement, and every impact number needs a source | No partner, quote or number appears unless CEVA can stand behind it |
 | 51 | Videos load only when someone presses play | Saves visitors' data, and YouTube learns nothing before that |
+| 52 | Every donation change needs a Super Admin's password, five tries in 15 minutes, checked by Neon Auth | An unlocked computer or stolen sign-in is not enough to redirect gifts |
+| 53 | Editing donation details takes them off the website until they are checked again | A wrong or changed account number is never shown by accident |
+| 54 | The activity log keeps only the last four characters of changed details | Enough to recognise a change without spreading account numbers |
+| 55 | Until email works, changes to donation details show on every Super Admin's dashboard for a week | The brief asks for an email, which needs an email sending account |
+| 56 | Password-testing calls and oddly written addresses are refused by the sign-in proxy | Tries are always counted, and closed sign-up cannot be reached with an encoded slash |

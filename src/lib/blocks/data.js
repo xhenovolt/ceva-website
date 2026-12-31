@@ -134,6 +134,13 @@ export const sharedIds = (content) => refIds(content, "shared");
 /** Forms a page shows, not counting those inside shared sections. */
 export const formIds = (content) => refIds(content, "form");
 
+/** Whether a page shows a kind of block, not counting those inside shared sections. */
+export function hasBlock(content, type) {
+  let found = false;
+  walkFields(content, (_value, _f, block) => { found ||= block === BLOCKS[type]; });
+  return found;
+}
+
 /** Kinds of entry that lists on a page show. */
 export function entryTypes(content) {
   const types = new Set();

@@ -4,7 +4,7 @@
 
 1. **Which phone number is right?** +256776751775, or +256700749203 / +256772749203? Which one is on WhatsApp?
 2. **Which address is right?** "Mutambala Cell, Mutukula Ward", "Mutukula Cell, Mutukula Ward" or "Mutambala Zone, Nkono Ward"? Is P.O. Box 102380 still in use?
-3. **Bank and PayPal details.** A Super Admin must check these against bank records before they are published. Is the PayPal account really under the Gmail address?
+3. **Bank and PayPal details.** The old donate page no longer loads (seen 31 December 2026), so a Super Admin must type these in from bank records, under Donations in the admin area. Is the PayPal account really under the Gmail address?
 4. **Photo consent.** Do you hold consent from a parent or guardian for the photos of children? 10 photos are held back.
 5. **Mission and vision.** The home page and the profile have different wording. Which is current?
 6. **Legal status.** Is CEVA a community-based organisation, or a company limited by guarantee?

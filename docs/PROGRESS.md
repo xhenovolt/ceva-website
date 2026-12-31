@@ -16,14 +16,15 @@
 - Vercel: the build lists missing settings. See DEPLOYMENT.md.
 - Forms: four starting points, an editor with preview and history, a Form block, spam checks, an inbox, and CSV download for Admins.
 - Collections: news, events, stories, volunteer roles and jobs, team and board, projects and campaigns, photo albums, videos, partners, testimonials, impact numbers, questions, documents. Topics. Drafts, scheduling, history, trash, search, bulk actions, own addresses with redirects, and a block that lists them on any page.
+- Donations: bank and PayPal details that only a Super Admin can change, with their password. Nothing shows until someone confirms checking it. A "Ways to give" block, a log of every change, and a warning on Super Admins' dashboards for a week.
 
-**Not yet tested:** the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
+**Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 
-**Next:** donation settings, email alerts and newsletter, then old links, sitemap and the rest of Phase 5. Match the xhenvolt look once screenshots arrive.
+**Next:** old links, sitemap and the rest of Phase 5; email alerts and newsletter once there is an email account. Match the xhenvolt look once screenshots arrive.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.
-- Email alerts and the newsletter: need an email sending account (SMTP).
+- Email alerts, the newsletter, and emailing Super Admins when donation details change: need an email sending account (SMTP).
 
 **To settle later**
 - Deleting trash for good after 30 days needs a scheduled job.

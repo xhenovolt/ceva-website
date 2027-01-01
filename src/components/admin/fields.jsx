@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { buttonClass, inputClass, quietButton } from "./styles";
 
 // Password managers and form fillers add attributes to form controls before React
@@ -31,11 +31,20 @@ export function Notice({ state }) {
   );
 }
 
-/** A form bound to a server action that returns { ok, message }. `quiet` gives it the plain button. */
+/** A form bound to a server action that returns { ok, message }. When it is refused, what was typed stays. `quiet` gives it the plain button. */
 export function ActionForm({ action, submit, children, quiet, className = "space-y-5" }) {
   const [state, formAction, pending] = useActionState(action, null);
+  const form = useRef(null);
+  useEffect(() => { if (state?.ok) form.current.reset(); }, [state]);
+  // React empties a form after its action, even when nothing was saved. Sending it by hand avoids that.
+  function send(event) {
+    event.preventDefault();
+    if (pending) return;
+    const data = new FormData(event.currentTarget, event.nativeEvent.submitter);
+    startTransition(() => formAction(data));
+  }
   return (
-    <form action={formAction} className={className}>
+    <form ref={form} action={formAction} onSubmit={send} className={className}>
       {children}
       <Notice state={state} />
       <button suppressHydrationWarning className={quiet ? quietButton : buttonClass} disabled={pending}>{pending ? "Saving…" : submit}</button>

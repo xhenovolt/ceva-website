@@ -178,7 +178,7 @@ export async function getLivePage(path) {
   }
   // A page may be waiting for its time, so look again soon.
   cacheLife("minutes");
-  const redirect = await prisma.redirect.findUnique({ where: { from: path } });
+  const redirect = await prisma.redirect.findUnique({ where: { from: path.toLowerCase() } });
   if (redirect) return { redirect: redirect.to, permanent: redirect.permanent };
   return leadOldAddress(path, getLivePage);
 }

@@ -85,7 +85,8 @@ export function resolveMenus({ header, footer }, livePages, redirects = []) {
     if (!href.startsWith("/") || href.startsWith("/media/")) return safeHref(href);
     const [, path, rest] = href.match(/^([^?#]*)(.*)$/);
     const found = live.has(path) ? path : moved.get(path);
-    return live.has(found) ? found + rest : null;
+    if (live.has(found)) return found + rest;
+    return found?.startsWith("https://") ? safeHref(found) : null;
   };
   const show = (items) => items.map((item) => (item.items ? { label: item.label, items: show(item.items) } : { label: item.label, href: address(item) }))
     .filter((item) => (item.items ? item.items.length : item.href));

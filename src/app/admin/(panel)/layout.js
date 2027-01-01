@@ -30,6 +30,7 @@ const GROUPS = [
   ] },
   { title: "Manage", links: [
     { href: "/admin/donations", label: "Donations", icon: "donations", needs: "donation.manage" },
+    { href: "/admin/redirects", label: "Old addresses", icon: "redirects", needs: "redirect.manage" },
     { href: "/admin/settings", label: "Site settings", icon: "settings", needs: "settings.manage" },
     { href: "/admin/staff", label: "Staff", icon: "staff", needs: "user.manage" },
     { href: "/admin/activity", label: "Activity log", icon: "activity", needs: "audit.view" },

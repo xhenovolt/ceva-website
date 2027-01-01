@@ -36,11 +36,13 @@
 - Phase 7: README, and guides for staff, running the website, settings and adding a block.
 - The website answers at `www.cevacdo.org` (seen 1 January 2027).
 
+- Old addresses: Admins can send any old address to a live page or another website, and see which redirects no longer work.
+
 **Urgent:** email to `@cevacdo.org` and the missing backups. See [DEPLOYMENT.md](DEPLOYMENT.md).
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 
-**Next:** the rest of Phase 5 (redirect manager); email alerts and newsletter once there is an email account. Match the xhenvolt look once screenshots arrive.
+**Next:** email alerts and newsletter once there is an email account. Match the xhenvolt look once screenshots arrive.
 
 **Blocked**
 - AI writing help: needs AI credits on the Neon account.

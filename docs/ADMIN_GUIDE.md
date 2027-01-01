@@ -53,7 +53,7 @@ The menu is on the left. On a phone, press the menu button at the top left. **Vi
 | Viewer | Look at pages, lists, photos and visitor numbers. Change nothing. |
 | Author | Also write drafts, change pictures in drafts and upload photos. |
 | Editor | Also publish, delete, confirm consent, read messages, and change forms, menus and the announcement. |
-| Admin | Also change colours, the logo and site settings, see the activity log, and download or erase messages. |
+| Admin | Also change colours, the logo, site settings and old addresses, see the activity log, and download or erase messages. |
 | Super Admin | Also manage staff and donation details. |
 
 You only see the parts that your role allows. **If you are an Author,** tell an Editor when your draft is ready, because you will not have a Publish button.
@@ -249,6 +249,19 @@ The sun, moon and screen buttons at the top of the admin change only how the adm
 ## Site settings
 
 Phone number, WhatsApp, email, office address, office hours, registration number, social media links and the words of the cookie notice. Admins change them once here, and they change everywhere on the website as soon as you press **Save settings**.
+
+## Old addresses
+
+When a page has moved, its old address can lead to the new one. Links on other websites and in Google then still work. Only Admins see **Old addresses**.
+
+The website already does this by itself when you change the address of a live page, and for every page of the old website. You need this screen only for other addresses, such as one printed on a poster.
+
+1. Type or paste the **Old address**, such as `/open-day`.
+2. Type the **New address**: a live page here, such as `/events`, or another website starting with `https://`.
+3. Choose **For good** if the page has really moved, or **For now** if the old address will get its own page again. Press **Save**.
+4. Open the old address in a new window to check it.
+
+In the list, **Nothing is live at the new address** means that visitors reach a page that is not there. Press **Change** and choose another.
 
 ## Visitors
 

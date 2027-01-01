@@ -1,0 +1,273 @@
+# Staff guide to the CEVA website
+
+This guide is for everyone who looks after the website. You do not need to know any code. Names in **bold** are the words you will see on the screen.
+
+**Find what you need**
+
+- [Five things to know first](#five-things-to-know-first)
+- [Sign in](#sign-in)
+- [What your role lets you do](#what-your-role-lets-you-do)
+- [Add news, an event or a photo album](#add-news-an-event-or-a-photo-album)
+- [Stories, team, partners and other lists](#stories-team-partners-and-other-lists)
+- [Change the pictures on a page](#change-the-pictures-on-a-page)
+- [Videos](#videos)
+- [Photos, descriptions and consent](#photos-descriptions-and-consent)
+- [Change the words on a page](#change-the-words-on-a-page)
+- [Publish, schedule, take off and bring back](#publish-schedule-take-off-and-bring-back)
+- [Read messages](#read-messages)
+- [Forms](#forms)
+- [Announcement](#announcement)
+- [Menus](#menus)
+- [Colours, fonts, logo and icon](#colours-fonts-logo-and-icon)
+- [Site settings](#site-settings)
+- [Visitors](#visitors)
+- [Staff](#staff)
+- [Donation details](#donation-details)
+- [When something goes wrong](#when-something-goes-wrong)
+
+## Five things to know first
+
+1. **Visitors do not see a draft.** Pages, news and pictures on pages save by themselves while you work. Visitors see the change only after someone presses **Publish**.
+2. **Some changes show without Publish.** These are the announcement, site settings, donation details, and the description, caption and consent of a photo. Check them before you save.
+3. **You can go back.** Older copies are kept under **Settings and history** or **Published before**. Things you remove go to the **Trash** first.
+4. **Every photo needs two things:** a description and a decision about consent. Until it has both, visitors cannot see it.
+5. **Write only what is true.** Do not guess numbers, dates, names or results.
+
+## Sign in
+
+1. Open the website’s address with `/admin` at the end. Use the address of the new website, which a Super Admin can give you. Until cevacdo.org is moved, that name still opens the old website.
+2. Press **Continue with Google**, or type your email address and password and press **Sign in**.
+
+**First time, or you forgot your password:** press **Set or reset your password**, type your staff email address, and press **Email me a code**. Type the code from the email and choose a password of at least 12 characters. Look in your spam folder if nothing arrives.
+
+**If Google says it could not be matched to your account:** set a password once with the steps above, then try Google again.
+
+To sign out, use the last button at the top right. Always do this on a computer that other people use. Never share your login. Each person should have their own.
+
+The menu is on the left. On a phone, press the menu button at the top left. **View website** opens the website in a new tab.
+
+## What your role lets you do
+
+| Role | What you can do |
+|---|---|
+| Viewer | Look at pages, lists, photos and visitor numbers. Change nothing. |
+| Author | Also write drafts, change pictures in drafts and upload photos. |
+| Editor | Also publish, delete, confirm consent, read messages, and change forms, menus and the announcement. |
+| Admin | Also change colours, the logo and site settings, see the activity log, and download or erase messages. |
+| Super Admin | Also manage staff and donation details. |
+
+You only see the parts that your role allows. **If you are an Author,** tell an Editor when your draft is ready, because you will not have a Publish button.
+
+## Add news, an event or a photo album
+
+1. On the **Dashboard**, press **Add an event**, **Write news** or **Make a photo album**. You can also choose **Events**, **News** or **Photo albums** in the menu.
+2. Type a title and press the button to add it. The editor opens.
+3. Fill in the boxes. Those marked “(needed)” must be filled in before you can publish. The preview shows how it will look.
+4. Wait until you see **All changes saved**.
+5. Press **Publish**.
+
+It then appears by itself wherever a page lists that kind of thing. The list in the admin tells you which pages those are.
+
+- **Events:** use Uganda time. When an event is over, it leaves the lists of coming events by itself.
+- **News:** the summary is what people read in lists, so make it one or two clear sentences.
+- **Albums:** up to 60 pictures. Each can have a caption, and the first one is shown in lists.
+- **Topics** are optional words, separated by commas, such as “Education, Water”. A page can then list only one topic.
+
+## Stories, team, partners and other lists
+
+Choose **Stories, team and more**. The tabs at the top hold every kind: stories, roles and jobs, team and board, projects, videos, partners, testimonials, impact numbers, questions and answers, and documents. They work in the same way as news.
+
+- **Stories, testimonials and partners** can be published only after you confirm that the person or partner agreed and that CEVA has this on file.
+- **Impact numbers** need a source, such as “Savings group register, 2026”. Only staff see it.
+- **Team, partners, numbers and questions** keep the order you give them. Use ↑ and ↓ in the list.
+- To change several at once, tick them and choose a button under the list.
+
+If a yellow note says that no live page has a list of these yet, visitors cannot find them. Edit a page, add the block called **List of entries**, choose the kind, and publish the page.
+
+## Change the pictures on a page
+
+This is the easiest way to change a picture.
+
+1. Choose **Pictures on pages**, then press **Change pictures** on the page you want.
+2. The sections are in the same order as on the page. Find the picture.
+3. Press **Upload another** (or **Upload a picture** if the place is empty) to use one from your phone or computer. Press **From the library** to use one that is already there.
+4. If asked, describe the picture and choose the consent. Then press **Save and use**.
+5. Press **Preview** to check, then **Publish**.
+
+**Size and position.** Open this under any picture or video to choose how it fits:
+
+- **Choose for me** usually looks best. **Fill the space** leaves no gaps but may cut the edges. **Show all of it** never cuts.
+- Drag the picture to choose the part that shows, and use **Zoom** to move closer.
+- **Back to usual** undoes these choices.
+
+Keep some room around faces, because phones and computers show different shapes. Wide photos suit the large opening slides better than tall ones.
+
+**Add more pictures.** Use **Add pictures to this section**, or **Add pictures here** between two sections to start a new gallery.
+
+**From the internet.** In the library window you can paste the address of a photo. Use only photos that CEVA is allowed to show. If the photo stays on the other website and is removed there, it disappears here too.
+
+## Videos
+
+Most places for a picture can also hold a video.
+
+- **From your device:** press **Upload a video**. MP4 or MOV, up to 60 MB. Short videos of 10 to 20 seconds open fastest on a phone.
+- **From YouTube, TikTok, Facebook or Vimeo:** open **Or a video from YouTube, TikTok or Facebook** and paste the address of one video. A preview appears. The video must be public.
+
+Add a picture as well. People see it before the video starts.
+
+**Starting by itself.** YouTube videos start by themselves, without sound, when they come into view. Visitors can pause them or press **Play with sound**. To change this for a page opening or a slide, edit the page and find **How a video plays (library and YouTube)**. Videos from TikTok, Facebook and Vimeo always wait until someone presses play.
+
+Consent matters just as much for videos, also when the video is on YouTube.
+
+## Photos, descriptions and consent
+
+**Photo library** holds every picture, video and PDF. Drop files on the page or press **Choose files**. Pictures and PDFs can be up to 20 MB each. The place where a photo was taken is removed from the file.
+
+Choose **Needs attention** under **Show** to find the photos that are not finished. Open one to change:
+
+- **Description for people who cannot see it.** Say what is happening: “Women at a savings group meeting under a tree.” Blind visitors hear these words. Do not name children.
+- **Caption.** Optional words under the picture.
+- **Consent.** Only an Editor or above can change this.
+- The most important spot, such as a face, which stays in view when the picture is cut.
+
+| Consent | When to choose it |
+|---|---|
+| **Nobody can be recognised** | No person in the picture could be recognised, for example a building or a crowd from far away. |
+| **Consent given and on file** | Everyone who can be recognised agreed, and CEVA has the record. |
+| **Not confirmed yet** | You are not sure. The photo stays private. |
+| **Consent refused or withdrawn** | Someone said no, or changed their mind. The photo disappears from the website. |
+
+### Children
+
+- A parent or guardian must have agreed, and CEVA must keep the record. If you are not sure, leave it as **Not confirmed yet**.
+- Never show a child’s full name together with a photo, school, home or health details. This also counts for captions, file names, news and videos.
+- If anyone asks for a photo to be taken down, set its consent to **Consent refused or withdrawn** straight away. A copy can stay in some visitors’ browsers for a short time.
+
+You can move a photo to the trash only when nothing uses it. **Where this is used** shows you where it is.
+
+## Change the words on a page
+
+Choose **Pages**, then **Edit** next to the page. A computer is easier than a phone for this.
+
+![The page editor: blocks on the left, the page in the middle, and the boxes for the chosen section on the right](images/page-editor.png)
+
+1. Click a section in the middle. Its boxes open on the right.
+2. Change the words there. The page changes as you type.
+3. Wait for **All changes saved**, then press **Preview**.
+4. Press **Publish**.
+
+| To do this | Do that |
+|---|---|
+| Add a section | Drag one from **Blocks** on the left to where you want it. |
+| Move a section | Drag it up or down on the page. |
+| Copy or remove a section | Click it, then use the two small buttons in the black bar. |
+| Undo a mistake | Press the curved arrow at the top. |
+| See all sections as a list | Press **Outline** on the left. |
+| See it as on a phone | Press the phone above the page. |
+| Hide a section but keep it | Click it, then find **Hide this section** on the right and choose **Yes**. |
+
+Pages are built from ready-made sections, so they fit every screen. The most useful are **Page opening**, **Opening carousel**, **Text**, **Picture or video, and text**, **Cards**, **Gallery**, **List of entries** and **Call to action**.
+
+**Carousels.** Click the carousel, then open **Slides** on the right to add, change or move slides. Up to six are possible, but three or four work better. In **Where the words go** you can put the words beside, under or on top of the picture. If words on top are hard to read, choose a darker shade.
+
+**Links** to our own pages start with a slash, such as `/contact`. Links to other websites start with `https://`.
+
+**Add a page.** On **Pages**, press **Add a page**, type a name and address, and choose what to start from. Publish it, then add it to a menu so that people can find it.
+
+**Shared sections** are sections that show on many pages. When you publish a change to one, it changes on all of them.
+
+## Publish, schedule, take off and bring back
+
+Press **Settings and history** next to a page or entry. There you can:
+
+- **Publish now**, or choose a date and time and press **Schedule**. It goes live within a few minutes of that time, Uganda time.
+- **Take off the website.** It becomes a draft again and is not lost.
+- Bring back an older copy. Under **History**, press **Look** to see it, then **Restore**. Check whether the page still needs publishing afterwards.
+- Change the address. The old address then leads to the new one.
+- Write the title and description that Google and WhatsApp show.
+- **Move to trash.** To bring something back, press **Trash** above the list, then **Restore**. It returns as a draft.
+
+## Read messages
+
+Messages from the website arrive in the **Inbox**. **The website does not send an email when a message comes, so open the inbox every working day.** The number of new messages shows in the menu.
+
+- Press the email address or phone number to reply. The website does not send the reply itself.
+- Press **Mark as read** when it has been dealt with.
+- Look in **Possible spam** now and then. Press **Not spam** on real messages.
+- Messages are private. Do not copy or share them outside CEVA.
+
+Admins can download all messages as a spreadsheet. Keep that file safe and delete it when you are done. Only Admins can use **Delete for good**, after the message has been moved to the trash. It cannot be undone.
+
+## Forms
+
+Choose **Forms** to change the questions people answer, the button and the thank-you message. Ask only for what CEVA needs. Press **Publish** when you are done.
+
+To show a new form, add the block called **Form** to a page, choose the form, and publish the page. **Close** stops a form from taking messages and keeps the ones you have.
+
+## Announcement
+
+**Announcement** is one short message across the top of every page, for an event, a closure or an urgent appeal. Write it, tick **Show the announcement**, and press **Save announcement**. It shows at once, unless you give a start time. Give it an end time so that it goes away by itself.
+
+## Menus
+
+Choose **Menus**, then **Main menu** or **Footer**. Change the words, choose the page each link leads to, and use ↑ and ↓ to move it. Press **Publish**.
+
+Links to pages that are not live stay hidden until those pages are published. Keep the main menu short, so that it is easy to use on a phone.
+
+## Colours, fonts, logo and icon
+
+These change the whole website, so agree on them first. Only Admins can do this.
+
+- **Theme** holds colours, fonts and shapes. You see every change on the real website beside the choices, and visitors see nothing until you press **Publish**.
+- If **Hard to read** appears, some words do not stand out enough. Press **Make them readable** and it picks better shades. If the note stays, change the colour it names.
+- **Save look** keeps a look for later without changing the website. **Published before** brings back an earlier one.
+- **Logo and icon** changes the logo and the small picture on browser tabs. A PNG with a see-through background works best.
+
+The sun, moon and screen buttons at the top of the admin change only how the admin looks to you.
+
+## Site settings
+
+Phone number, WhatsApp, email, office address, office hours, registration number, social media links and the words of the cookie notice. Admins change them once here, and they change everywhere on the website as soon as you press **Save settings**.
+
+## Visitors
+
+**Visitors** shows how many people came, which pages they opened, and where they came from. Robots are counted apart. The numbers are close estimates, and no names are kept.
+
+## Staff
+
+Only Super Admins can do this. Under **Staff**, type the person’s name and email address, choose a role, and press **Add to staff**. **The website does not tell them,** so send them the address of the admin and ask them to sign in with that email address.
+
+- Give each person the lowest role that lets them do their work.
+- When someone leaves CEVA, press **Change access**, set **Access** to **Turned off**, and save. Do this on the same day.
+- Keep at least two Super Admins. Nobody can change their own role.
+
+## Donation details
+
+Only Super Admins can do this, and every change needs their password. If you sign in with Google, set a password first.
+
+1. Choose **Donations** and add the details.
+2. Compare every number with a bank statement or a letter from the bank. Do not copy them from an email or a message.
+3. Open **Check and show on the website**, tick the box and type your password.
+
+Any later change takes the details off the website until they are checked again. Visitors see them on pages that have the block called **Ways to give**.
+
+**If you see a change that you do not recognise,** open **Take off the website** for those details at once. Then speak to the person named, face to face or by phone. The website does not send an email about these changes. Super Admins see them on the Dashboard for a week, so look there often.
+
+Never ask for, or accept, card numbers through the website’s forms.
+
+## When something goes wrong
+
+| What you see | What to do |
+|---|---|
+| “Not saved. Trying again in a few seconds.” | Your connection dropped. Keep the page open until it says **All changes saved**. |
+| “Someone else changed this while you were editing” | Another person has the same page open. Copy any words you want to keep, reload, and add them again. Agree who edits which page. |
+| “Not published yet.” with a reason | Something needed is missing. Most often a photo has no description or consent. Fix what it says and publish again. |
+| A photo does not show on the website | Open it in the **Photo library**. It says why visitors cannot see it. |
+| A page does not show in the menu | Check that the page is live and that the menu has a link to it. |
+| “Your role does not allow that page.” | Ask a Super Admin. |
+| “This file is too big” | Pictures and PDFs can be up to 20 MB, and videos up to 60 MB. Use a smaller copy. |
+| “That account is not on the staff list” | You signed in with a different email address, or your access is turned off. |
+| You published something by mistake | Press **Take off the website**, or restore an older copy from **History**. |
+| You published, but still see the old page | Reload the page. If it stays the same, wait a few minutes and reload again. |
+
+Still stuck? Write down what you pressed and the exact message, take a picture of the screen, and send both to the person who looks after the website. Leave passwords and private messages out of the picture.

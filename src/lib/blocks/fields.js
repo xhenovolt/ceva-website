@@ -38,6 +38,9 @@ export const moving = {
   videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
   frame: frame("Size and position"),
 };
+/** Where words stand on a picture, chosen by hand. Empty means one of the fixed places. */
+export const place = (label, o = {}) => ({ kind: "place", label, initial: null, ...o });
+
 /** How strong something is, from 0 to 100. */
 export const percent = (label, o = {}) => ({ kind: "percent", label, initial: 70, ...o });
 

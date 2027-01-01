@@ -1,4 +1,5 @@
 import "server-only";
+import { ALIGNS, MIN_WIDTH } from "@/lib/blocks/place";
 import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 import { FITS, MAX_ZOOM, USUAL_FRAME } from "../media/frame";
@@ -51,6 +52,10 @@ function isReal(value, time) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+const hundredths = z.number().min(0).max(100);
+const phoneRef = z.object({ x: hundredths, y: hundredths, width: hundredths.min(MIN_WIDTH) });
+const placeRef = phoneRef.extend({ align: z.enum(Object.keys(ALIGNS)).catch("left"), phone: phoneRef.nullable().catch(null).default(null) }).nullable().catch(null).default(null);
+
 /** The shade used to have three names. */
 const OLD_SHADES = { light: 60, normal: 72, strong: 86 };
 
@@ -62,6 +67,7 @@ function fieldSchema(f) {
       return z.string().max(f.max, `${f.label} is too long.`).default("").transform(cleanHtml);
     case "image": case "file": case "video": return mediaRef.default(null);
     case "frame": return frameRef;
+    case "place": return placeRef;
     case "percent": return z.preprocess((v) => OLD_SHADES[v] ?? v, z.number().min(0).max(100)).catch(f.initial).default(f.initial);
     case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);

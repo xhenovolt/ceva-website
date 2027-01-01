@@ -40,7 +40,7 @@ body { --wrap: 76rem; }
 
 .b-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .b-align-center .b-actions { justify-content: center; }
-.site .b-button { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 700; text-decoration: none; }
+.site .b-button { display: inline-flex; align-items: center; justify-content: center; text-align: center; min-height: 2.75rem; font-weight: 700; text-decoration: none; }
 .site .b-button:not(.b-button-link) { padding: 0.6rem 1.35rem; border: 2px solid transparent; border-radius: var(--button-radius); }
 .site .b-button-main { background: var(--button-primary); color: var(--button-primary-text); border-color: var(--button-primary-line); }
 .site .b-button-donate { background: var(--button-donate); color: var(--button-donate-text); border-color: var(--button-donate-line); }
@@ -54,7 +54,7 @@ body { --wrap: 76rem; }
 .b-align-center .b-lead { margin-inline: auto; }
 .b-hero img { width: 100%; }
 .b-hero-over { position: relative; overflow: hidden; grid-template: 1fr / minmax(0, 1fr); min-height: min(34rem, 70vh); border-radius: var(--radius); background: var(--p-over-bg); color: var(--p-over-text); }
-.site .b-hero-over > :not(.b-hero-words) { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-fit: cover; }
+.site .b-hero-over > :not(.b-hero-words, .b-place) { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-fit: cover; }
 .b-hero-over .b-hero-words { position: relative; z-index: 1; align-self: end; justify-self: start; margin: clamp(1rem, 3vw, 2.5rem); padding: 1.25rem 1.5rem; border-radius: var(--radius); pointer-events: none; }
 .b-align-center .b-hero-over .b-hero-words { justify-self: center; }
 .b-hero-over .b-hero-words > * { max-width: 44rem; }
@@ -171,13 +171,25 @@ body { --wrap: 76rem; }
 
 /* Shade between a picture and the words on top of it. Staff choose where it goes and how dark it is. */
 :is(.b-shade-words, .b-shade-all) { --dark: color-mix(in srgb, var(--p-over-bg) var(--shade), transparent); }
-.b-shade-words :is(.b-slide-text, .b-hero-words), .b-card-over.b-shade-words > div:last-child, .site .b-figure-over.b-shade-words figcaption { background: var(--dark); }
+.b-shade-words :is(.b-slide-text, .b-hero-words), .b-card-over.b-shade-words > div:last-child:not(.b-place), .site .b-figure-over.b-shade-words figcaption:not(.b-place), .b-shade-words .b-over-text { background: var(--dark); }
 .b-shade-words .b-slide-text { padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--radius); }
 .b-shade-all:not(.b-slide-plain)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--dark); }
 /* Without a shade, only the letters get an outline, and the picture stays as it is. */
 .b-shade-none:not(.b-slide-plain) :is(h1, h2, h3, p, figcaption) { text-shadow: 0 0 2px var(--p-over-bg), 0 0 6px var(--p-over-bg), 0 1px 12px var(--p-over-bg); }
 .b-shade-none:not(.b-slide-plain) :is(p, figcaption) { font-weight: 600; }
 .b-slide-plain .b-slide-text { padding: 0; background: none; }
+
+/* Words that staff placed by hand. What is left of the room goes to both sides of them, so they never leave the picture. */
+.site .b-place { position: relative; z-index: 1; display: grid; align-self: stretch; align-content: stretch; justify-items: stretch; gap: 0; margin: 0; padding: 0.75rem; pointer-events: none; grid-template: minmax(0, var(--py1)) auto minmax(0, var(--py2)) / minmax(0, var(--px1)) fit-content(var(--pw)) minmax(0, var(--px2)); }
+.site .b-place > [data-words] { grid-area: 2 / 2; max-width: none; margin: 0; }
+.site .b-place > [data-words] > * { max-width: none; }
+.b-over-text { display: grid; gap: 0.6rem; padding: 0.75rem 1rem; border-radius: var(--radius); }
+.b-over-text a { pointer-events: auto; }
+.site .b-place-left > [data-words] { justify-items: start; text-align: left; }
+.site .b-place-center > [data-words] { justify-items: center; text-align: center; .b-actions { justify-content: center; } }
+.site .b-place-right > [data-words] { justify-items: end; text-align: right; .b-actions { justify-content: end; } }
+.site .b-carousel-slides .b-place { padding: 1.25rem 1.25rem 5.25rem; }
+@media (min-width: 48rem) { .site .b-place { grid-template: minmax(0, var(--cy1)) auto minmax(0, var(--cy2)) / minmax(0, var(--cx1)) fit-content(var(--cw)) minmax(0, var(--cx2)); } }
 
 /* Videos */
 .b-film { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); background: #000; }
@@ -213,7 +225,7 @@ body { --wrap: 76rem; }
 .site :is(.b-card-over, .b-figure-over) > :first-child { height: 100%; }
 .site .b-card-over > :first-child { aspect-ratio: 3 / 4; object-fit: cover; }
 .b-figure-over { height: 100%; }
-.b-card-over > div:last-child, .site .b-figure-over figcaption { position: relative; z-index: 1; align-self: end; margin: 0; padding: 1rem 1.25rem; pointer-events: none; }
+.b-card-over > div:last-child:not(.b-place), .site .b-figure-over figcaption:not(.b-place) { position: relative; z-index: 1; align-self: end; margin: 0; padding: 1rem 1.25rem; pointer-events: none; }
 .site .b-card-over > div:last-child a { color: inherit; pointer-events: auto; }
 :is(.b-card-over, .b-figure-over) :is(.b-play, .b-film-press) { z-index: 3; }
 :is(.b-card-over, .b-figure-over):has(> [data-sound], > .b-playing) > :last-child:not(:first-child) { visibility: hidden; }
@@ -351,7 +363,7 @@ body { --wrap: 76rem; }
 @media (min-width: 48rem) {
   .b-cards-lifted { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem; }
   .b-section:has(.b-carousel-slides) + .b-section:has(> .b-inner > .b-cards-lifted:first-child) { padding-top: 0; margin-top: -5.5rem; }
-  .b-section:has(.b-carousel-slides):has(+ .b-section > .b-inner > .b-cards-lifted:first-child) { .b-slide-words { padding-bottom: 12rem; } .b-controls { padding-bottom: 7rem; } }
+  .b-section:has(.b-carousel-slides):has(+ .b-section > .b-inner > .b-cards-lifted:first-child) { .b-slide-words, .b-slide-words.b-place { padding-bottom: 12rem; } .b-controls { padding-bottom: 7rem; } }
 }
 
 /* Numbers */

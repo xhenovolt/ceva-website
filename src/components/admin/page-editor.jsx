@@ -12,6 +12,7 @@ import { Blocks } from "@/components/blocks/render";
 import { initialValues } from "@/lib/blocks/fields";
 import { pickEntries } from "@/lib/collections";
 import { buttonClass, inputClass } from "./styles";
+import { PlaceField } from "./place-field";
 import { FrameField } from "./frame-field";
 import { MediaField } from "./media-field";
 import { VideoLink } from "./video-link";
@@ -95,6 +96,7 @@ function toField(f) {
       type: "array", label, max: f.max, arrayFields: toFields(f.fields), defaultItemProps: initialValues(f.fields),
       getItemSummary: (item, i) => item.heading || item.title || item.name || item.question || item.label || item.caption || `${label} ${i + 1}`,
     };
+    case "place": return { type: "custom", label, render: function Put({ name, value }) { return <PlaceField label={label} name={name} value={value} />; } };
     case "percent": return { type: "custom", label, render: function Amount({ value, onChange }) {
       return <label className="block text-sm font-semibold text-ink">{label}: {value}%<input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="block h-11 w-full cursor-pointer accent-brand" /></label>;
     } };

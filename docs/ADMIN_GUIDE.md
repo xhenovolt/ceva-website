@@ -174,6 +174,15 @@ Pages are built from ready-made sections, so they fit every screen. The most use
 
 **A picture or video with no words.** Leave the heading, text and buttons of a slide empty, or choose **No words, only read aloud**. The slide then shows only the picture or video, completely clear. The second way is better, because blind visitors still hear what the slide is about.
 
+**Putting words exactly where you want.** Under **Exact place of words on top**, press **Place the words by hand**. A window opens with the real picture.
+
+1. Drag the words to their place. For tiny steps, use the arrow buttons or the arrow keys. Hold Shift for bigger steps.
+2. Set **Widest the words may be**, and line the words up **Left**, **Centre** or **Right**.
+3. Press **Phone** and check there too. Phones follow the computer until you move the words there.
+4. Press **Use this place**, then publish the page as usual.
+
+Words cannot leave the picture. On a slide, choosing another answer in **Where the words go** brings back a fixed place. In cards and galleries, one place is used for all the pictures in that section.
+
 **Shade behind words.** White words on a bright picture can be hard to read. For words on top, choose under **Shade, for words on top**:
 
 - **Only behind the words** keeps the rest of the picture clear. This is the usual choice.

@@ -1,6 +1,16 @@
 import sharp from "sharp";
 
-const ask = (url) => fetch(url, { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r : null), () => null);
+/** Tries twice. A site that does not answer is an error, which is not the same as a still that does not exist. */
+async function ask(url, tries = 2) {
+  try {
+    const answer = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (answer.status >= 500 || answer.status === 429) throw new Error("busy");
+    return answer.ok ? answer : null;
+  } catch (error) {
+    if (tries > 1) return ask(url, tries - 1);
+    throw error;
+  }
+}
 const fromOembed = (address) => async (id) => {
   const about = await (await ask(address(id)))?.json().catch(() => null);
   const still = URL.canParse(about?.thumbnail_url) && new URL(about.thumbnail_url);
@@ -21,14 +31,15 @@ export async function GET(request, { params }) {
   const missing = (seconds) => new Response("Not found", { status: 404, headers: { "Cache-Control": `public, max-age=${seconds}` } });
   if (!shape?.test(id)) return missing(86400);
   const width = new URL(request.url).searchParams.get("w") === "640" ? 640 : 1280;
-  const found = await find(id);
-  if (!found) return missing(600);
   try {
+    const found = await find(id);
+    if (!found) return missing(600);
     // Older YouTube stills have black bars, which trimming takes off.
     const picture = sharp(Buffer.from(await found.arrayBuffer()), { limitInputPixels: 20_000_000 });
     const body = await (from === "youtube" ? picture.trim({ background: "#000000", threshold: 18 }) : picture).resize({ width, height: 1280, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
     return new Response(body, { headers: { "Content-Type": "image/webp", "Content-Length": String(body.length), "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400, s-maxage=604800" } });
   } catch {
-    return missing(600);
+    // Not remembered, so the next visitor gets the still as soon as the other site answers again.
+    return new Response("Not available now", { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

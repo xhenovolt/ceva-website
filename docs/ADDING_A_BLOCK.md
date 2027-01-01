@@ -14,10 +14,11 @@ export const Notice = {
 };
 ```
 
-Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `link`, `image`, `file`, `choice`, `toggle`, `list`, `group`, `slot`, `shared`, `form`. The editor form, server checks, starting values and publishing checks all come from them.
+Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `link`, `when`, `image`, `file`, `video`, `frame`, `choice`, `toggle`, `percent`, `place`, `list`, `group`, `slot`, `shared`, `form`. The editor form, server checks, starting values and publishing checks all come from them.
 
 - `render` runs on the server and in the editor, so it cannot use hooks. Put interactive parts in a separate `"use client"` file, as `carousel.jsx` does.
 - Leave text settings empty at first and use `Hint` for prompts. Hints never reach visitors.
+- For a picture or video, use the ready sets in the same file (`moving`, `shading`) and draw it with `Visual`. Staff then get the same fit, shade and position controls as elsewhere. `lists.jsx` shows how.
 - Put styles in `blocks.css` and use only the theme variables (`--c-…`, `--f-…`, `--radius`, `--space`).
 - If you change the shape of a block already in use, raise `SCHEMA_VERSION` in `src/lib/blocks/data.js` and add an entry to `UPGRADES`.
 

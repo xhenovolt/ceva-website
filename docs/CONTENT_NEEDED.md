@@ -2,6 +2,8 @@
 
 ## Must be answered before launch
 
+The website is already at www.cevacdo.org, so these are now urgent.
+
 1. **Which phone number is right?** +256776751775, or +256700749203 / +256772749203? Which one is on WhatsApp?
 2. **Which address is right?** "Mutambala Cell, Mutukula Ward", "Mutukula Cell, Mutukula Ward" or "Mutambala Zone, Nkono Ward"? Is P.O. Box 102380 still in use?
 3. **Bank and PayPal details.** The old donate page no longer loads (seen 31 December 2026), so a Super Admin must type these in from bank records, under Donations in the admin area. Is the PayPal account really under the Gmail address?

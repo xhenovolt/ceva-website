@@ -25,11 +25,11 @@ function Spot({ spot, file, filmFile, onChange, onFilm, onAddress, onMove, isFir
       ) : <p className="grid aspect-4/3 w-full place-items-center rounded-lg border-2 border-dashed border-edge text-dim">No picture</p>}
       <p className="mt-2 font-semibold wrap-anywhere">{label}</p>
       {film?.value && <p className="mt-1 text-sm text-dim">{value ? "This video is shown. The picture is what people see before it plays." : "This video is shown. You can add a picture for people to see before it plays."}</p>}
-      <MediaField kind="image" bare value={value && { ...value, ...file }} keep={keep && !film?.value && !film?.address?.value} words={value ? "Change picture" : "Choose a picture"} problem={problem} onChange={onChange} />
-      {film && <div className="mt-2"><MediaField kind="video" bare value={film.value && { ...film.value, ...filmFile }} words={film.value ? "Change video" : "Use a video"} problem={filmProblem} onChange={onFilm} /></div>}
+      <MediaField kind="image" bare value={value && { ...value, ...file }} keep={keep && !film?.value && !film?.address?.value} problem={problem} onChange={onChange} />
+      {film && <div className="mt-2"><MediaField kind="video" bare value={film.value && { ...film.value, ...filmFile }} problem={filmProblem} onChange={onFilm} /></div>}
       {film?.address && !film.value && (
         <details className="mt-2" open={Boolean(film.address.value) || undefined}>
-          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Video from YouTube, TikTok or Facebook</summary>
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Or a video from YouTube, TikTok or Facebook</summary>
           <VideoLink value={film.address.value} onChange={onAddress} />
         </details>
       )}
@@ -64,7 +64,7 @@ export function PictureStudio({ page, files, mayPublish }) {
   const places = picturePlaces(content);
   const waiting = new Set(places.flatMap((s) => (s.hidden ? [] : s.spots)).flatMap((s) => [s.value, s.film?.value]).filter((f) => f && (!library.has(f.id) || library.get(f.id).problem)).map((f) => f.id)).size;
   const insert = (index) => (
-    <MediaField kind="image" words="+ Add pictures here" value={null} onAdd={(pictures, chosen) => edit((now) => insertPictures(now, index, pictures, `Gallery-${crypto.randomUUID()}`), chosen)} />
+    <MediaField kind="image" words="Add pictures here" value={null} onAdd={(pictures, chosen) => edit((now) => insertPictures(now, index, pictures, `Gallery-${crypto.randomUUID()}`), chosen)} />
   );
 
   return (

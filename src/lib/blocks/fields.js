@@ -29,7 +29,7 @@ export const formRef = (label, o = {}) => ({ kind: "form", label, initial: null,
 
 /** What turns a picture into a video. Put these next to a field called `picture`, which is then shown first. */
 export const moving = {
-  video: video("Video from the library, instead of the picture"),
+  video: video("Video, instead of the picture"),
   videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
 };
 /** Marks a picture that is needed unless there is a video. */

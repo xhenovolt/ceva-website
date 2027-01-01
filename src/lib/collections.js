@@ -110,8 +110,8 @@ export const COLLECTIONS = {
   video: {
     label: "Videos", add: "video", base: null,
     fields: {
-      url: link("Video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { required: true, orVideo: true, video: true }),
-      video: video("Or a video from the library"),
+      video: video("Video"),
+      url: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { required: true, orVideo: true, video: true }),
       date: when("Date", { required: true }),
       summary: longText("About the video", { max: 300 }),
       picture: image("Picture shown first", { help: "Optional. The video itself loads only when someone presses play." }),

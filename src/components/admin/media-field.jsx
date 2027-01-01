@@ -54,7 +54,7 @@ function About({ files, onDone }) {
 }
 
 /**
- * Chooses a picture, video or PDF from the media library, or uploads a new one without leaving the page.
+ * Uploads a picture, video or PDF from this device, or chooses one from the media library, without leaving the page.
  * `onChange` gets the file for the page and, for a picture, all that is known about it.
  * With `onAdd` it takes several pictures at once and gives a list to `onAdd` instead.
  * `bare` leaves out the small picture. `keep` hides the button that removes. `problem` says why visitors cannot see the current one.
@@ -96,7 +96,9 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
   }
   /** Pictures that visitors cannot see yet are finished first. */
   function choose(chosen) {
-    if (!isFile && chosen.some((file) => file.problem)) setAbout(chosen); else finish(chosen);
+    if (isFile || !chosen.some((file) => file.problem)) return finish(chosen);
+    setAbout(chosen);
+    if (!dialog.current.open) dialog.current.showModal();
   }
 
   async function upload(list) {
@@ -105,7 +107,7 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
     const done = [], failed = [];
     for (const [i, file] of picked.entries()) {
       setBusy(picked.length > 1 ? `Uploading ${i + 1} of ${picked.length}…` : "Uploading…");
-      const result = await sendFile(file, null, (part) => setBusy(part < 1 ? `Uploading, ${Math.round(part * 100)}%` : "Checking the video…"));
+      const result = await sendFile(file, null, (part) => setBusy(part < 1 ? `Uploading, ${Math.round(part * 100)}%` : "Checking the file…"));
       if (result.file) done.push(result.file); else failed.push(`${file.name}: ${result.problem}`);
     }
     if (input.current) input.current.value = "";
@@ -124,11 +126,15 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
       {value && kind === "image" && !bare && <img src={mediaUrl(value.id, { w: 320, v: value.v })} alt={value.alt} className="mb-2 max-h-40 rounded" />}
       {value && isFile && <p className="mb-2 break-words">{value.filename}</p>}
       {value && problem && <p className="mb-2 text-sm text-warn">Visitors cannot see this {isFilm ? "video" : "picture"}. {problem}</p>}
+      <input ref={input} type="file" hidden multiple={Boolean(onAdd)} accept={ACCEPTS[kind]} onChange={(e) => upload(e.target.files)} />
+      {words && <p className="mb-1 text-sm font-semibold">{words}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className={quietButton} onClick={() => open()}>{words ?? (value ? "Change" : `Choose ${what}`)}</button>
+        <button type="button" className={quietButton} disabled={Boolean(busy)} onClick={() => input.current.click()}>{busy || (value ? "Upload another" : `Upload ${what}`)}</button>
+        <button type="button" className={quietButton} disabled={Boolean(busy)} onClick={() => open()}>From the library</button>
         {value && !keep && <button type="button" className={quietButton} onClick={() => onChange(null)}>Remove</button>}
         {value && problem && <button type="button" className={quietButton} onClick={() => open([{ ...value, problem, film: isFilm }])}>Finish it</button>}
       </div>
+      <p role="status" className="mt-2 text-sm font-semibold text-bad empty:hidden">{message}</p>
       <dialog ref={dialog} aria-label={`Choose ${what}`} className="m-auto w-[min(56rem,94vw)] rounded-2xl bg-panel p-5 text-ink backdrop:bg-black/60">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{about ? (isFilm ? "About the video" : "About the picture") : `Choose ${what}`}</h2>
@@ -137,14 +143,13 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
         {about ? <About key={about.map((file) => file.id).join()} files={about} onDone={finish} /> : (
           <>
             <div className="mb-4 flex flex-wrap items-end gap-3">
-              <input ref={input} type="file" hidden multiple={Boolean(onAdd)} accept={ACCEPTS[kind]} onChange={(e) => upload(e.target.files)} />
               <button type="button" className={buttonClass} disabled={Boolean(busy)} onClick={() => input.current.click()}>{busy || "Upload from this device"}</button>
               <label className="grow basis-52 text-sm font-semibold">Or search the library
                 <input type="search" className={`${inputClass} font-normal`} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); search(e.currentTarget.value); } }} onChange={(e) => { if (!e.target.value) search(); }} />
               </label>
             </div>
             {kind === "image" && <PhotoLink onAdded={(file) => choose([file])} />}
-            {isFilm && <p className="mb-3 text-sm text-dim">MP4 or MOV, up to 60 MB. Short videos of 10 to 20 seconds open fastest on a phone. For a video that is already on YouTube, TikTok or Facebook, close this window and paste its address in the box below the button.</p>}
+            {isFilm && <p className="mb-3 text-sm text-dim">MP4 or MOV, up to 60 MB. Short videos of 10 to 20 seconds open fastest on a phone. For a video that is already on YouTube, TikTok or Facebook, close this window and paste its address in the address box.</p>}
             <p role="status" className="empty:hidden">{message || (!files ? "Loading…" : files.length ? "" : "Nothing found. Upload a file, or search for something else.")}</p>
             <ul className="grid max-h-[52vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-4">
               {(files ?? []).map((file) => {

@@ -4,7 +4,7 @@ import { audit } from "../audit";
 import { prisma } from "../prisma";
 import { getStorage } from "../storage";
 import { UserError } from "../errors";
-import { MAX_VIDEO_BYTES } from "./rules";
+import { MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES } from "./rules";
 import { processUpload } from "./process";
 import { processVideo } from "./video";
 
@@ -18,19 +18,21 @@ export async function saveUpload({ buffer, filename, folderId = null, staffId })
 
 const incoming = (id) => `incoming/${id}`;
 
-/** A place in the bucket where a browser can put one video, for ten minutes. */
-export async function startVideo() {
+/** A place in the bucket where a browser can put one file, for ten minutes. `kind` is "video", or "file" for a picture or PDF. */
+export async function startFile(kind) {
   const id = randomUUID();
-  return { id, target: await getStorage().signedUploadUrl(incoming(id), { expiresIn: 600, maxSize: MAX_VIDEO_BYTES }) };
+  return { id, target: await getStorage().signedUploadUrl(incoming(id), { expiresIn: 600, maxSize: kind === "video" ? MAX_VIDEO_BYTES : MAX_UPLOAD_BYTES }) };
 }
 
-/** Checks and cleans a video that has arrived, and adds it to the library. Like pictures, it starts private. */
-export async function finishVideo({ id, filename, folderId = null, width, height }, staffId) {
+/** Checks and cleans a file that has arrived, and adds it to the library. Pictures and videos start private. */
+export async function finishFile({ kind, id, filename, folderId = null, width, height }, staffId) {
   if (folderId && !(await prisma.folder.findUnique({ where: { id: folderId } }))) throw new UserError("That folder no longer exists.");
   let buffer;
-  try { buffer = await readFile(incoming(id)); } catch { throw new UserError("The video did not arrive. Please try again."); }
+  try { buffer = await readFile(incoming(id)); } catch { throw new UserError("The file did not arrive. Please try again."); }
   try {
-    return await keep({ file: { ...processVideo(buffer), width, height }, id, filename, folderId, staffId });
+    if (kind !== "video" && buffer.length > MAX_UPLOAD_BYTES) throw new UserError("This file is too big. The limit is 20 MB.");
+    const file = kind === "video" ? { ...processVideo(buffer), width, height } : await processUpload(buffer);
+    return await keep({ file, id, filename, folderId, staffId });
   } finally {
     await getStorage().delete(incoming(id)).catch(() => {});
   }

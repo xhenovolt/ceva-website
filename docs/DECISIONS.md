@@ -105,3 +105,4 @@
 | 101 | While a YouTube video starts again, our own still covers it for about three seconds | YouTube shows its title and marks after every start, whichever way it repeats |
 | 102 | Staff can drag words on top of a picture to any place, in steps of half a hundredth of the free room, with an own place for phones. The place is kept as a share of the free room, not in pixels | Fixed places were too limiting, and a share keeps words inside the picture on every screen |
 | 103 | A redirect must lead to something live, and never to another redirect. A live page always wins over a redirect at its address. Capital letters in old addresses do not matter | No loops, no chains and no dead ends when staff save one |
+| 104 | A moving carousel has one clock that is only held, never stopped, except by its own Pause button. A big slide is held only by its links and buttons, not by the mouse resting on it | A tap, a resting mouse or a played video used to stop it for good |

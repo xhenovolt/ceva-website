@@ -70,7 +70,9 @@ export const look = group("Appearance", {
 });
 
 /** Whether a carousel moves by itself. Visitors can always pause it. */
-export const autoplay = choice("Moves by itself", { 0: "No", 7: "Every 7 seconds", 10: "Every 10 seconds" });
+export const autoplay = choice("Moves by itself", { 0: "No", 5: "Every 5 seconds", 7: "Every 7 seconds", 10: "Every 10 seconds", 15: "Every 15 seconds" }, { initial: "0" });
+/** Videos need longer than pictures: YouTube takes a few seconds to start. Used only when the carousel moves by itself. */
+export const filmStay = choice("A slide whose video plays by itself stays", { 10: "10 seconds", 0: "As long as the others", 15: "15 seconds", 20: "20 seconds", 30: "30 seconds", 60: "1 minute" }, { initial: "10" });
 
 /** Only web, email, phone and same-site links. Returns null for anything else. */
 export function safeHref(value) {

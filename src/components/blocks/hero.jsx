@@ -1,4 +1,4 @@
-import { autoplay, choice, image, link, list, longText, moving, place as spot, shading, text } from "@/lib/blocks/fields";
+import { autoplay, choice, filmStay, image, link, list, longText, moving, place as spot, shading, text } from "@/lib/blocks/fields";
 import { placing, STARTS } from "@/lib/blocks/place";
 import { Carousel } from "./carousel";
 import { Button, Heading, Hint } from "./parts";
@@ -57,6 +57,7 @@ export const Slides = {
   fields: {
     label: text("What the slides show", { required: true, max: 80 }),
     seconds: autoplay,
+    filmSeconds: filmStay,
     height: choice("Height", { normal: "Normal", short: "Short", full: "Fills the screen" }),
     items: list("Slides", {
       heading: text("Heading (optional with a picture or video)", { required: true, orVisual: true, max: 100 }), body: longText("Text", { max: 260 }), picture: image("Picture"), ...moving, plays,
@@ -70,10 +71,10 @@ export const Slides = {
       buttonLabel: text("Button", { max: 40 }), buttonLink: link("Button link"), otherLabel: text("Second button", { max: 40 }), otherLink: link("Second button link"),
     }, { required: true, max: 6 }),
   },
-  render: ({ label, seconds, height, items, secondary, puck }) => (
+  render: ({ label, seconds, filmSeconds, height, items, secondary, puck }) => (
     <>
       {!items.length && <Hint puck={puck}>Add a slide in the panel on the right</Hint>}
-      <Carousel label={label || "Highlights"} seconds={puck?.isEditing ? 0 : Number(seconds)} variant={`slides b-high-${height}`}>
+      <Carousel label={label || "Highlights"} seconds={puck?.isEditing ? 0 : Number(seconds)} filmSeconds={Number(filmSeconds)} variant={`slides b-high-${height}`}>
         {items.map((item, i) => {
           const shown = hasVisual(item);
           const first = !secondary && i === 0;

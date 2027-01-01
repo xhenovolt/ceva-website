@@ -2,24 +2,29 @@
 
 import { Children, useEffect, useRef, useState } from "react";
 
-/** A slide with a moving video stays longer, so that people see some of it. */
-const FOR_VIDEO = 20;
+/** How often the clock of a moving carousel ticks, in milliseconds. */
+const TICK = 250;
+/** A video that someone plays, with its sound. The carousel waits until it is over or closed. */
+const WATCHED = ".b-playing, [data-sound]";
+/** What a mouse can hold a big slide with. A video that waits to be pressed covers the whole slide, so it does not count. */
+const HOLDS = "a:not(.b-player-start, .b-moving-link), button";
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * Starting a video with sound stops the automatic movement.
  * A row of slides that swipes and scrolls natively, so it works before any script
  * loads. Buttons, dots and optional automatic movement are added on top.
- * @param {{ label: string, seconds?: number, variant?: string }} props `seconds` 0 means it never moves by itself
+ * @param {{ label: string, seconds?: number, filmSeconds?: number, variant?: string }} props `seconds` 0 means it never
+ * moves by itself. `filmSeconds` is how long a slide stays whose video plays by itself; 0 means as long as the others.
  */
-export function Carousel({ label, seconds = 0, variant = "cards", children }) {
+export function Carousel({ label, seconds = 0, filmSeconds = 0, variant = "cards", children }) {
   const slides = Children.toArray(children);
   const track = useRef(null);
   const [stops, setStops] = useState(0);
   const [at, setAt] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [resting, setResting] = useState(false);
+  const resting = useRef(false);
+  const dots = useRef(null);
   const count = slides.length;
 
   // How many positions there are depends on how many slides fit side by side.
@@ -51,22 +56,34 @@ export function Carousel({ label, seconds = 0, variant = "cards", children }) {
     }
   }, [seconds]);
 
+  // A clock that keeps ticking. It waits for a mouse, for someone using the keyboard, and for a video with sound.
+  // Whatever holds the carousel only stops the count, so it always goes on afterwards.
   useEffect(() => {
-    if (!playing || resting || stops < 2) return;
-    const wait = track.current.children[at]?.querySelector("[data-moving]") ? Math.max(seconds, FOR_VIDEO) : seconds;
-    const timer = setTimeout(() => { if (!document.hidden) go(at + 1); }, wait * 1000);
-    return () => clearTimeout(timer);
+    if (!playing || stops < 2) return;
+    let passed = 0;
+    const clock = setInterval(() => {
+      const el = track.current;
+      if (document.hidden || resting.current || el.querySelector(WATCHED) || el.parentElement.querySelector(":focus-visible")) return;
+      const wait = (filmSeconds && el.children[at]?.querySelector("[data-moving]") ? filmSeconds : seconds) * 1000;
+      passed += TICK;
+      dots.current?.style.setProperty("--done", Math.min(1, passed / wait));
+      if (passed < wait) return;
+      passed = 0;
+      go(at + 1);
+    }, TICK);
+    const shown = dots.current;
+    return () => { clearInterval(clock); shown?.style.removeProperty("--done"); };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `go` only reads the values listed here
-  }, [playing, resting, stops, at, seconds]);
+  }, [playing, stops, at, seconds, filmSeconds]);
 
   const moves = stops > 1;
+  const big = variant.startsWith("slides");
   return (
     <div
       role="group" aria-roledescription="carousel" aria-label={label} className={`b-carousel b-carousel-${variant}`}
-      onMouseEnter={() => setResting(true)} onMouseLeave={() => setResting(false)}
-      onFocus={() => setResting(true)} onBlur={() => setResting(false)}
-      onClickCapture={(event) => { if (event.target.closest(".b-player-start")) setPlaying(false); }}
-      onPlayCapture={(event) => { if (!event.target.muted) setPlaying(false); }}
+      // A finger leaves no pointer behind, so only a mouse can hold it. Big slides fill the screen, so there only their links and buttons do.
+      onPointerOver={(event) => { resting.current = event.pointerType === "mouse" && (!big || Boolean(event.target.closest(HOLDS))); }}
+      onPointerLeave={() => { resting.current = false; }}
     >
       <ul ref={track} className="b-track" tabIndex={moves ? 0 : undefined} aria-label={moves ? `${label}, scroll sideways` : undefined}>
         {slides.map((slide, i) => <li key={i} aria-label={`${i + 1} of ${count}`}>{slide}</li>)}
@@ -74,7 +91,7 @@ export function Carousel({ label, seconds = 0, variant = "cards", children }) {
       {moves && (
         <div className="b-controls">
           <button suppressHydrationWarning type="button" onClick={() => go(at - 1)} aria-label="Previous">←</button>
-          <span className="b-dots" aria-hidden="true">{Array.from({ length: stops }, (_, i) => <i key={i} data-on={i === at || undefined} />)}</span>
+          <span ref={dots} className="b-dots" aria-hidden="true">{Array.from({ length: stops }, (_, i) => <i key={i} data-on={i === at || undefined} />)}</span>
           <button suppressHydrationWarning type="button" onClick={() => go(at + 1)} aria-label="Next">→</button>
           {seconds > 0 && <button suppressHydrationWarning type="button" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>}
         </div>

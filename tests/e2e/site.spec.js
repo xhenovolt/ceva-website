@@ -91,6 +91,33 @@ test("a YouTube video on Home starts by itself without sound, and can be paused"
   await expect(page.getByRole("button", { name: "Close video" })).toBeVisible();
 });
 
+// A tap, a resting mouse or a video that was played must never stop the carousel for good.
+for (const [name, phone, act] of [
+  ["with the mouse on it", false, (page) => page.mouse.move(640, 300)],
+  ["after the Next button", false, async (page) => { await page.locator(".b-carousel-slides").getByRole("button", { name: "Next" }).click(); await page.mouse.move(640, 300); }],
+  ["after a tap on a phone", true, (page) => page.touchscreen.tap(180, 300)],
+  ["after a video with sound", false, async (page) => {
+    const sound = page.getByRole("button", { name: "Play with sound" }).first();
+    if (!(await sound.isVisible())) return;
+    await sound.click();
+    await page.getByRole("button", { name: "Close video" }).click();
+    await page.mouse.move(640, 300);
+  }],
+]) {
+  test(`the opening carousel keeps sliding ${name}`, async ({ browser }) => {
+    test.setTimeout(90_000);
+    const page = await browser.newPage({ viewport: phone ? { width: 360, height: 740 } : { width: 1280, height: 800 }, hasTouch: phone, isMobile: phone });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const pause = page.locator(".b-carousel-slides").getByRole("button", { name: "Pause", exact: true });
+    test.skip(!(await pause.waitFor({ timeout: 15_000 }).then(() => true, () => false)), "Staff have set it not to move by itself");
+    await act(page);
+    const at = () => page.locator(".b-carousel-slides .b-track").evaluate((el) => Math.round(el.scrollLeft / el.clientWidth));
+    await page.waitForTimeout(1500);
+    const before = await at();
+    await expect.poll(at, { timeout: 65_000 }).not.toBe(before);
+  });
+}
+
 test("no video starts by itself for people who asked for less movement", async ({ browser }) => {
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.goto("/");

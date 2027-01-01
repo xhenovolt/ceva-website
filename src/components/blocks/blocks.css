@@ -128,7 +128,7 @@ body { --wrap: 76rem; }
 .b-controls button { min-width: 2.75rem; min-height: 2.75rem; padding: 0 0.75rem; border: 2px solid currentColor; border-radius: var(--button-radius); font-weight: 700; cursor: pointer; }
 .b-dots { display: flex; gap: 0.4rem; }
 .b-dots i { width: 0.6rem; height: 0.6rem; border-radius: 1rem; border: 2px solid currentColor; }
-.b-dots i[data-on] { width: 1.6rem; background: currentColor; }
+.b-dots i[data-on] { width: 1.6rem; background: linear-gradient(90deg, currentColor calc(var(--done, 1) * 100%), transparent 0); } /* fills up until the next slide */
 
 .b-testimonial { display: flex; flex-direction: column; gap: 1.25rem; justify-content: space-between; height: 100%; text-align: left; }
 .b-testimonial blockquote { font: 500 1.25em/1.5 var(--f-heading); white-space: pre-line; }

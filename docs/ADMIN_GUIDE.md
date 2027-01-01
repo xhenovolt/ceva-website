@@ -172,6 +172,8 @@ Pages are built from ready-made sections, so they fit every screen. The most use
 
 **Carousels.** Click the carousel, then open **Slides** on the right to add, change or move slides. Up to six are possible, but three or four work better. In **Where the words go** you can put the words beside, under or on top of the picture.
 
+**How a carousel moves.** **Moves by itself** sets how long each slide stays. A slide whose video plays by itself stays 10 seconds, because a video needs a moment to start. Change that under **A slide whose video plays by itself stays**. The long dot under the slides fills up until the next slide comes. The carousel waits while someone plays a video with sound, and then goes on. In cards and galleries it also waits while the mouse is on it.
+
 **A picture or video with no words.** Leave the heading, text and buttons of a slide empty, or choose **No words, only read aloud**. The slide then shows only the picture or video, completely clear. The second way is better, because blind visitors still hear what the slide is about.
 
 **Putting words exactly where you want.** Under **Exact place of words on top**, press **Place the words by hand**. A window opens with the real picture.

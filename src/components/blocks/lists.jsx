@@ -1,4 +1,4 @@
-import { autoplay, choice, file, image, link, list, longText, moving, place as spot, shading, text, visual } from "@/lib/blocks/fields";
+import { autoplay, choice, file, filmStay, image, link, list, longText, moving, place as spot, shading, text, visual } from "@/lib/blocks/fields";
 import { placing } from "@/lib/blocks/place";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
@@ -21,12 +21,13 @@ export const Cards = {
     place: spot("Exact place of words on top"),
     ...shading,
     seconds: autoplay,
+    filmSeconds: filmStay,
     items: list("Cards", {
       title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), icon: choice("Icon", ICON_CHOICES), picture: image("Picture"), ...moving,
       linkLabel: text("Link words", { max: 60 }), href: link("Link"),
     }, { required: true, max: 12 }),
   },
-  render: ({ heading: title, layout, words: place, place: put, shadeOn, shade, seconds, items, puck }) => {
+  render: ({ heading: title, layout, words: place, place: put, shadeOn, shade, seconds, filmSeconds, items, puck }) => {
     const over = place === "over" ? shadeOf({ shadeOn, shade }) : null;
     const box = over && put ? placing(put) : null;
     const cards = items.map((item, i) => {
@@ -50,7 +51,7 @@ export const Cards = {
         {title && <Title>{title}</Title>}
         {!items.length && <Hint puck={puck}>Add a card in the panel on the right</Hint>}
         {layout === "carousel"
-          ? <Carousel label={title || "Cards"} seconds={puck?.isEditing ? 0 : Number(seconds)}>{cards}</Carousel>
+          ? <Carousel label={title || "Cards"} seconds={puck?.isEditing ? 0 : Number(seconds)} filmSeconds={Number(filmSeconds)}>{cards}</Carousel>
           : <ul className={`b-cards b-cards-${layout}`}>{cards.map((card, i) => <li key={i}>{card}</li>)}</ul>}
       </>
     );
@@ -131,9 +132,10 @@ export const Gallery = {
     place: spot("Exact place of words on top"),
     ...shading,
     seconds: autoplay,
+    filmSeconds: filmStay,
     items: list("Pictures and videos", { picture: image("Picture", visual), ...moving, caption: text("Caption", { max: 200 }) }, { required: true, max: 40 }),
   },
-  render: ({ heading: title, layout, words: place, place: put, shadeOn, shade, seconds, items, puck }) => {
+  render: ({ heading: title, layout, words: place, place: put, shadeOn, shade, seconds, filmSeconds, items, puck }) => {
     const over = place === "over" ? shadeOf({ shadeOn, shade }) : null;
     const box = over && put ? placing(put) : null;
     const pictures = items.filter((item) => hasVisual(item) || puck?.isEditing).map((item, i) => (
@@ -147,7 +149,7 @@ export const Gallery = {
         {title && <Title>{title}</Title>}
         {!items.length && <Hint puck={puck}>Add pictures in the panel on the right</Hint>}
         {layout === "carousel"
-          ? <Carousel label={title || "Pictures"} seconds={puck?.isEditing ? 0 : Number(seconds)}>{pictures}</Carousel>
+          ? <Carousel label={title || "Pictures"} seconds={puck?.isEditing ? 0 : Number(seconds)} filmSeconds={Number(filmSeconds)}>{pictures}</Carousel>
           : <ul className="b-gallery">{pictures.map((picture, i) => <li key={i}>{picture}</li>)}</ul>}
       </>
     );

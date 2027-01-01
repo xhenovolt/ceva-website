@@ -120,7 +120,10 @@ export function VideoPlayer({ src, url, title, cover, priority, sizes = "100vw",
     if (!playing) return;
     const listen = (event) => { if (event.source === frame.current?.contentWindow && event.origin === new URL(src).origin && isOver(event.data)) { if (document.fullscreenElement) document.exitFullscreen(); setPlaying(false); } };
     window.addEventListener("message", listen);
-    return () => window.removeEventListener("message", listen);
+    // In a carousel, a video that was moved out of sight must not go on talking.
+    const away = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && !document.fullscreenElement) setPlaying(false); });
+    if (box.current.closest(".b-track")) away.observe(box.current);
+    return () => { away.disconnect(); window.removeEventListener("message", listen); };
   }, [playing, src]);
 
   if (playing) {

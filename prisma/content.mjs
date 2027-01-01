@@ -275,6 +275,8 @@ export const PAGES = [
         { title: "Work with us", icon: "partner", body: "Organisations, schools, churches, mosques and groups are welcome to write.", linkLabel: "Suggest working together", href: "mailto:info@cevacdo.org?subject=Partnering%20with%20CEVA" },
         { title: "Help out", icon: "hand", body: "See the ways to give and to volunteer.", linkLabel: "Ways to help", href: "/get-started" },
       ] }),
+      // The town only. CEVA still has to say where its office is, and staff then move the pin themselves.
+      block("Map", { heading: "Where we work", spot: { lat: 0.6092, lng: 33.4686, zoom: 13, name: "Iganga, Uganda", pin: false }, words: "Our work is in Iganga Municipality and Iganga District, in the Eastern Region of Uganda. Please write to us before you travel, so that someone is there to meet you." }),
       block("Questions", { heading: "Good to know", look: { background: "glow", width: "narrow" }, items: [
         { question: "Where does CEVA work?", answer: "In Nakigo Sub-county, Bulamagi Sub-county and the Northern Division of Iganga Municipality. Our first work, in 2019, was in Mayuge District." },
         { question: "Someone is in danger now. Who should I call?", answer: "Call the police on 999 or 112. For a child, call the Uganda Child Helpline free on 116, day or night. Please do not wait for an email to be answered." },
@@ -312,9 +314,24 @@ export const PAGES = [
     ],
   },
   {
-    key: "donate", title: "Donate", path: "/donate", publish: false, seo: {},
-    note: "Needs content from CEVA: bank and PayPal details, checked by a Super Admin against bank records.",
-    blocks: [block("Hero", { heading: "Give to CEVA", layout: "plain", mainTone: "donate", look: { background: "glow" } })],
+    key: "donate", title: "Donate", path: "/donate", publish: true,
+    seo: { title: "Donate to CEVA", description: "Give to CEVA’s work with vulnerable children, women and families in Iganga, Uganda. See the ways to give and what your gift supports." },
+    note: "Needs content from CEVA: what a certain amount pays for, and whether givers get a receipt.",
+    blocks: [
+      block("Hero", { heading: "Give to CEVA", intro: "Your gift supports vulnerable children, women and families in Iganga, Uganda.", mainLabel: "See the ways to give", mainLink: "#ways-to-give", mainTone: "donate", layout: "plain", look: { background: "glow" } }),
+      block("Donate", { heading: "Ways to give", intro: "Please copy the details exactly, and check them again before you send.", look: { anchor: "ways to give" } }),
+      block("Cards", { heading: "The work your gift supports", layout: "carousel", items: programmeCards(), look: { background: "shaded" } }),
+      block("Cards", { heading: "Other ways to give", layout: "grid", items: [
+        { title: "Give things", icon: "gift", body: "Please ask first, so that we can tell you what is needed now.", linkLabel: "Ask what is needed", href: "/contact" },
+        { title: "Give your time", icon: "hand", body: "Offer your time and skills to people in Iganga.", linkLabel: "See how to help", href: "/get-started" },
+        { title: "Give as an organisation", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "/contact" },
+      ] }),
+      block("Questions", { heading: "Before you give", look: { background: "glow", width: "narrow" }, items: [
+        { question: "How do I know these details are really from CEVA?", answer: "Use only the details on this page. If anyone sends you other payment details in our name, do not pay. Ask us first, through our contact page." },
+        { question: "Will you ask me for my card number, PIN or password?", answer: "No. This website never asks for them, and nobody from CEVA should. If someone does, do not answer, and tell us." },
+        { question: "Can I say what my gift is for?", answer: "Write to us before you give, so that we can tell you what is possible." },
+      ] }),
+    ],
   },
   {
     key: "privacy", title: "Privacy", path: "/privacy", publish: false,

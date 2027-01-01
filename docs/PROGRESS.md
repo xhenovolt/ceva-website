@@ -37,6 +37,9 @@
 - The website answers at `www.cevacdo.org` (seen 1 January 2027).
 
 - Old addresses: Admins can send any old address to a live page or another website, and see which redirects no longer work.
+- A photo editor wherever there is a photo: light, crop, background removal, size, repair, words, and always a way back.
+- A Donate page, a Google map whose place staff choose themselves, and reminders that staff can clear.
+- Photos, videos and words can be dragged to any place on any section. More settings for each section, and new blocks: free space, one photo or video, tabs, table and buttons.
 
 **Urgent:** email to `@cevacdo.org` and the missing backups. See [DEPLOYMENT.md](DEPLOYMENT.md).
 

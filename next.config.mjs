@@ -11,7 +11,7 @@ const policy = Object.entries({
   "font-src": "'self' data:",
   // Staff send big files straight to the storage bucket.
   "connect-src": `'self' https://*.neon.tech${dev ? " ws:" : ""}`,
-  "frame-src": "'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.facebook.com",
+  "frame-src": "'self' https://www.youtube-nocookie.com https://player.vimeo.com https://www.tiktok.com https://www.facebook.com https://www.google.com",
   "worker-src": "'self' blob:",
   "object-src": "'none'",
   "base-uri": "'self'",

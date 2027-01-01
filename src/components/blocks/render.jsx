@@ -1,6 +1,7 @@
 import { pickEntries } from "@/lib/collections";
 import { BLOCKS } from ".";
 import { Section } from "./parts";
+import { isPlaced } from "./placed";
 
 const PUCK = { isEditing: false };
 
@@ -11,6 +12,7 @@ function resolve(values, fields, parts) {
   for (const [name, f] of Object.entries(fields)) {
     const value = values[name];
     if (f.kind === "image" || f.kind === "file" || f.kind === "video") out[name] = (value && media.get(value.id)) ?? null;
+    if (f.kind === "group") out[name] = resolve(value, f.fields, parts);
     if (f.kind === "list") out[name] = value.map((item) => resolve(item, f.fields, parts));
     if (f.kind === "form") out[name] = (value && forms?.get(value.id)) ?? null;
     if (f.kind === "shared") {
@@ -43,6 +45,7 @@ export function Blocks({ content, media, sections, forms, entries, donations, ne
     if (block.type === "Entries") props.items = pickEntries(block.props, entries, media);
     // A list with nothing to say leaves no empty band behind.
     if (block.type === "Entries" && !props.items.length && !props.empty.trim()) return null;
+    if (block.type === "Free" && !props.look.placed.some(isPlaced)) return null;
     if (block.type === "Donate") props.methods = donations;
     // A shared section draws its own bands.
     if (topLevel) return <Render key={props.id} {...props} puck={PUCK} />;

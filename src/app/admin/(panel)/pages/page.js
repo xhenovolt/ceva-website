@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ActionForm, Field } from "@/components/admin/fields";
+import { Reminder } from "@/components/admin/reminder";
 import { PageHead, StateBadge } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
 import { hasChanges, isLive } from "@/lib/pages";
@@ -30,7 +31,7 @@ export default async function PagesPage({ searchParams }) {
             <div className="min-w-0">
               <p className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="font-semibold">{page.title}</span><State page={page} /></p>
               <p className="break-all text-sm text-dim">{page.path}</p>
-              {page.note && <p className="text-sm text-warn">{page.note}</p>}
+              {page.note && <Reminder kind="page" id={page.id} text={page.note} mayClear={mayEdit} />}
             </div>
             {trash ? can(staff.role, "content.delete") && (
               <ActionForm action={untrashPage} submit="Restore" className="space-y-2"><input type="hidden" name="id" value={page.id} /></ActionForm>

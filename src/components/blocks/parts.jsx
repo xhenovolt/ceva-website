@@ -1,7 +1,9 @@
 import "./frame.css";
+import { inkOn } from "@/lib/blocks/colour";
 import { safeHref } from "@/lib/blocks/fields";
 import { framing } from "@/lib/media/frame";
 import { mediaUrl, RATIOS, WIDTHS } from "@/lib/media/rules";
+import { PlacedLayer } from "./placed";
 
 /** Shown only in the editor, so an empty setting never reaches visitors. */
 export function Hint({ puck, children }) {
@@ -77,11 +79,18 @@ export function Picture({ media, ratio, sizes = "100vw", priority = false, decor
 
 /** The band around every block, with the common appearance settings. */
 export function Section({ look, puck, children }) {
-  const { background, spacing, width, align, show, hidden } = look;
+  const { background, colour, backPicture, backShade, spacing, width, align, show, hidden, textSize = "normal", box = "none", enter = "theme", height = "auto", placed = [], anchor } = look;
+  const own = background === "own" && colour ? { backgroundColor: colour, color: inkOn(colour) }
+    : background === "picture" && backPicture ? { "--back": `url("${mediaUrl(backPicture.id, { w: 1920, v: backPicture.v })}")`, "--back-shade": `${backShade}%`, "--back-spot": `${(backPicture.focalX ?? 0.5) * 100}% ${(backPicture.focalY ?? 0.5) * 100}%` } : undefined;
+  // A choice without its colour or picture looks like a plain section.
+  const ground = ["own", "picture"].includes(background) && !own ? "plain" : background;
+  const extra = [textSize !== "normal" && `b-text-${textSize}`, box !== "none" && `b-box-${box}`, enter !== "theme" && `b-enter-${enter}`, height !== "auto" && `b-height-${height}`, placed.length > 0 && "b-has-placed", hidden && "b-is-hidden"].filter(Boolean).map((name) => ` ${name}`).join("");
+  const id = String(anchor ?? "").trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || undefined;
   return (
-    <section className={`b-section b-bg-${background} b-space-${spacing} b-width-${width} b-align-${align} b-show-${show}${hidden ? " b-is-hidden" : ""}`}>
+    <section id={id} style={own} className={`b-section b-bg-${ground} b-space-${spacing} b-width-${width} b-align-${align} b-show-${show}${extra}`}>
       {hidden && <Hint puck={puck}>Hidden from visitors</Hint>}
       <div className="b-inner">{children}</div>
+      {placed.length > 0 && <PlacedLayer items={placed} />}
     </section>
   );
 }

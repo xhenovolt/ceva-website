@@ -1,4 +1,5 @@
 import { USUAL_FRAME } from "@/lib/media/frame";
+import { FREE_START } from "./place";
 
 /**
  * The kinds of setting a block can have. Each block lists its settings once, and
@@ -44,6 +45,12 @@ export const place = (label, o = {}) => ({ kind: "place", label, initial: null, 
 /** How strong something is, from 0 to 100. */
 export const percent = (label, o = {}) => ({ kind: "percent", label, initial: 70, ...o });
 
+/** A place on a map: { lat, lng, zoom, name, pin }. */
+export const spotOnMap = (label, o = {}) => ({ kind: "map", label, initial: null, ...o });
+
+/** A colour like #1060B0, or nothing. */
+export const colour = (label, o = {}) => ({ kind: "colour", label, initial: "", ...o });
+
 /** What lies between a picture and the words on top of it. Without words on top, nothing ever does. */
 export const shading = {
   shadeOn: choice("Shade, for words on top", { words: "Only behind the words", all: "Over the whole picture", none: "No shade" }),
@@ -59,12 +66,41 @@ export function initialValues(fields) {
   );
 }
 
+/** Shapes and edges of a picture that stands by itself. */
+export const shapes = () => choice("Shape", { own: "As it is", "16x9": "Wide", "4x3": "Landscape", "1x1": "Square", "3x4": "Portrait" });
+export const edges = () => choice("Edge", { theme: "Like the theme", square: "Square corners", round: "Round corners", circle: "Circle", shadow: "With a shadow", none: "No background behind it" });
+
+/** Photos, videos and words that staff drag to any place on a section. */
+const placed = list("Photos, videos and words placed anywhere", {
+  picture: image("Photo"),
+  ...moving,
+  plays: choice("The video", { self: "Plays by itself, without sound", press: "Waits for a press" }),
+  words: longText("Words", { max: 400 }),
+  wordSize: choice("Size of the words", { normal: "Normal", small: "Small", large: "Large", huge: "Very large" }),
+  ground: colour("Colour behind the words"),
+  href: link("Where a press leads (optional)"),
+  shape: shapes(),
+  edge: edges(),
+  layer: choice("Lies", { front: "In front of the section", behind: "Behind the section’s words" }),
+  phones: choice("On phones", { below: "Under the section, full width", same: "In its place, as on a computer", hide: "Not shown" }),
+  spot: { kind: "free", label: "Place", initial: FREE_START },
+}, { max: 12, byHand: true });
+
 /** Settings every block has. */
 export const look = group("Appearance", {
-  background: choice("Background", { plain: "Plain", shaded: "Shaded", brand: "Main colour", accent: "Highlight", glow: "Soft gradient", dusk: "Deep gradient" }),
-  spacing: choice("Space above and below", { normal: "Normal", small: "Small", large: "Large", none: "None" }),
-  width: choice("Width", { normal: "Normal", narrow: "Narrow", wide: "Wide" }),
-  align: choice("Text position", { left: "Left", center: "Centre" }),
+  placed,
+  height: choice("Least height", { auto: "As high as needed", low: "Low", medium: "Medium", high: "High", screen: "The whole screen" }),
+  background: choice("Background", { plain: "Plain", shaded: "Shaded", brand: "Main colour", accent: "Highlight", glow: "Soft gradient", dusk: "Deep gradient", own: "Own colour", picture: "Own picture" }),
+  colour: colour("Own background colour"),
+  backPicture: image("Own background picture"),
+  backShade: percent("How dark the shade on that picture is", { initial: 55 }),
+  spacing: choice("Space above and below", { normal: "Normal", small: "Small", large: "Large", huge: "Very large", none: "None" }),
+  width: choice("Width", { normal: "Normal", narrow: "Narrow", wide: "Wide", full: "The whole screen" }),
+  align: choice("Text position", { left: "Left", center: "Centre", right: "Right" }),
+  textSize: choice("Text size", { normal: "Normal", small: "Small", large: "Large", huge: "Very large" }),
+  box: choice("Box around it", { none: "None", line: "Thin line", shadow: "Shadow", panel: "Filled, with a shadow" }),
+  enter: choice("How it appears", { theme: "As the rest", none: "At once", fade: "Fades in", left: "From the left", right: "From the right", zoom: "Grows" }),
+  anchor: text("Name for links to this section, such as volunteer", { max: 40 }),
   show: choice("Show on", { all: "All devices", desktop: "Computers and tablets only", mobile: "Phones only" }),
   hidden: toggle("Hide this section"),
 });

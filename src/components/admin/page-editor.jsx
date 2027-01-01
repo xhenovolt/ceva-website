@@ -2,8 +2,8 @@
 
 import "@puckeditor/core/puck.css";
 import "@/components/blocks/blocks.css";
-import { Puck } from "@puckeditor/core";
-import { createContext, useContext, useRef } from "react";
+import { ActionBar, Puck } from "@puckeditor/core";
+import { createContext, useCallback, useContext, useRef, useState } from "react";
 import { publishNow, saveDraft } from "@/app/admin/(panel)/pages/actions";
 import { publishSection, saveSectionDraft } from "@/app/admin/(panel)/sections/actions";
 import { BLOCKS, CATEGORIES } from "@/components/blocks";
@@ -13,13 +13,15 @@ import { initialValues } from "@/lib/blocks/fields";
 import { pickEntries } from "@/lib/collections";
 import { buttonClass, inputClass } from "./styles";
 import { PlaceField } from "./place-field";
+import { FreeWindow } from "./free-window";
 import { FrameField } from "./frame-field";
+import { MapField } from "./map-field";
 import { MediaField } from "./media-field";
 import { VideoLink } from "./video-link";
 import { useAutosave } from "./use-autosave";
 
 const WITH_SLOTS = Object.keys(BLOCKS).filter((type) => BLOCKS[type].topLevel || Object.values(BLOCKS[type].fields).some((f) => f.kind === "slot"));
-const RICH_TEXT = { heading: { levels: [3, 4] }, code: false, codeBlock: false, horizontalRule: false, strike: false, underline: false, textAlign: false };
+const RICH_TEXT = { heading: { levels: [3, 4] }, code: false, codeBlock: false, horizontalRule: false };
 
 /** What differs between editing a page and editing a shared section. */
 const KINDS = {
@@ -27,6 +29,7 @@ const KINDS = {
   section: { save: saveSectionDraft, publish: publishSection, home: "/admin/sections" },
 };
 
+const EditorContext = createContext(null);
 const EMPTY = { sections: [], forms: [], media: new Map() };
 const SharedContext = createContext(EMPTY);
 
@@ -79,6 +82,25 @@ function SharedPreview({ section, look, puck }) {
   );
 }
 
+function ColourField({ label, value, onChange }) {
+  return (
+    <div className="text-base text-ink">
+      <label className="flex min-h-11 items-center gap-3 text-sm font-semibold"><input type="color" value={value || "#1060b0"} onChange={(e) => onChange(e.target.value)} className="h-11 w-14 cursor-pointer rounded border border-edge bg-panel p-1" />{label}</label>
+      <p className="text-sm text-dim">{value ? <>{value} <button type="button" className="cursor-pointer text-brand underline" onClick={() => onChange("")}>No colour</button></> : "None. Choose “Own colour” above as well."}</p>
+    </div>
+  );
+}
+
+function FreeButton({ count }) {
+  const { openFree } = useContext(EditorContext);
+  return (
+    <div className="text-base text-ink">
+      <button type="button" className={buttonClass} onClick={openFree}>Place photos and videos</button>
+      <p className="mt-1 text-sm text-dim">{count ? `${count} placed by hand.` : "Put photos, videos and words anywhere on this section, and drag them to the spot and size you want."}</p>
+    </div>
+  );
+}
+
 function toField(f) {
   const { label } = f;
   switch (f.kind) {
@@ -92,11 +114,15 @@ function toField(f) {
     case "shared": case "form": return { type: "custom", label, render: function Pick({ value, onChange }) { return <PickField kind={f.kind} label={label} value={value} onChange={onChange} />; } };
     case "group": return { type: "object", label, objectFields: toFields(f.fields) };
     case "slot": return { type: "slot", label, disallow: WITH_SLOTS };
-    case "list": return {
+    case "free": return { type: "custom", label, render: () => null };
+    case "list": if (f.byHand) return { type: "custom", label, render: function ByHand({ value }) { return <FreeButton count={value?.length ?? 0} />; } };
+      return {
       type: "array", label, max: f.max, arrayFields: toFields(f.fields), defaultItemProps: initialValues(f.fields),
       getItemSummary: (item, i) => item.heading || item.title || item.name || item.question || item.label || item.caption || `${label} ${i + 1}`,
     };
     case "place": return { type: "custom", label, render: function Put({ name, value }) { return <PlaceField label={label} name={name} value={value} />; } };
+    case "map": return { type: "custom", label, render: function Where({ value, onChange }) { return <MapField label={label} value={value} onChange={onChange} />; } };
+    case "colour": return { type: "custom", label, render: function Tint({ value, onChange }) { return <ColourField label={label} value={value} onChange={onChange} />; } };
     case "percent": return { type: "custom", label, render: function Amount({ value, onChange }) {
       return <label className="block text-sm font-semibold text-ink">{label}: {value}%<input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="block h-11 w-full cursor-pointer accent-brand" /></label>;
     } };
@@ -140,26 +166,38 @@ const VIEWPORTS = [
   { width: 1280, height: "auto", label: "Computer", icon: "Monitor" },
 ];
 
-const EditorContext = createContext(null);
+/** The small bar on a chosen section. */
+function SectionBar({ label, children, parentAction }) {
+  const { openFree } = useContext(EditorContext);
+  return (
+    <ActionBar>
+      <ActionBar.Group>{parentAction}{label && <ActionBar.Label label={label} />}</ActionBar.Group>
+      <ActionBar.Group><ActionBar.Action label="Place photos, videos and words anywhere" onClick={openFree}><span style={{ whiteSpace: "nowrap", fontSize: 13, padding: "0 4px" }}>＋ Photo or video</span></ActionBar.Action>{children}</ActionBar.Group>
+    </ActionBar>
+  );
+}
 
 function Actions() {
-  const { id, home, status, publish, publishing, mayPublish } = useContext(EditorContext);
+  const { free, closeFree, id, home, status, publish, publishing, mayPublish } = useContext(EditorContext);
   return (
     <div className="flex flex-wrap items-center gap-3 text-base text-ink">
       <span role="status" className={`max-w-md text-sm ${status.bad ? "font-semibold text-bad" : ""}`}>{status.text}</span>
       <a href={`${home}/${id}/preview`} target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost">Preview</a>
       <a href={home} className="adm-btn adm-btn-ghost">Leave</a>
       {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
+      <FreeWindow open={free} shared={useContext(SharedContext)} onClose={closeFree} />
     </div>
   );
 }
 
-const overrides = { headerActions: Actions };
+const overrides = { headerActions: Actions, actionBar: SectionBar };
 
 /** The visual editor. Saves the draft by itself shortly after each change. */
 export function PageEditor({ page, mayPublish, kind = "page", shared }) {
   const actions = KINDS[kind];
   const latest = useRef(page.data.content);
+  const [free, setFree] = useState(false);
+  const openFree = useCallback(() => setFree(true), []), closeFree = useCallback(() => setFree(false), []);
   const { status, publishing, change, publish } = useAutosave({
     base: page.base,
     save: (data, base) => actions.save({ id: page.id, data, base }),
@@ -173,7 +211,7 @@ export function PageEditor({ page, mayPublish, kind = "page", shared }) {
   }
 
   return (
-    <EditorContext value={{ id: page.id, home: actions.home, status, publish, publishing, mayPublish }}>
+    <EditorContext value={{ id: page.id, home: actions.home, status, publish, publishing, mayPublish, free, openFree, closeFree }}>
       <SharedContext value={shared ?? EMPTY}>
         <div className="contents" data-mode="light">
           <Puck config={CONFIGS[kind]} data={page.data} onChange={edited} overrides={overrides} viewports={VIEWPORTS} headerTitle={page.title} headerPath={page.path} height="100%" />

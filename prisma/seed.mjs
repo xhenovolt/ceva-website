@@ -73,7 +73,7 @@ try {
       await db.query("begin");
       await db.query(`insert into "Version" (id, "entityType", "entityId", label, data) values ($1, 'page', $2, 'Before the new wording', $3)`,
         [randomUUID(), now.id, now.published ?? { title: now.title, seo: now.seo, data: now.draft }]);
-      await db.query(`update "Page" set draft = $2, published = $3, note = $4, "publishedAt" = case when $5 then now() else "publishedAt" end, "updatedAt" = date_trunc('milliseconds', now()) where id = $1`, [now.id, draft, live, page.note ?? null, live !== now.published]);
+      await db.query(`update "Page" set draft = $2, published = $3, note = case when note is null then null else $4 end, "publishedAt" = case when $5 then now() else "publishedAt" end, "updatedAt" = date_trunc('milliseconds', now()) where id = $1`, [now.id, draft, live, page.note ?? null, live !== now.published]);
       await db.query("commit");
       refreshed += 1;
     }

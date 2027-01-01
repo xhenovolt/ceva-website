@@ -7,6 +7,7 @@ import { audit } from "@/lib/audit";
 import { UserError } from "@/lib/errors";
 import { CONSENT_CHOICES, CONSENT_LABELS, toChoice } from "@/lib/media/rules";
 import { addPhotoLink, openShortVideo } from "@/lib/media/links";
+import { openShortMap, searchPlaces } from "@/lib/media/places";
 import { findUses } from "@/lib/media/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -34,6 +35,16 @@ export async function linkPhoto(input) {
 /** Finds the real address behind a short one from the TikTok or Facebook app. */
 export async function findShortVideo(input) {
   return runStaffAction("media.upload", z.object({ address }), input, async (data) => ({ address: await openShortVideo(data.address) }));
+}
+
+/** For the map: looks for a place by name. */
+export async function findPlaces(input) {
+  return runStaffAction("content.draft", z.object({ words: z.string().trim().min(2, "Write the name of a place.").max(200) }), input, async ({ words }) => ({ places: await searchPlaces(words) }));
+}
+
+/** For the map: reads the place from an address of Google Maps. */
+export async function openMapAddress(input) {
+  return runStaffAction("content.draft", z.object({ address }), input, async (data) => ({ place: await openShortMap(data.address) }));
 }
 
 /** Changes one file, and records who decided about consent. */

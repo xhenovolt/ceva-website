@@ -196,3 +196,16 @@ export async function getLiveMedia(ids) {
   cacheLife("hours");
   return loadMedia(ids, { publicOnly: true });
 }
+
+/** Takes away the staff note about missing content. The words of the page are not touched. */
+export async function clearReminder({ kind, id }, staffId) {
+  await prisma.$transaction(async (tx) => {
+    const table = kind === "page" ? tx.page : tx.entry;
+    const found = await table.findUnique({ where: { id }, select: { title: true, note: true, updatedAt: true } });
+    if (!found) throw new UserError("It is no longer there.");
+    if (!found.note) return;
+    // The time of the last change stays the same, so that an editor that is open elsewhere can still save.
+    await table.update({ where: { id }, data: { note: null, updatedAt: found.updatedAt } });
+    await audit({ staffId, action: "update", entityType: kind, entityId: id, summary: `Removed the reminder on ${found.title}: ${found.note.slice(0, 200)}` }, tx);
+  });
+}

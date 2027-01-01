@@ -111,3 +111,9 @@
 | 107 | MODNet, a second model made for people, was tried and left out: in our own test it erased the face of a child in a CEVA photo | A tool that fails on the people CEVA serves must not be here |
 | 108 | An edited photo is a new file beside the original, whose name is in the new file's name. Only the latest edit is kept | Going back is always possible, without a new database column |
 | 109 | Only an Editor or above can change a photo everywhere. An Author saves a new photo, which needs its own consent decision | An edit can show more or less of a person than was agreed |
+| 110 | Maps are Google's own embedded map, which needs no key and no bill. Staff choose the place on an OpenStreetMap map (Leaflet), and see Google's map beside it | CEVA asked for Google Maps. Google's own picker needs a paid account |
+| 111 | Place search asks OpenStreetMap from our server, only when staff press Search. Nothing about the person who searches is sent | Free, and within its rules for light use |
+| 112 | The map on Contact shows the town, not an office | The addresses CEVA gave do not agree. Staff can move the pin themselves |
+| 113 | Any section can carry photos, videos and words placed by hand. Places are shares of the free room, and the section always grows to hold them. On phones they go under the section unless staff choose otherwise | CEVA wants to put anything anywhere, and words must stay readable on small screens |
+| 114 | Style in rich text is rebuilt from one allowed value, the side of the text | Nothing else can come through, and no style parser is needed |
+| 115 | A reminder that staff removed stays removed, also when the starting content is loaded again | It is theirs to clear |

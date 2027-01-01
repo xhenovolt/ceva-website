@@ -169,6 +169,31 @@ Editing happens on your own device, and the photo is not sent to any other compa
 
 You can move a photo to the trash only when nothing uses it. **Where this is used** shows you where it is.
 
+## Put a photo or video anywhere
+
+You can put photos, videos and words on any section of any page, at any spot and in any size.
+
+1. Choose **Pages**, then **Edit** next to the page. Click the section.
+2. Press **＋ Photo or video** in the black bar. The button **Place photos and videos** on the right does the same.
+3. Upload a photo or video, take one from the library, paste a video address, or press **Add words**.
+4. Drag it to its place. Pull the blue dot to change the size. The arrow keys move in tiny steps, and with Shift in bigger ones.
+5. On the right you can choose its shape and edge, and whether it lies in front of or behind the section’s words.
+6. Press **Phone** and look there too. What you move there changes phones only. Under **On phones** you can also show it under the section (the usual choice), or not at all.
+7. Press **Use this**, then publish the page as usual.
+
+For an empty place to design as you like, drag **Free space** from **Blocks** onto the page. For one photo or video between two sections, drag **One photo or video** there.
+
+Check that nothing covers words, buttons or faces.
+
+## Show a place on a map
+
+1. In the page editor, drag **Google map** onto the page, or click the map that is there. **Contact** has one.
+2. Press **Choose the place**. Search for a name, paste an address from Google Maps, or drag the red pin. You can also press a spot on the map.
+3. On the right you see the map as visitors will see it.
+4. Write the name of the place, press **Use this place**, and publish the page.
+
+Do not show the exact place of a home, or of a school together with the names of its children.
+
 ## Change the words on a page
 
 Choose **Pages**, then **Edit** next to the page. A computer is easier than a phone for this.
@@ -191,6 +216,14 @@ Choose **Pages**, then **Edit** next to the page. A computer is easier than a ph
 | Hide a section but keep it | Click it, then find **Hide this section** on the right and choose **Yes**. |
 
 Pages are built from ready-made sections, so they fit every screen. The most useful are **Page opening**, **Opening carousel**, **Text**, **Picture or video, and text**, **Cards**, **Gallery**, **List of entries** and **Call to action**.
+
+**The look of a section.** Open **Appearance** on the right. You can choose a background, your own colour or a picture behind the section, its height, width and spacing, the size and side of the words, a box around it, and how it appears. Words on your own colour turn black or white by themselves, so that they stay readable.
+
+**More sections.** There are also **Tabs**, **Table** and **Buttons**.
+
+**Links to a part of a page.** Write a name such as `volunteer` under **Name for links to this section**. A link to `#volunteer` then leads there.
+
+**Reminders.** An orange reminder in the list of pages says what is still missing. Visitors never see it. When it is dealt with, press **Done, remove this reminder**.
 
 **Carousels.** Click the carousel, then open **Slides** on the right to add, change or move slides. Up to six are possible, but three or four work better. In **Where the words go** you can put the words beside, under or on top of the picture.
 

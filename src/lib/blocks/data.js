@@ -1,5 +1,5 @@
 import "server-only";
-import { ALIGNS, MIN_WIDTH } from "@/lib/blocks/place";
+import { ALIGNS, FREE_START, MIN_FREE, MIN_WIDTH } from "@/lib/blocks/place";
 import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 import { FITS, MAX_ZOOM, USUAL_FRAME } from "../media/frame";
@@ -7,6 +7,7 @@ import { BLOCKS } from "@/components/blocks";
 import { isPublic, whyPrivate } from "../media/rules";
 import { videoSource } from "../media/address";
 import { safeHref } from "./fields";
+import { MAX_MAP_ZOOM, MIN_ZOOM, START } from "./map";
 
 export const SCHEMA_VERSION = 1;
 const MAX_BLOCKS = 300;
@@ -16,11 +17,19 @@ const UPGRADES = {};
 
 export const emptyPage = () => ({ schemaVersion: SCHEMA_VERSION, root: { props: {} }, content: [] });
 
+function aligned(tagName, { style }) {
+  const side = String(style ?? "").match(/(?:^|;)\s*text-align:\s*(left|center|right|justify)\s*(?:;|$)/)?.[1];
+  return { tagName, attribs: side ? { style: `text-align:${side}` } : {} };
+}
+
 export function cleanHtml(html) {
   return sanitizeHtml(html, {
-    allowedTags: ["p", "br", "strong", "b", "em", "i", "ul", "ol", "li", "a", "h3", "h4", "blockquote"],
-    allowedAttributes: { a: ["href"] },
+    allowedTags: ["p", "br", "strong", "b", "em", "i", "ul", "ol", "li", "a", "h3", "h4", "blockquote", "u", "s", "hr"],
+    allowedAttributes: { a: ["href"], p: ["style"], h3: ["style"], h4: ["style"] },
+    // The one style there is gets written anew below, so nothing else can come through.
+    parseStyleAttributes: false,
     transformTags: {
+      p: aligned, h3: aligned, h4: aligned,
       a: (_tag, attribs) => {
         const href = safeHref(attribs.href);
         return { tagName: "a", attribs: href ? { href } : {} };
@@ -52,9 +61,17 @@ function isReal(value, time) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+const mapRef = z.object({
+  lat: z.number().min(-85).max(85), lng: z.number().min(-180).max(180), zoom: z.number().min(MIN_ZOOM).max(MAX_MAP_ZOOM).catch(START.zoom),
+  name: z.string().trim().max(120).catch(""), pin: z.boolean().catch(true),
+}).nullable().catch(null).default(null);
+
 const hundredths = z.number().min(0).max(100);
 const phoneRef = z.object({ x: hundredths, y: hundredths, width: hundredths.min(MIN_WIDTH) });
 const placeRef = phoneRef.extend({ align: z.enum(Object.keys(ALIGNS)).catch("left"), phone: phoneRef.nullable().catch(null).default(null) }).nullable().catch(null).default(null);
+
+const freeSpot = z.object({ x: hundredths, y: hundredths, width: hundredths.min(MIN_FREE) });
+const freeRef = freeSpot.extend({ phone: freeSpot.nullable().catch(null).default(null) }).catch(FREE_START).default(FREE_START);
 
 /** The shade used to have three names. */
 const OLD_SHADES = { light: 60, normal: 72, strong: 86 };
@@ -68,7 +85,10 @@ function fieldSchema(f) {
     case "image": case "file": case "video": return mediaRef.default(null);
     case "frame": return frameRef;
     case "place": return placeRef;
+    case "free": return freeRef;
     case "percent": return z.preprocess((v) => OLD_SHADES[v] ?? v, z.number().min(0).max(100)).catch(f.initial).default(f.initial);
+    case "map": return mapRef;
+    case "colour": return z.string().regex(/^(#[0-9a-f]{6})?$/i).catch("").default("");
     case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);
     case "when": return z.string().refine((v) => !v || isReal(v, f.time), `${f.label}: choose a real date${f.time ? " and time" : ""}.`).default("");

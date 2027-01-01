@@ -5,14 +5,17 @@ async function ask(url, tries = 2) {
   try {
     const answer = await fetch(url, { signal: AbortSignal.timeout(6000) });
     if (answer.status >= 500 || answer.status === 429) throw new Error("busy");
-    return answer.ok ? answer : null;
+    // Read here, so that a picture that stops halfway is asked for again.
+    return answer.ok ? Buffer.from(await answer.arrayBuffer()) : null;
   } catch (error) {
     if (tries > 1) return ask(url, tries - 1);
     throw error;
   }
 }
 const fromOembed = (address) => async (id) => {
-  const about = await (await ask(address(id)))?.json().catch(() => null);
+  const text = await ask(address(id));
+  let about = null;
+  try { about = JSON.parse(text); } catch { /* not an answer we know */ }
   const still = URL.canParse(about?.thumbnail_url) && new URL(about.thumbnail_url);
   return still && still.protocol === "https:" && /\.(vimeocdn\.com|tiktokcdn(-\w+)?\.com|ibyteimg\.com)$/.test(still.hostname) ? ask(still) : null;
 };
@@ -35,7 +38,7 @@ export async function GET(request, { params }) {
     const found = await find(id);
     if (!found) return missing(600);
     // Older YouTube stills have black bars, which trimming takes off.
-    const picture = sharp(Buffer.from(await found.arrayBuffer()), { limitInputPixels: 20_000_000 });
+    const picture = sharp(found, { limitInputPixels: 20_000_000 });
     const body = await (from === "youtube" ? picture.trim({ background: "#000000", threshold: 18 }) : picture).resize({ width, height: 1280, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
     return new Response(body, { headers: { "Content-Type": "image/webp", "Content-Length": String(body.length), "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400, s-maxage=604800" } });
   } catch {

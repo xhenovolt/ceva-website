@@ -9,8 +9,8 @@ import { hasVisual } from "@/components/blocks/visual";
 import { ALIGNS, MIN_WIDTH, moved, onPhone, STARTS } from "@/lib/blocks/place";
 import { buttonClass, quietButton } from "./styles";
 
-const SCREENS = { computer: ["Computer", 1280, 720], phone: ["Phone", 360, 720] };
-const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+export const SCREENS = { computer: ["Computer", 1280, 720], phone: ["Phone", 360, 720] };
+export const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const SMALL = 0.5;
 const BIG = 5;
 const STAGE_CSS = "html,body{margin:0;overflow:hidden}[data-words]{outline:3px dashed #1060B0;outline-offset:4px;cursor:move;touch-action:none;user-select:none;pointer-events:auto!important}.site :is(a,button,summary,video){pointer-events:none!important}.b-play,.b-moving-tools,.b-film-button,.b-film-press{display:none!important}";
@@ -30,19 +30,33 @@ function placed({ type, props }, n, place) {
   return { ...props, place, ...(type === "Hero" ? { layout: "over" } : { words: "over" }) };
 }
 
-/** The real section at the real width of a screen, made smaller to fit. */
-function Stage({ screen, label, onMove, children }) {
-  const [, width, height] = SCREENS[screen];
+/**
+ * The real section at the real width of a screen, made smaller to fit. `grab` gets a press and returns what to do
+ * with each move in pixels. `tall` shows all of a high section instead of one screen of it.
+ */
+export function Stage({ screen, label, onMove, grab, css = STAGE_CSS, tall, children }) {
+  const [, width, one] = SCREENS[screen];
+  const [full, setFull] = useState(one);
+  const height = tall ? full : one;
+  const sheet = useRef(null);
   const box = useRef(null);
   const [inside, setInside] = useState(null);
   const [scale, setScale] = useState(0.4);
   const from = useRef(null);
 
   useEffect(() => {
-    const watch = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / width, (window.innerHeight * 0.5) / height)));
+    const watch = new ResizeObserver(([entry]) => setScale(Math.min(1, entry.contentRect.width / width, tall ? 1 : (window.innerHeight * 0.5) / height)));
     watch.observe(box.current);
     return () => watch.disconnect();
-  }, [width, height]);
+  }, [width, height, tall]);
+  useEffect(() => { if (sheet.current) sheet.current.textContent = css; }, [css, inside]);
+  useEffect(() => {
+    if (!tall || !inside) return;
+    // It only grows: a section as high as the screen would otherwise chase its own height.
+    const watch = new ResizeObserver(() => setFull((old) => Math.min(4000, Math.max(old, inside.scrollHeight))));
+    watch.observe(inside.firstElementChild);
+    return () => watch.disconnect();
+  }, [tall, inside]);
 
   function ready(frame) {
     const doc = frame?.contentDocument;
@@ -50,12 +64,20 @@ function Stage({ screen, label, onMove, children }) {
     doc.body.dataset.ready = "1";
     for (const sheet of document.querySelectorAll("style, link[rel=stylesheet]")) doc.head.append(doc.importNode(sheet, true));
     const own = doc.createElement("style");
-    own.textContent = STAGE_CSS;
+    sheet.current = own;
     doc.head.append(own);
     setInside(doc.body);
   }
 
   function press(event) {
+    if (grab) {
+      const go = grab(event);
+      if (!go) return;
+      event.preventDefault();
+      from.current = { x: event.clientX, y: event.clientY, go };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
     const words = event.target.closest("[data-words]");
     if (!words) return;
     event.preventDefault();
@@ -72,6 +94,7 @@ function Stage({ screen, label, onMove, children }) {
   function drag(event) {
     const start = from.current;
     if (!start) return;
+    if (start.go) return start.go(event.clientX - start.x, event.clientY - start.y);
     const part = (by, room) => (room > 1 ? (by / room) * 100 : 0);
     start.move(part(event.clientX - start.x, start.across), part(event.clientY - start.y, start.down));
   }

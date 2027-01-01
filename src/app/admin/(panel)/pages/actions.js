@@ -115,3 +115,12 @@ export async function deleteTemplate(_previous, formData) {
     return "Deleted.";
   });
 }
+
+/** Removes the note about missing content, once it is dealt with. */
+export async function clearReminder(input) {
+  return runStaffAction("content.draft", z.object({ kind: z.enum(["page", "entry"]), id }), input, async (data, staff) => {
+    await pages.clearReminder(data, staff.id);
+    revalidatePath("/admin", "layout");
+    return { message: "Reminder removed." };
+  });
+}

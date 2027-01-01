@@ -8,6 +8,9 @@ import { VideoPlayer } from "./video-player";
 /** Whether there is anything to show. A video that is not public any more has already been taken out. */
 export const hasVisual = ({ picture, video, videoUrl }) => Boolean(picture || video || videoSource(videoUrl));
 
+/** Class and strength of the shade between a picture and the words on it. */
+export const shadeOf = ({ shadeOn, shade }) => ({ className: ` b-shade-${shadeOn}`, style: { "--shade": `${shade}%` } });
+
 /**
  * The picture or video of a block. A library video comes first, then an address elsewhere, then the
  * picture, which is also what a video shows before it plays. YouTube videos start by themselves unless `silent` is false. The rest is passed on to `Picture`.

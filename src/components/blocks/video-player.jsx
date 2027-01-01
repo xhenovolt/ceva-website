@@ -14,9 +14,11 @@ function isOver(message) {
 /** People who asked for less movement or less data press play themselves. */
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection?.saveData);
 
-/** YouTube writes its title over the first seconds, so our cover stays that long. Later it only waits for the picture. */
-const TITLE_GONE = 3200;
-const PICTURE_BACK = 250;
+/** YouTube shows its title and marks for about three seconds after every start, so our cover stays that long. */
+const TITLE_GONE = 3600;
+/** It starts again this many seconds before the end, after our cover has faded in. Once over, YouTube shows other videos. */
+const NEAR_END = 1.4;
+const FADE = 600;
 /** Only one video plays by itself at a time. The others wait for their turn. */
 const waiting = new Set();
 let current = null;
@@ -42,22 +44,33 @@ function Moving({ src, title, onSound, children }) {
   const { origin } = new URL(src);
 
   useEffect(() => {
-    let timer, state, seen = false;
+    let timer, state, length = 0;
+    const showLater = (wait) => { clearTimeout(timer); timer = setTimeout(() => setShown(true), wait); };
+    const say = (func, args = []) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), origin);
+    function again() {
+      setShown(false);
+      clearTimeout(timer);
+      timer = setTimeout(() => { say("seekTo", [0, true]); say("playVideo"); showLater(TITLE_GONE); }, FADE);
+    }
     const listen = (event) => {
       if (event.source !== frame.current?.contentWindow || event.origin !== origin) return;
       let data = event.data;
       if (typeof data === "string") try { data = JSON.parse(data); } catch { return; }
-      const now = data?.info?.playerState;
+      clearInterval(asking);
+      const { playerState: now, duration, currentTime } = data?.info ?? {};
+      if (duration) length = duration;
+      if (length > NEAR_END * 2 && currentTime > length - NEAR_END) { length = 0; again(); }
       if (now === undefined || now === state) return;
       state = now;
-      clearTimeout(timer);
-      // While it loads, stops or starts again, people see our cover and not a black box.
-      if (now === 1) timer = setTimeout(() => { seen = true; setShown(true); }, seen ? PICTURE_BACK : TITLE_GONE);
-      else setShown(false);
-      if (now === 0) for (const [func, args] of [["seekTo", [0, true]], ["playVideo", []]]) event.source.postMessage(JSON.stringify({ event: "command", func, args }), origin);
+      // While it loads or stops, people see our cover and not a black box.
+      if (now === 0) again();
+      else if (now === 1) showLater(TITLE_GONE);
+      else if (now !== 3) { clearTimeout(timer); setShown(false); }
     };
     window.addEventListener("message", listen);
-    return () => { clearTimeout(timer); window.removeEventListener("message", listen); };
+    // The player may not be ready the first time, so this asks until it answers.
+    const asking = setInterval(() => frame.current?.contentWindow?.postMessage(JSON.stringify(AFTER_LOAD["www.youtube-nocookie.com"]), origin), 700);
+    return () => { clearInterval(asking); clearTimeout(timer); window.removeEventListener("message", listen); };
   }, [origin]);
 
   function toggle() {
@@ -67,9 +80,7 @@ function Moving({ src, title, onSound, children }) {
   return (
     <>
       <span className="b-moving-box"><iframe
-        ref={frame} className="b-moving" src={`${src}&autoplay=1&mute=1&disablekb=1&fs=0`} title={title || "Video"} tabIndex={-1} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"
-        onLoad={(e) => e.currentTarget.contentWindow.postMessage(JSON.stringify(AFTER_LOAD["www.youtube-nocookie.com"]), origin)}
-      /></span>
+        ref={frame} className="b-moving" src={`${src}&autoplay=1&mute=1&disablekb=1&fs=0`} title={title || "Video"} tabIndex={-1} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin" /></span>
       <span className="b-moving-cover" data-gone={(shown && !paused) || undefined}>{children}</span>
       <span className="b-moving-tools">
         <button type="button" onClick={toggle}><span aria-hidden="true">{paused ? "▶" : "❚❚"}</span><span className="sr-only">{paused ? "Play video" : "Pause video"}</span></button>

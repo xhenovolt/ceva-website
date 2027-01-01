@@ -1,9 +1,9 @@
-import { autoplay, choice, file, image, link, list, longText, moving, text, visual } from "@/lib/blocks/fields";
+import { autoplay, choice, file, image, link, list, longText, moving, shading, text, visual } from "@/lib/blocks/fields";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
 import { Icon, ICON_CHOICES } from "./icons";
 import { Button, Heading, Hint, Picture, Title } from "./parts";
-import { hasVisual, Visual } from "./visual";
+import { hasVisual, shadeOf, Visual } from "./visual";
 
 const words = choice("Where the words go", { below: "Below the picture", over: "On top of the picture" });
 
@@ -17,15 +17,17 @@ export const Cards = {
     heading,
     layout: choice("Layout", { grid: "Side by side", carousel: "Carousel", rows: "One per row", lifted: "Side by side, over the opening carousel" }),
     words,
+    ...shading,
     seconds: autoplay,
     items: list("Cards", {
       title: text("Title", { required: true, max: 100 }), body: longText("Text", { max: 400 }), icon: choice("Icon", ICON_CHOICES), picture: image("Picture"), ...moving,
       linkLabel: text("Link words", { max: 60 }), href: link("Link"),
     }, { required: true, max: 12 }),
   },
-  render: ({ heading: title, layout, words: place, seconds, items, puck }) => {
+  render: ({ heading: title, layout, words: place, shadeOn, shade, seconds, items, puck }) => {
+    const over = place === "over" ? shadeOf({ shadeOn, shade }) : null;
     const cards = items.map((item, i) => (
-          <article key={i} className={`b-card${ICONS.has(item.icon) ? " b-card-icon" : ""}${place === "over" && hasVisual(item) ? " b-card-over" : ""}`}>
+          <article key={i} className={`b-card${ICONS.has(item.icon) ? " b-card-icon" : ""}${over && hasVisual(item) ? ` b-card-over${over.className}` : ""}`} style={over?.style}>
             {hasVisual(item) && <Visual of={item} title={item.title} ratio={place === "over" ? "3x4" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />}
             <div>
               {ICONS.has(item.icon) && <span className="b-icon"><Icon name={item.icon} size={28} /></span>}
@@ -118,12 +120,14 @@ export const Gallery = {
     heading,
     layout: choice("Layout", { carousel: "Carousel", grid: "Grid" }),
     words,
+    ...shading,
     seconds: autoplay,
     items: list("Pictures and videos", { picture: image("Picture", visual), ...moving, caption: text("Caption", { max: 200 }) }, { required: true, max: 40 }),
   },
-  render: ({ heading: title, layout, words: place, seconds, items, puck }) => {
+  render: ({ heading: title, layout, words: place, shadeOn, shade, seconds, items, puck }) => {
+    const over = place === "over" ? shadeOf({ shadeOn, shade }) : null;
     const pictures = items.filter((item) => hasVisual(item) || puck?.isEditing).map((item, i) => (
-            <figure key={i} className={place === "over" ? "b-figure-over" : undefined}>
+            <figure key={i} className={over ? `b-figure-over${item.caption ? over.className : ""}` : undefined} style={over?.style}>
               <Visual of={item} title={item.caption} ratio="4x3" puck={puck} sizes="(min-width: 48rem) 24rem, 80vw" />
               {item.caption && <figcaption>{item.caption}</figcaption>}
             </figure>

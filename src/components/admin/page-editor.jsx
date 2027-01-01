@@ -95,6 +95,9 @@ function toField(f) {
       type: "array", label, max: f.max, arrayFields: toFields(f.fields), defaultItemProps: initialValues(f.fields),
       getItemSummary: (item, i) => item.heading || item.title || item.name || item.question || item.label || item.caption || `${label} ${i + 1}`,
     };
+    case "percent": return { type: "custom", label, render: function Amount({ value, onChange }) {
+      return <label className="block text-sm font-semibold text-ink">{label}: {value}%<input type="range" min={0} max={100} step={5} value={value} onChange={(e) => onChange(Number(e.target.value))} className="block h-11 w-full cursor-pointer accent-brand" /></label>;
+    } };
     case "frame": return { type: "custom", label, render: function Fit({ value, onChange }) { return <FrameField label={label} value={value} onChange={onChange} />; } };
     case "image": case "video": case "file": return {
       type: "custom", label,

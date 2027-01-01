@@ -42,5 +42,4 @@
 
 **To settle later**
 - Deleting trash for good after 30 days needs a scheduled job.
-- Some hosts limit upload size (Vercel: about 4.5 MB). Large photos are shrunk on the device first, but PDFs are not.
 - Resized pictures are made on request; add a CDN or stored copies if traffic grows.

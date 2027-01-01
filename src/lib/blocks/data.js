@@ -51,6 +51,9 @@ function isReal(value, time) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
+/** The shade used to have three names. */
+const OLD_SHADES = { light: 60, normal: 72, strong: 86 };
+
 function fieldSchema(f) {
   switch (f.kind) {
     case "text": case "longText": case "link":
@@ -59,6 +62,7 @@ function fieldSchema(f) {
       return z.string().max(f.max, `${f.label} is too long.`).default("").transform(cleanHtml);
     case "image": case "file": case "video": return mediaRef.default(null);
     case "frame": return frameRef;
+    case "percent": return z.preprocess((v) => OLD_SHADES[v] ?? v, z.number().min(0).max(100)).catch(f.initial).default(f.initial);
     case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);
     case "when": return z.string().refine((v) => !v || isReal(v, f.time), `${f.label}: choose a real date${f.time ? " and time" : ""}.`).default("");
@@ -199,7 +203,7 @@ function checkValue(value, f, say, { media, sections, forms, siblings }) {
   const instead = f.orVideo && (siblings.video || siblings.videoUrl);
   if (typeof value === "string" && GAP.test(value)) say(`${f.label} still says “Needs content from CEVA”. Fill in or remove that part.`);
   if (f.must && value !== f.must.value) say(f.must.message);
-  if (f.required && !instead && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
+  if (f.required && !instead && !(f.orVisual && (siblings.picture || siblings.video || siblings.videoUrl)) && (value === null || value.length === 0 || (f.kind === "richText" && !value.replace(/<[^>]*>/g, "").trim()))) {
     say(f.orVideo ? "choose a picture or a video." : `${f.label} is empty.`);
   }
   if (f.kind === "link" && value) {

@@ -38,6 +38,14 @@ export const moving = {
   videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
   frame: frame("Size and position"),
 };
+/** How strong something is, from 0 to 100. */
+export const percent = (label, o = {}) => ({ kind: "percent", label, initial: 70, ...o });
+
+/** What lies between a picture and the words on top of it. Without words on top, nothing ever does. */
+export const shading = {
+  shadeOn: choice("Shade, for words on top", { words: "Only behind the words", all: "Over the whole picture", none: "No shade" }),
+  shade: percent("How dark the shade is"),
+};
 /** Marks a picture that is needed unless there is a video. */
 export const visual = { required: true, orVideo: true };
 

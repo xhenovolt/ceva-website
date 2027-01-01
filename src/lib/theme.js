@@ -348,6 +348,8 @@ function partVars(tokens, key) {
   return vars;
 }
 
+/** Cards that are pointed at, or that sit over the opening carousel. */
+const LIFTED = { none: "none", soft: "0 14px 34px rgb(0 0 0 / 0.14)", strong: "0 16px 40px rgb(0 0 0 / 0.28)" };
 const SHADOWS = {
   none: "none",
   soft: "0 2px 12px rgb(0 0 0 / 0.08)",
@@ -374,7 +376,7 @@ export function themeToCss(tokens, selector = ":root") {
     `--radius:${t.button === "pill" ? Math.max(t.radius, 0.5) : t.radius}rem`,
     `--button-radius:${t.button === "pill" ? "999px" : `${t.radius}rem`}`,
     `--space:${t.spacing}`,
-    `--shadow:${SHADOWS[t.shadow]}`,
+    `--shadow:${SHADOWS[t.shadow]}`, `--shadow-up:${LIFTED[t.shadow]}`, `--shadow-mark:${t.shadow === "none" ? "none" : "1rem 1rem 0 var(--c-accent)"}`,
     `--title-word:${t.titles === "two" ? "var(--c-donate)" : "inherit"}`,
     `--title-line:${t.titles === "plain" ? "none" : "block"}`,
   );

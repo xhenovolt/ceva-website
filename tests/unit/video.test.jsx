@@ -38,12 +38,22 @@ describe("videos on a page", () => {
   it("puts the words of a slide where staff want them", () => {
     const data = page("Slides", { label: "Work", items: [{ heading: "One", video: ref("v"), words: "center", shade: "strong" }, { heading: "Two", picture: ref("p") }, { heading: "Three", words: "none", videoUrl: "https://youtu.be/dQw4w9WgXcQ" }] });
     const html = draw(data);
-    expect(html).toContain("b-slide-center b-slide-over b-shade-strong");
+    expect(html).toMatch(/b-slide-center [^"]*b-slide-over b-shade-words" style="--shade:86%"/);
     expect(html).toContain("<video");
     expect(html).toContain("b-slide-left");
     expect(html).toContain("youtu.be");
     expect(mediaIds(data.content)).toEqual(["v", "p"]);
     expect(publishProblems(data, media())).toEqual([]);
+  });
+  it("lets a slide show only its picture or video, with no words and no shade", () => {
+    const data = page("Slides", { label: "Our work", items: [{ video: ref("v"), words: "center" }, { picture: ref("p") }, { heading: "Clear", picture: ref("p"), words: "top", shadeOn: "none", shade: 0 }] });
+    const html = draw(data);
+    expect(publishProblems(data, media())).toEqual([]);
+    expect(html.match(/b-slide-none/g)).toHaveLength(2);
+    expect(html).toContain('<h1 class="sr-only">Our work</h1>');
+    expect(html).toContain("b-shade-none");
+    expect(html).not.toMatch(/b-shade-(words|all)/);
+    expect(publishProblems(page("Slides", { label: "x", items: [{ body: "Words only" }] }), media()).join()).toMatch(/Heading.* is empty/);
   });
   it("keeps a video private until consent, and falls back to the picture", () => {
     const data = page("Gallery", { items: [{ picture: ref("p"), video: ref("v") }] });

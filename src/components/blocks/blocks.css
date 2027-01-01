@@ -55,15 +55,16 @@ body { --wrap: 76rem; }
 .b-hero img { width: 100%; }
 .b-hero-over { position: relative; overflow: hidden; grid-template: 1fr / minmax(0, 1fr); min-height: min(34rem, 70vh); border-radius: var(--radius); background: var(--p-over-bg); color: var(--p-over-text); }
 .site .b-hero-over > :not(.b-hero-words) { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; object-fit: cover; }
-.b-hero-over .b-hero-words { position: relative; z-index: 1; align-self: stretch; align-content: end; padding: 5rem clamp(1.25rem, 4vw, 3rem) clamp(1.5rem, 4vw, 3rem); background: linear-gradient(0deg, var(--dark) 60%, transparent); pointer-events: none; }
+.b-hero-over .b-hero-words { position: relative; z-index: 1; align-self: end; justify-self: start; margin: clamp(1rem, 3vw, 2.5rem); padding: 1.25rem 1.5rem; border-radius: var(--radius); pointer-events: none; }
+.b-align-center .b-hero-over .b-hero-words { justify-self: center; }
 .b-hero-over .b-hero-words > * { max-width: 44rem; }
 .b-hero-over .b-hero-words a { pointer-events: auto; }
-.b-hero-over:has(> [data-sound], > .b-playing) .b-hero-words { visibility: hidden; }
+.b-hero-over:has(> [data-sound], > .b-playing) { &::after { display: none; } .b-hero-words { visibility: hidden; } }
 .site .b-hero-over .b-player-start { place-items: start end; padding: 1.5rem; }
 .b-hero-over .b-player-start .b-play { z-index: 3; }
 @media (min-width: 48rem) {
   .b-hero-beside:has(> :nth-child(2)) { grid-template-columns: 1.1fr 1fr; gap: 3.5rem; }
-  .b-hero-beside > :is(.b-frame, .b-film, .b-player) { box-shadow: 1rem 1rem 0 var(--c-accent); }
+  .b-hero-beside > :is(.b-frame, .b-film, .b-player) { box-shadow: var(--shadow-mark); }
 }
 
 .b-prose { max-width: 42em; }
@@ -144,7 +145,8 @@ body { --wrap: 76rem; }
 .site .b-slide > :not(.b-slide-words) { width: 100%; height: auto; border-radius: 0; aspect-ratio: 16 / 9; }
 .site :is(.b-slide-left, .b-slide-right) > :not(.b-slide-words) { aspect-ratio: 4 / 3; }
 .b-slide-words { position: relative; z-index: 1; display: grid; gap: 1rem; align-content: center; justify-items: start; padding: 2rem 1.5rem; text-align: left; pointer-events: none; }
-.b-slide-words > * { max-width: 44rem; }
+.b-slide-text { display: grid; gap: 1rem; justify-items: start; max-width: 44rem; }
+.b-slide-center .b-slide-text { justify-items: center; }
 .b-slide-words a { pointer-events: auto; }
 .b-slide-words h2 { margin: 0; font-size: clamp(1.9rem, 1.4rem + 2.2vw, 3.1rem); }
 .b-slide-none .b-slide-words { position: absolute; width: 1px; height: 1px; padding: 0 !important; overflow: hidden; clip-path: inset(50%); }
@@ -157,24 +159,25 @@ body { --wrap: 76rem; }
 .b-slide-center .b-actions { justify-content: center; }
 @media (min-width: 48rem) {
   :is(.b-slide-left, .b-slide-right) { grid-template: 1fr / minmax(0, 1fr); min-height: var(--slide); }
-  :is(.b-slide-left, .b-slide-right) .b-slide-words > * { max-width: min(36rem, 46vw); }
-  /* The picture only starts to show where the words have ended. */
-  .site :is(.b-slide-left, .b-slide-right) > :not(.b-slide-words) { position: absolute; inset: 0 0 0 auto; width: 52%; height: 100%; aspect-ratio: auto; mask-image: linear-gradient(90deg, transparent, #000 45%); }
-  .site .b-slide-right > :not(.b-slide-words) { inset: 0 auto 0 0; mask-image: linear-gradient(270deg, transparent, #000 45%); }
+  :is(.b-slide-left, .b-slide-right) .b-slide-text { max-width: min(36rem, 42vw); }
+  .site :is(.b-slide-left, .b-slide-right) > :not(.b-slide-words) { position: absolute; inset: 0 0 0 auto; width: 50%; height: 100%; aspect-ratio: auto; }
+  .site .b-slide-right > :not(.b-slide-words) { inset: 0 auto 0 0; }
+  .site .b-edge-fade.b-slide-left > :not(.b-slide-words) { mask-image: linear-gradient(90deg, transparent, #000 45%); }
+  .site .b-edge-fade.b-slide-right > :not(.b-slide-words) { mask-image: linear-gradient(270deg, transparent, #000 45%); }
   .b-slide-right .b-slide-words { justify-items: end; }
-  .b-slide-right .b-slide-words > * { width: min(36rem, 46vw); }
+  .b-slide-right .b-slide-text { width: min(36rem, 42vw); }
   .site .b-slide-under > :not(.b-slide-words) { aspect-ratio: auto; height: max(14rem, calc(var(--slide) - 18rem)); }
 }
 
-/* Shade between a picture and the words on top of it. */
-.b-shade-light { --shade: 60%; }
-.b-shade-normal { --shade: 72%; }
-.b-shade-strong { --shade: 86%; }
-:is(.b-slide-over, .b-hero-over, .b-card-over, .b-figure-over) { --dark: color-mix(in srgb, var(--p-over-bg) var(--shade, 78%), transparent); }
-.b-slide-over:not(.b-slide-plain)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--dark); }
-.b-slide-bottom:not(.b-slide-plain)::after { background: linear-gradient(0deg, var(--dark) 55%, transparent 96%); }
-.b-slide-top:not(.b-slide-plain)::after { background: linear-gradient(180deg, var(--dark) 55%, transparent 96%); }
-:is(.b-slide-over, .b-hero-over) :is(h1, h2, p) { text-shadow: 0 1px 10px rgb(0 0 0 / 0.45); }
+/* Shade between a picture and the words on top of it. Staff choose where it goes and how dark it is. */
+:is(.b-shade-words, .b-shade-all) { --dark: color-mix(in srgb, var(--p-over-bg) var(--shade), transparent); }
+.b-shade-words :is(.b-slide-text, .b-hero-words), .b-card-over.b-shade-words > div:last-child, .site .b-figure-over.b-shade-words figcaption { background: var(--dark); }
+.b-shade-words .b-slide-text { padding: clamp(1rem, 2vw, 1.5rem); border-radius: var(--radius); }
+.b-shade-all:not(.b-slide-plain)::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--dark); }
+/* Without a shade, only the letters get an outline, and the picture stays as it is. */
+.b-shade-none:not(.b-slide-plain) :is(h1, h2, h3, p, figcaption) { text-shadow: 0 0 2px var(--p-over-bg), 0 0 6px var(--p-over-bg), 0 1px 12px var(--p-over-bg); }
+.b-shade-none:not(.b-slide-plain) :is(p, figcaption) { font-weight: 600; }
+.b-slide-plain .b-slide-text { padding: 0; background: none; }
 
 /* Videos */
 .b-film { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); background: #000; }
@@ -210,7 +213,7 @@ body { --wrap: 76rem; }
 .site :is(.b-card-over, .b-figure-over) > :first-child { height: 100%; }
 .site .b-card-over > :first-child { aspect-ratio: 3 / 4; object-fit: cover; }
 .b-figure-over { height: 100%; }
-.b-card-over > div:last-child, .site .b-figure-over figcaption { position: relative; align-self: end; margin: 0; padding: 4rem 1.25rem 1.25rem; pointer-events: none; background: linear-gradient(0deg, var(--dark) 60%, transparent); }
+.b-card-over > div:last-child, .site .b-figure-over figcaption { position: relative; z-index: 1; align-self: end; margin: 0; padding: 1rem 1.25rem; pointer-events: none; }
 .site .b-card-over > div:last-child a { color: inherit; pointer-events: auto; }
 :is(.b-card-over, .b-figure-over) :is(.b-play, .b-film-press) { z-index: 3; }
 :is(.b-card-over, .b-figure-over):has(> [data-sound], > .b-playing) > :last-child:not(:first-child) { visibility: hidden; }
@@ -330,7 +333,7 @@ body { --wrap: 76rem; }
 .b-card > :is(img, .b-frame) + div > .b-icon { position: relative; margin-top: -3.4rem; }
 .site :is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) .b-card:not(.b-card-over) a:not(.b-button-main, .b-button-donate) { color: var(--p-card-link); }
 @media (hover: hover) {
-  .b-card:hover { transform: translateY(-0.35rem); border-color: var(--p-card-mark); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
+  .b-card:hover { transform: translateY(-0.35rem); border-color: var(--p-card-mark); box-shadow: var(--shadow-up); }
   .site .b-card:hover > :is(img, .b-frame) { scale: 1.05; }
   .b-card:hover .b-button-link::after { translate: 0.3rem 0; }
 }
@@ -344,7 +347,7 @@ body { --wrap: 76rem; }
 /* Cards that sit over the bottom of the opening carousel. */
 .b-cards-lifted { position: relative; z-index: 2; }
 .b-section:has(.b-cards-lifted) { background: none; }
-.b-cards-lifted .b-card { border-top: 4px solid var(--p-card-top, var(--c-accent)); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
+.b-cards-lifted .b-card { border-top: 4px solid var(--p-card-top, var(--c-accent)); box-shadow: var(--shadow-up); }
 @media (min-width: 48rem) {
   .b-cards-lifted { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 1.25rem; }
   .b-section:has(.b-carousel-slides) + .b-section:has(> .b-inner > .b-cards-lifted:first-child) { padding-top: 0; margin-top: -5.5rem; }

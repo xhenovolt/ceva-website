@@ -117,6 +117,8 @@ Add a picture as well. People see it before the video starts.
 
 **Starting by itself.** YouTube videos start by themselves, without sound, when they come into view. Visitors can pause them or press **Play with sound**. To change this for a page opening or a slide, edit the page and find **How a video plays (library and YouTube)**. Videos from TikTok, Facebook and Vimeo always wait until someone presses play.
 
+Each time a YouTube video starts again, its still picture shows for about three seconds, to hide YouTube’s title. For a short video that should repeat without a stop, upload the video file instead.
+
 Consent matters just as much for videos, also when the video is on YouTube.
 
 ## Photos, descriptions and consent
@@ -168,7 +170,17 @@ Choose **Pages**, then **Edit** next to the page. A computer is easier than a ph
 
 Pages are built from ready-made sections, so they fit every screen. The most useful are **Page opening**, **Opening carousel**, **Text**, **Picture or video, and text**, **Cards**, **Gallery**, **List of entries** and **Call to action**.
 
-**Carousels.** Click the carousel, then open **Slides** on the right to add, change or move slides. Up to six are possible, but three or four work better. In **Where the words go** you can put the words beside, under or on top of the picture. If words on top are hard to read, choose a darker shade.
+**Carousels.** Click the carousel, then open **Slides** on the right to add, change or move slides. Up to six are possible, but three or four work better. In **Where the words go** you can put the words beside, under or on top of the picture.
+
+**A picture or video with no words.** Leave the heading, text and buttons of a slide empty, or choose **No words, only read aloud**. The slide then shows only the picture or video, completely clear. The second way is better, because blind visitors still hear what the slide is about.
+
+**Shade behind words.** White words on a bright picture can be hard to read. For words on top, choose under **Shade, for words on top**:
+
+- **Only behind the words** keeps the rest of the picture clear. This is the usual choice.
+- **Over the whole picture** darkens all of it.
+- **No shade** leaves the picture as it is. Check on a phone that the words can still be read.
+
+**How dark the shade is** goes from 0 to 100%. Cards, galleries and page openings have the same choices.
 
 **Links** to our own pages start with a slash, such as `/contact`. Links to other websites start with `https://`.
 

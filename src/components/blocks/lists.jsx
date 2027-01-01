@@ -29,7 +29,7 @@ export const Cards = {
             {hasVisual(item) && <Visual of={item} title={item.title} ratio={place === "over" ? "3x4" : "4x3"} sizes="(min-width: 48rem) 24rem, 100vw" />}
             <div>
               {ICONS.has(item.icon) && <span className="b-icon"><Icon name={item.icon} size={28} /></span>}
-              <Heading as="h3" puck={puck} hint="Card title">{item.title}</Heading>
+              <Heading as={title ? "h3" : "h2"} puck={puck} hint="Card title">{item.title}</Heading>
               {item.body && <p>{item.body}</p>}
               <Button href={item.href} label={item.linkLabel} tone="link" />
             </div>

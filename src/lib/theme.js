@@ -245,6 +245,25 @@ export function contrastWarnings(colors) {
     .map((p) => ({ ...p, ratio: Math.floor(p.ratio * 100) / 100 }));
 }
 
+/** The same colours, with the hard to read ones made just darker (at night lighter) enough. Good ones stay exactly as they are. */
+export function readable(colors) {
+  const out = { ...colors };
+  const end = isDark(colors) ? "#FFFFFF" : "#000000";
+  const fix = (name, against) => {
+    let part = 1;
+    while (part > 0 && against.some((color) => contrast(mix(colors[name], end, part), color) < 4.5)) part = Math.max(0, part - 0.01);
+    if (part < 1) out[name] = mix(colors[name], end, part);
+  };
+  const pages = [colors.background, colors.surface];
+  for (const name of ["foreground", "muted", "primary", "donate"]) fix(name, pages);
+  // Words in the filled colours also lie on the gradient, which has both.
+  for (const [words, under] of [["onPrimary", ["primary", "donate"]], ["onDonate", ["donate"]], ["onAccent", ["accent"]]]) {
+    const worst = (color) => Math.min(...under.map((name) => contrast(color, out[name])));
+    if (worst(out[words]) < 4.5) out[words] = ["#FFFFFF", "#000000"].sort((a, b) => worst(b) - worst(a))[0];
+  }
+  return out;
+}
+
 /** The colours of a part when it keeps its usual look. */
 function usualColors(name, colors) {
   const { background: bg, foreground: text, accent, muted } = colors;

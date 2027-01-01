@@ -1,4 +1,6 @@
+import "./frame.css";
 import { safeHref } from "@/lib/blocks/fields";
+import { framing } from "@/lib/media/frame";
 import { mediaUrl, RATIOS, WIDTHS } from "@/lib/media/rules";
 
 /** Shown only in the editor, so an empty setting never reaches visitors. */
@@ -22,6 +24,30 @@ export function Button({ href, label, tone = "main" }) {
   const target = safeHref(href);
   if (!label || !target) return null;
   return <a className={`b-button b-button-${tone}`} href={target}>{label}</a>;
+}
+
+/** A box that a picture or video is fitted into. `back` is a small copy that fills what is left around it. */
+export function Frame({ of, media, ratio, back, children }) {
+  const shape = RATIOS[ratio] ?? (media?.width && media?.height ? media.width / media.height : 4 / 3);
+  const { fit, style } = framing(of, media, shape);
+  return (
+    <span className="b-frame" data-fit={fit} style={{ "--shape": shape, ...style }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- a small copy, only for its colours */}
+      {fit === "whole" && back && <img src={back} alt="" aria-hidden="true" loading="lazy" className="b-frame-back" />}
+      {children}
+    </span>
+  );
+}
+
+/** A picture fitted into a space of the shape `ratio`, the way staff chose. */
+export function FramedPicture({ frame, ratio, sizes, ...rest }) {
+  const { media, puck } = rest;
+  if (!media) return <Picture {...rest} />;
+  return (
+    <Frame of={frame} media={media} ratio={ratio} back={mediaUrl(media.id, { w: 320, v: media.v })}>
+      <Picture {...rest} puck={puck} sizes={frame?.zoom > 1.3 ? "(min-width: 48rem) 100vw, 200vw" : sizes} />
+    </Frame>
+  );
 }
 
 /** A responsive picture. `sizes` tells the browser how wide it will be drawn. */

@@ -21,11 +21,11 @@ export const Contact = ({ icon, text, href }) => <><Icon name={icon} size={18} /
 export function ContactStrip({ settings }) {
   const socials = socialsOf(settings);
   return (
-    <div className="s-top">
+    <aside aria-label="Contact details" className="s-top">
       <ul>
         {contactsOf(settings).slice(0, 4).map((item) => <li key={item.text}><Contact {...item} /></li>)}
         {socials.map(([name, href], i) => <li key={name} className={i ? undefined : "s-top-end"}><a href={href}>{name}</a></li>)}
       </ul>
-    </div>
+    </aside>
   );
 }

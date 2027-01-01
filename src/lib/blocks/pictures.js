@@ -1,10 +1,14 @@
 import { BLOCKS } from "@/components/blocks";
 import { initialValues } from "./fields";
 
+const WIDE = { bottom: 1, center: 1, top: 1, under: 1, none: 1 };
 const NAMES = ["heading", "title", "name", "caption"];
 const nameOf = (values) => NAMES.map((key) => values[key]).find((v) => typeof v === "string" && v.trim())?.trim() ?? "";
 /** The setting inside a list that holds a picture, such as the picture of each card. */
 const pictureIn = (f) => Object.keys(f.fields).find((name) => f.fields[name].kind === "image");
+
+/** How the picture or video in a place is fitted, and the shape of that place. */
+const frameBeside = (fields, values, at) => (fields.frame ? { frame: { path: [...at, "frame"], value: values.frame, ratio: values.shape ?? (values.words in WIDE ? "16x9" : "4x3") } } : {});
 
 /** The library video that is shown instead of a picture, or can be. */
 const filmBeside = (fields, values, at) => (fields.video?.kind === "video" ? { film: { path: [...at, "video"], value: values.video, address: fields.videoUrl && { path: [...at, "videoUrl"], value: values.videoUrl } } } : {});
@@ -20,13 +24,13 @@ export function picturePlaces(content, base = []) {
     const section = { id: props.id, type, label, index: base.length ? null : i, heading: nameOf(props), hidden: props.look.hidden, spots: [], more: null };
     const inside = [];
     for (const [name, f] of Object.entries(fields)) {
-      if (f.kind === "image") section.spots.push({ path: [...at, name], label: f.label, value: props[name], keep: Boolean(f.required), ...filmBeside(fields, props, at) });
+      if (f.kind === "image") section.spots.push({ path: [...at, name], label: f.label, value: props[name], keep: Boolean(f.required), ...filmBeside(fields, props, at), ...frameBeside(fields, props, at) });
       if (f.kind === "slot") inside.push(...picturePlaces(props[name], [...at, name]));
       const key = f.kind === "list" && pictureIn(f);
       if (!key) continue;
       const whole = Boolean(f.fields[key].required);
       section.heading ||= nameOf(props[name][0] ?? {});
-      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole, ...filmBeside(f.fields, item, [...at, name, n]) }));
+      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole, ...filmBeside(f.fields, item, [...at, name, n]), ...frameBeside(f.fields, item, [...at, name, n]) }));
       if (whole) section.more = { path: [...at, name], key, room: f.max - props[name].length };
     }
     return [section, ...inside];
@@ -38,6 +42,9 @@ function change(node, [step, ...rest], update) {
   next[step] = rest.length ? change(node[step], rest, update) : update(node[step]);
   return next;
 }
+
+/** Changes how the picture or video in a place is fitted. */
+export const setFrame = (content, { frame }, value) => change(content, frame.path, () => value);
 
 /** Puts the address of a video in the place of a picture, or takes it out. */
 export const setFilmAddress = (content, { film }, address) => change(content, film.address.path, () => address);

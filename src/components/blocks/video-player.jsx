@@ -17,7 +17,7 @@ function isOver(message) {
  * cover instead of the maker's. Without scripts, the link opens the video itself.
  * `children` is an optional picture to show first, and `cover` the still to use without one.
  */
-export function VideoPlayer({ src, url, title, cover, children }) {
+export function VideoPlayer({ src, url, title, cover, priority, sizes = "100vw", style, children }) {
   const [playing, setPlaying] = useState(false);
   const [noCover, setNoCover] = useState(false);
   const frame = useRef(null);
@@ -46,9 +46,9 @@ export function VideoPlayer({ src, url, title, cover, children }) {
     );
   }
   return (
-    <a className="b-player b-player-start" href={url} onClick={(event) => { event.preventDefault(); setPlaying(true); }}>
+    <a className="b-player b-player-start" style={style} href={url} onClick={(event) => { event.preventDefault(); setPlaying(true); }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- a small still from our own address */}
-      {children || (cover && !noCover && <img src={cover} alt="" loading="lazy" ref={(img) => { if (img?.complete && !img.naturalWidth) setNoCover(true); }} onError={() => setNoCover(true)} />)}
+      {children || (cover && !noCover && <img src={cover} srcSet={`${cover}?w=640 640w, ${cover} 1280w`} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} ref={(img) => { if (img?.complete && !img.naturalWidth) setNoCover(true); }} onError={() => setNoCover(true)} />)}
       <span className="b-play"><span className="sr-only">Play {title || "the video"}</span></span>
     </a>
   );

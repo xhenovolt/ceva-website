@@ -56,7 +56,7 @@ export function SiteHeader({ menu, look, brand }) {
             ? <img src={mediaUrl(brand.logo.id, { w: 640, v: brand.logo.v })} alt="" width={brand.logo.width} height={brand.logo.height} className="s-logo" />
             // eslint-disable-next-line @next/next/no-img-element -- a 6 KB file that needs no resizing
             : <img src="/emblem.webp" alt="" width="52" height="52" />}
-          {(!brand?.logo || brand.showName) && <span><strong>CEVA</strong><span>Community Development Organization</span></span>}
+          {(!brand?.logo || brand.showName) && <span><strong>CEVA</strong>{" "}<span>Community Development Organization</span></span>}
         </Link>
         <nav id="site-menu" aria-label="Main" className="s-nav">
           <ul>

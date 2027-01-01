@@ -1,7 +1,8 @@
 import { videoSource } from "@/lib/media/address";
-import { mediaUrl } from "@/lib/media/rules";
 import { Film } from "./film";
-import { Picture } from "./parts";
+import { framing } from "@/lib/media/frame";
+import { mediaUrl, RATIOS } from "@/lib/media/rules";
+import { FramedPicture } from "./parts";
 import { VideoPlayer } from "./video-player";
 
 /** Whether there is anything to show. A video that is not public any more has already been taken out. */
@@ -11,11 +12,12 @@ export const hasVisual = ({ picture, video, videoUrl }) => Boolean(picture || vi
  * The picture or video of a block. A library video comes first, then an address elsewhere, then the
  * picture, which is also what a video shows before it plays. The rest is passed on to `Picture`.
  */
-export function Visual({ of: { picture, video, videoUrl }, title, silent = false, ...rest }) {
-  if (video) return <Film src={mediaUrl(video.id, { v: video.v })} label={video.alt || title} poster={picture ? mediaUrl(picture.id, { w: 1280, ratio: rest.ratio, v: picture.v }) : undefined} silent={silent} />;
+export function Visual({ of: { picture, video, videoUrl, frame }, title, silent = false, ...rest }) {
+  const around = (media) => framing(frame, media, RATIOS[rest.ratio] ?? 4 / 3);
+  if (video) return <Film src={mediaUrl(video.id, { v: video.v })} label={video.alt || title} poster={picture ? mediaUrl(picture.id, { w: 1280, ratio: rest.ratio, v: picture.v }) : undefined} silent={silent} {...around(video)} />;
   const source = videoSource(videoUrl);
   const poster = picture ? mediaUrl(picture.id, { w: 1280, ratio: rest.ratio, v: picture.v }) : undefined;
-  if (source?.file) return <Film src={source.file} label={title} poster={poster} silent={silent} />;
-  if (source) return <VideoPlayer src={source.embed} url={videoUrl} title={title} cover={source.cover}>{picture && <Picture {...rest} media={picture} decorative />}</VideoPlayer>;
-  return <Picture {...rest} media={picture} />;
+  if (source?.file) return <Film src={source.file} label={title} poster={poster} silent={silent} {...around(null)} />;
+  if (source) return <VideoPlayer src={source.embed} url={videoUrl} title={title} cover={source.cover} priority={rest.priority} sizes={rest.sizes} style={around(null).style}>{picture && <FramedPicture {...rest} frame={frame} media={picture} decorative />}</VideoPlayer>;
+  return <FramedPicture {...rest} frame={frame} media={picture} />;
 }

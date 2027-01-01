@@ -27,9 +27,9 @@ export const ImageText = {
     buttonLabel: text("Button", { max: 40 }),
     buttonLink: link("Button link"),
   },
-  render: ({ heading, body, picture, video, videoUrl, side, shape, buttonLabel, buttonLink, puck }) => (
+  render: ({ heading, body, picture, video, videoUrl, frame, side, shape, buttonLabel, buttonLink, puck }) => (
     <div className={`b-split b-split-${side}`}>
-      <Visual of={{ picture, video, videoUrl }} title={heading} ratio={shape} puck={puck} sizes="(min-width: 48rem) 50vw, 100vw" />
+      <Visual of={{ picture, video, videoUrl, frame }} title={heading} ratio={shape} puck={puck} sizes="(min-width: 48rem) 50vw, 100vw" />
       <div className="b-prose">
         {heading && <Title>{heading}</Title>}
         {body || <Hint puck={puck}>Write your text in the panel on the right</Hint>}

@@ -9,6 +9,9 @@ const plays = choice("How a library video plays", { silent: "By itself, without 
 const shade = choice("Shade behind words on top", { normal: "Medium", strong: "Dark", light: "Light" });
 const OVER = new Set(["top", "center", "bottom"]);
 
+/** Beside the words, a picture gets about half the slide, which is nearly square. */
+export const slideShape = (words) => (words === "left" || words === "right" ? "4x3" : "16x9");
+
 export const Hero = {
   label: "Page opening",
   category: "main",
@@ -26,7 +29,7 @@ export const Hero = {
     otherLabel: text("Second button", { max: 40 }),
     otherLink: link("Second button link"),
   },
-  render: ({ heading, intro, picture, video, videoUrl, plays: how, shade: dark, layout, mainLabel, mainLink, mainTone, otherLabel, otherLink, secondary, puck }) => (
+  render: ({ heading, intro, picture, video, videoUrl, frame, plays: how, shade: dark, layout, mainLabel, mainLink, mainTone, otherLabel, otherLink, secondary, puck }) => (
     <div className={`b-hero b-hero-${layout}${layout === "over" ? ` b-shade-${dark}` : ""}`}>
       <div className="b-hero-words">
         <Heading as={secondary ? "h2" : "h1"} puck={puck}>{heading}</Heading>
@@ -37,7 +40,7 @@ export const Hero = {
         </div>
       </div>
       {layout !== "plain" && (
-        <Visual of={{ picture, video, videoUrl }} title={heading} silent={how === "silent"} puck={puck} priority={!secondary} ratio={layout === "below" || layout === "over" ? "16x9" : "4x3"} sizes={layout === "below" || layout === "over" ? "(min-width: 72rem) 72rem, 100vw" : "(min-width: 48rem) 50vw, 100vw"} />
+        <Visual of={{ picture, video, videoUrl, frame }} title={heading} silent={how === "silent"} puck={puck} priority={!secondary} ratio={layout === "below" || layout === "over" ? "16x9" : "4x3"} sizes={layout === "below" || layout === "over" ? "(min-width: 72rem) 72rem, 100vw" : "(min-width: 48rem) 50vw, 100vw"} />
       )}
     </div>
   ),
@@ -66,7 +69,7 @@ export const Slides = {
       <Carousel label={label || "Highlights"} seconds={puck?.isEditing ? 0 : Number(seconds)} variant={`slides b-high-${height}`}>
         {items.map((item, i) => (
           <div key={i} className={`b-slide b-slide-${item.words}${OVER.has(item.words) ? ` b-slide-over b-shade-${item.shade}` : ""}${hasVisual(item) ? "" : " b-slide-plain"}`}>
-            {hasVisual(item) && <Visual of={item} title={item.heading} silent={item.plays === "silent"} ratio="16x9" priority={!secondary && i === 0} sizes="100vw" />}
+            {hasVisual(item) && <Visual of={item} title={item.heading} silent={item.plays === "silent"} ratio={slideShape(item.words)} priority={!secondary && i === 0} sizes="100vw" />}
             <div className="b-slide-words">
               <Heading as={!secondary && i === 0 ? "h1" : "h2"} puck={puck}>{item.heading}</Heading>
               {item.body && <p className="b-lead">{item.body}</p>}

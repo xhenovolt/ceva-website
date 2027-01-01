@@ -15,17 +15,18 @@ const COVERS = {
 };
 
 /** A still of a video elsewhere. Visitors get it from us, so YouTube and TikTok do not hear of them before they press play. */
-export async function GET(_request, { params }) {
+export async function GET(request, { params }) {
   const { from, id } = await params;
   const [shape, find] = Object.hasOwn(COVERS, from) ? COVERS[from] : [];
   const missing = (seconds) => new Response("Not found", { status: 404, headers: { "Cache-Control": `public, max-age=${seconds}` } });
   if (!shape?.test(id)) return missing(86400);
+  const width = new URL(request.url).searchParams.get("w") === "640" ? 640 : 1280;
   const found = await find(id);
   if (!found) return missing(600);
   try {
     // Older YouTube stills have black bars, which trimming takes off.
     const picture = sharp(Buffer.from(await found.arrayBuffer()), { limitInputPixels: 20_000_000 });
-    const body = await (from === "youtube" ? picture.trim({ background: "#000000", threshold: 18 }) : picture).resize({ width: 1280, height: 1280, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
+    const body = await (from === "youtube" ? picture.trim({ background: "#000000", threshold: 18 }) : picture).resize({ width, height: 1280, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
     return new Response(body, { headers: { "Content-Type": "image/webp", "Content-Length": String(body.length), "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400, s-maxage=604800" } });
   } catch {
     return missing(600);

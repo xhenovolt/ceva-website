@@ -12,6 +12,7 @@ import { Blocks } from "@/components/blocks/render";
 import { initialValues } from "@/lib/blocks/fields";
 import { pickEntries } from "@/lib/collections";
 import { buttonClass, inputClass } from "./styles";
+import { FrameField } from "./frame-field";
 import { MediaField } from "./media-field";
 import { VideoLink } from "./video-link";
 import { useAutosave } from "./use-autosave";
@@ -94,6 +95,7 @@ function toField(f) {
       type: "array", label, max: f.max, arrayFields: toFields(f.fields), defaultItemProps: initialValues(f.fields),
       getItemSummary: (item, i) => item.heading || item.title || item.name || item.question || item.label || item.caption || `${label} ${i + 1}`,
     };
+    case "frame": return { type: "custom", label, render: function Fit({ value, onChange }) { return <FrameField label={label} value={value} onChange={onChange} />; } };
     case "image": case "video": case "file": return {
       type: "custom", label,
       render: function Pick({ value, onChange }) { return <MediaField kind={f.kind} label={label} value={value} onChange={onChange} />; },

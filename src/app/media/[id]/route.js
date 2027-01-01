@@ -26,11 +26,11 @@ export async function GET(request, { params }) {
 
   if (isVideo(media)) {
     // The link outlives this answer in the browser, so a video never stops halfway. Withdrawn consent takes effect within two hours.
-    return new Response(null, { status: 302, headers: { Location: await openLink(media.storageKey, 7200), "Cache-Control": open ? "public, max-age=600" : "private, no-store" } });
+    return new Response(null, { status: 302, headers: { Location: await openLink(media.storageKey, 7200), "Cache-Control": open ? "public, max-age=600, s-maxage=600" : "private, no-store" } });
   }
 
   if (isLinked(media)) {
-    return new Response(null, { status: 302, headers: { Location: media.storageKey, "Referrer-Policy": "no-referrer", "Cache-Control": open ? "public, max-age=3600" : "private, no-store" } });
+    return new Response(null, { status: 302, headers: { Location: media.storageKey, "Referrer-Policy": "no-referrer", "Cache-Control": open ? "public, max-age=1800, s-maxage=1800" : "private, no-store" } });
   }
 
   const query = new URL(request.url).searchParams;
@@ -51,8 +51,9 @@ export async function GET(request, { params }) {
       "Content-Length": String(body.length),
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",
-      // Short enough that withdrawing consent takes effect within the hour.
-      "Cache-Control": open ? "public, max-age=3600" : "private, no-store",
+      // The host keeps a copy near visitors, so a picture is not made again for each of them. Both
+      // times together are short enough that withdrawing consent takes effect within the hour.
+      "Cache-Control": open ? "public, max-age=1800, s-maxage=1800" : "private, no-store",
       ...(isPdf && { "Content-Disposition": `inline; filename*=UTF-8''${encodeURIComponent(media.filename)}` }),
     },
   });

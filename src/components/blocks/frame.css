@@ -1,0 +1,5 @@
+/* One box for every picture and video, whatever their own shape. The box decides the size, and the picture follows. */
+.b-frame { position: relative; display: block; overflow: hidden; width: 100%; aspect-ratio: var(--shape); background: #14181f; border-radius: var(--radius, 0); }
+.b-frame > :is(img, video) { position: absolute; inset: 0; width: 100% !important; height: 100% !important; max-width: none; background: none !important; border-radius: 0 !important; object-fit: cover; object-position: var(--spot); scale: var(--zoom); transform-origin: var(--spot); }
+.b-frame[data-fit="whole"] > :is(img, video) { object-fit: contain; }
+.b-frame > img.b-frame-back { object-fit: cover; object-position: center; transform-origin: center; scale: 1.2; filter: blur(22px) brightness(0.62); }

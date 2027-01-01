@@ -1,6 +1,7 @@
 import "server-only";
 import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
+import { FITS, MAX_ZOOM, USUAL_FRAME } from "../media/frame";
 import { BLOCKS } from "@/components/blocks";
 import { isPublic, whyPrivate } from "../media/rules";
 import { videoSource } from "../media/address";
@@ -35,6 +36,9 @@ const mediaRef = z.object({
   width: z.number().int().positive().nullable().catch(null), height: z.number().int().positive().nullable().catch(null),
 }).nullable().catch(null);
 
+const spot = z.number().min(0).max(1).nullable().catch(null).default(null);
+const frameRef = z.object({ fit: z.enum(Object.keys(FITS)).catch("auto"), zoom: z.number().min(1).max(MAX_ZOOM).catch(1), x: spot, y: spot }).catch(USUAL_FRAME).default(USUAL_FRAME);
+
 const namedRef = z.object({ id: z.string().min(1).max(60), name: z.string().max(120).catch("") }).nullable().catch(null);
 
 const DAY = /^\d{4}-\d\d-\d\d$/;
@@ -54,6 +58,7 @@ function fieldSchema(f) {
     case "richText":
       return z.string().max(f.max, `${f.label} is too long.`).default("").transform(cleanHtml);
     case "image": case "file": case "video": return mediaRef.default(null);
+    case "frame": return frameRef;
     case "shared": case "form": return namedRef.default(null);
     case "choice": return z.enum(Object.keys(f.options)).catch(f.initial);
     case "when": return z.string().refine((v) => !v || isReal(v, f.time), `${f.label}: choose a real date${f.time ? " and time" : ""}.`).default("");

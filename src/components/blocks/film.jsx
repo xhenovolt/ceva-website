@@ -9,7 +9,7 @@ const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches
  * in view, except for people who asked for less movement or less data. Others wait for the button.
  * A video that is out of view always stops.
  */
-export function Film({ src, label, poster, silent }) {
+export function Film({ src, label, poster, silent, fit, style }) {
   const video = useRef(null);
   const [playing, setPlaying] = useState(false);
   const wanted = useRef(silent);
@@ -32,7 +32,7 @@ export function Film({ src, label, poster, silent }) {
   }
 
   return (
-    <div className="b-film" data-sound={(playing && !silent) || undefined}>
+    <div className="b-film" data-fit={fit} style={style} data-sound={(playing && !silent) || undefined}>
       <video
         ref={video} src={poster ? src : `${src}#t=0.1`} poster={poster} aria-label={label} playsInline muted={silent} loop={silent}
         controls={playing && !silent} preload={poster ? "none" : "metadata"} onPlay={() => setPlaying(true)} onPause={(e) => { if (!e.currentTarget.seeking) setPlaying(false); }}

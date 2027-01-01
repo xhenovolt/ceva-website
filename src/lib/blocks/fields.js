@@ -1,3 +1,5 @@
+import { USUAL_FRAME } from "@/lib/media/frame";
+
 /**
  * The kinds of setting a block can have. Each block lists its settings once, and
  * the editor, the server checks and the starting values are all made from that list.
@@ -27,10 +29,14 @@ export const shared = (label, o = {}) => ({ kind: "shared", label, initial: null
 /** Points to a form, which is edited under Forms. */
 export const formRef = (label, o = {}) => ({ kind: "form", label, initial: null, ...o });
 
+/** How a picture or video fits its space. Put it next to the field it is about. */
+export const frame = (label, o = {}) => ({ kind: "frame", label, initial: USUAL_FRAME, ...o });
+
 /** What turns a picture into a video. Put these next to a field called `picture`, which is then shown first. */
 export const moving = {
   video: video("Video, instead of the picture"),
   videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
+  frame: frame("Size and position"),
 };
 /** Marks a picture that is needed unless there is a video. */
 export const visual = { required: true, orVideo: true };

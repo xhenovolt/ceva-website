@@ -4,7 +4,8 @@ body { --wrap: 76rem; }
 .site h1, .site h2, .site h3, .site h4 { font-family: var(--f-heading); font-weight: 700; line-height: 1.15; text-wrap: balance; }
 .site h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.75rem); letter-spacing: -0.015em; }
 .site h2 { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem); margin-bottom: 1rem; }
-.site h3 { font-size: 1.3em; }
+.site h3, .site .b-card h2 { font-size: 1.3em; }
+.site .b-card h2 { margin-bottom: 0; }
 .site h4 { font-size: 1.1em; }
 .site img { display: block; max-width: 100%; height: auto; border-radius: var(--radius); background: var(--c-surface); }
 .site a { color: var(--c-primary); text-decoration: underline; text-underline-offset: 0.18em; }
@@ -62,7 +63,7 @@ body { --wrap: 76rem; }
 .b-hero-over .b-player-start > span { z-index: 3; }
 @media (min-width: 48rem) {
   .b-hero-beside:has(> :nth-child(2)) { grid-template-columns: 1.1fr 1fr; gap: 3.5rem; }
-  .b-hero-beside > :is(img, .b-film, .b-player) { box-shadow: 1rem 1rem 0 var(--c-accent); }
+  .b-hero-beside > :is(.b-frame, .b-film, .b-player) { box-shadow: 1rem 1rem 0 var(--c-accent); }
 }
 
 .b-prose { max-width: 42em; }
@@ -95,7 +96,7 @@ body { --wrap: 76rem; }
 .b-card p { white-space: pre-line; }
 @media (min-width: 48rem) {
   .b-cards-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .b-cards-rows .b-card:has(> img) { grid-template-columns: 18rem 1fr; align-items: center; }
+  .b-cards-rows .b-card:has(> :is(img, .b-frame)) { grid-template-columns: 18rem 1fr; align-items: center; }
 }
 
 .b-numbers { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }
@@ -140,7 +141,8 @@ body { --wrap: 76rem; }
 .b-high-full { --slide: calc(100svh - 7rem); }
 .b-slide { position: relative; display: grid; height: 100%; grid-template-rows: auto 1fr; background: linear-gradient(120deg, var(--p-slide-bg) 35%, var(--p-slide-to)); color: var(--p-slide-text); }
 .b-slide-over:not(.b-slide-plain) { color: var(--p-over-text); }
-.site .b-slide > :not(.b-slide-words) { width: 100%; height: auto; border-radius: 0; aspect-ratio: 16 / 9; object-fit: cover; }
+.site .b-slide > :not(.b-slide-words) { width: 100%; height: auto; border-radius: 0; aspect-ratio: 16 / 9; }
+.site :is(.b-slide-left, .b-slide-right) > :not(.b-slide-words) { aspect-ratio: 4 / 3; }
 .b-slide-words { position: relative; z-index: 1; display: grid; gap: 1rem; align-content: center; justify-items: start; padding: 2rem 1.5rem; text-align: left; pointer-events: none; }
 .b-slide-words > * { max-width: 44rem; }
 .b-slide-words a { pointer-events: auto; }
@@ -176,8 +178,9 @@ body { --wrap: 76rem; }
 
 /* Videos */
 .b-film { position: relative; overflow: hidden; width: 100%; aspect-ratio: 16 / 9; border-radius: var(--radius); background: #000; }
-.b-film video { display: block; width: 100%; height: 100%; object-fit: cover; }
-.b-film[data-sound] video { object-fit: contain; }
+.b-film video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--spot); scale: var(--zoom, 1); transform-origin: var(--spot); }
+.b-film[data-fit="whole"] video { object-fit: contain; }
+.b-film[data-sound] video { object-fit: contain; scale: 1; }
 .b-playing-tools { order: -1; display: flex; flex-wrap: wrap; justify-content: end; gap: 0.5rem; padding: 0.5rem; }
 .b-playing .b-player { flex: 1; border-radius: 0; }
 .b-playing:fullscreen { .b-player { height: 100%; aspect-ratio: auto; border-radius: 0; } }
@@ -263,7 +266,8 @@ body { --wrap: 76rem; }
 .b-person p { flex: 1 1 18rem; white-space: pre-line; }
 
 .site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-deep); text-decoration: none; background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); }
-.site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+.site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--spot); scale: var(--zoom, 1); transform-origin: var(--spot); border-radius: 0; }
+.b-player-start > .b-frame { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
 /* Our own round play button. */
 :is(.b-play, .b-film-press) { position: relative; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--c-background); color: var(--c-primary); box-shadow: 0 0 0 0.6rem rgb(255 255 255 / 0.28), 0 8px 24px rgb(0 0 0 / 0.35); transition: scale 0.2s; }
 :is(.b-play, .b-film-press)::before { content: ""; width: 1.35rem; height: 1.6rem; margin-left: 0.3rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
@@ -303,7 +307,7 @@ body { --wrap: 76rem; }
 .b-section > .b-inner > .b-carousel-slides .b-track { border-radius: 0; }
 .b-carousel-slides .b-slide-words { padding-block: 3rem 5.5rem; }
 .b-carousel-slides .b-controls { position: absolute; inset: auto 0 0; margin: 0; padding: 0 var(--edge) 1.25rem; color: var(--p-slide-text); pointer-events: none; }
-.b-carousel-slides .b-controls button { pointer-events: auto; background: color-mix(in srgb, var(--p-slide-bg) 80%, transparent); }
+.b-carousel-slides .b-controls button { pointer-events: auto; background: var(--p-slide-bg); }
 .b-carousel-slides .b-dots { padding: 0.4rem 0.6rem; border-radius: 1rem; background: color-mix(in srgb, var(--p-slide-bg) 80%, transparent); }
 .b-carousel-slides .b-slide-words { padding-inline: var(--edge); }
 
@@ -311,22 +315,22 @@ body { --wrap: 76rem; }
 .b-card { height: 100%; overflow: hidden; background: var(--p-card-bg); color: var(--p-card-text); border: 1px solid var(--p-card-line); border-radius: var(--radius); box-shadow: var(--shadow); gap: 0; text-align: left; transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s; }
 .b-card > div { padding: 1.5rem; gap: 0.6rem; }
 .b-card a { color: var(--p-card-link); }
-.site .b-card > img { border-radius: 0; transition: scale 0.5s; }
+.site .b-card > :is(img, .b-frame) { border-radius: 0; transition: scale 0.5s; }
 .b-align-center .b-card { text-align: center; }
 .site .b-card .b-button-link { margin-top: 0.25rem; }
 .site .b-card .b-button-link::after { content: "→"; margin-left: 0.45rem; transition: translate 0.2s; }
 .b-icon { display: grid; place-items: center; width: 3.75rem; height: 3.75rem; margin-bottom: 0.5rem; border-radius: 50%; background: linear-gradient(135deg, var(--c-deep-from), var(--c-deep-to)); color: var(--c-on-deep); box-shadow: 0 0 0 6px color-mix(in oklab, var(--c-accent) 30%, transparent); }
-.b-card > img + div > .b-icon { position: relative; margin-top: -3.4rem; }
+.b-card > :is(img, .b-frame) + div > .b-icon { position: relative; margin-top: -3.4rem; }
 .site :is(.b-bg-brand, .b-bg-accent, .b-bg-dusk) .b-card:not(.b-card-over) a:not(.b-button-main, .b-button-donate) { color: var(--p-card-link); }
 @media (hover: hover) {
   .b-card:hover { transform: translateY(-0.35rem); border-color: var(--p-card-mark); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
-  .site .b-card:hover > img { scale: 1.05; }
+  .site .b-card:hover > :is(img, .b-frame) { scale: 1.05; }
   .b-card:hover .b-button-link::after { translate: 0.3rem 0; }
 }
 .b-card-event { position: relative; }
 .b-date { position: relative; display: grid; justify-items: center; width: 4.25rem; margin: 1.25rem 0 -0.5rem 1.5rem; padding: 0.5rem 0; background: var(--c-donate); color: var(--c-on-donate); border-radius: min(var(--radius), 0.75rem); font-weight: 600; line-height: 1.15; }
 .b-date b { font: 700 1.75rem/1 var(--f-heading); }
-.b-card > img + .b-date { margin-top: -2.5rem; }
+.b-card > :is(img, .b-frame) + .b-date { margin-top: -2.5rem; }
 
 .b-card.b-card-over { color: var(--p-over-text); background: var(--p-over-bg); }
 
@@ -354,4 +358,4 @@ body { --wrap: 76rem; }
   }
 }
 @keyframes b-rise { from { translate: 0 2rem; } }
-@media (prefers-reduced-motion: reduce) { .b-card, .site .b-card > img, .site .b-card .b-button-link::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .b-card, .site .b-card > :is(img, .b-frame), .site .b-card .b-button-link::after { transition: none; } }

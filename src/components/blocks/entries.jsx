@@ -56,12 +56,13 @@ export const Entries = {
     const Special = items.length > 0 && AS_BLOCK[type];
     const more = moreLabel && moreLink && <p className="b-more"><Button href={moreLink} label={moreLabel} /></p>;
     if (Special) return <><Special heading={heading} seconds={seconds} items={items} puck={puck} />{more}</>;
+    const Name = heading ? "h3" : "h2";
     const cards = items.map((item, i) => (
       <article key={i} className={`b-card b-card-${type}`}>
         <CardTop type={type} item={item} />
         {type === "event" && item.from && <DateTile day={item.from} />}
         <div>
-          <h3>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</h3>
+          <Name>{item.href ? <a href={item.href}>{item.title}</a> : item.title}</Name>
           {item.meta.length > 0 && <p className="b-meta">{item.meta.join(" · ")}</p>}
           {item.summary && <p>{item.summary}</p>}
         </div>

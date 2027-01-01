@@ -2,9 +2,10 @@
 
 import { useRef, useState } from "react";
 import { publishNow, saveDraft } from "@/app/admin/(panel)/pages/actions";
-import { addFilm, addPictures, insertPictures, movePicture, picturePlaces, setFilm, setFilmAddress, setPicture } from "@/lib/blocks/pictures";
+import { addFilm, addPictures, insertPictures, movePicture, picturePlaces, setFilm, setFilmAddress, setFrame, setPicture } from "@/lib/blocks/pictures";
 import { mediaUrl } from "@/lib/media/rules";
 import { buttonClass, quietButton } from "./styles";
+import { FrameField } from "./frame-field";
 import { MediaField } from "./media-field";
 import { Thumb } from "./thumb";
 import { VideoLink } from "./video-link";
@@ -13,8 +14,8 @@ import { useAutosave } from "./use-autosave";
 
 const known = (files) => new Map(files.map((file) => [file.id, file]));
 
-function Spot({ spot, file, filmFile, onChange, onFilm, onAddress, onMove, isFirst, isLast }) {
-  const { value, whole, keep, label, film } = spot;
+function Spot({ spot, file, filmFile, onChange, onFilm, onAddress, onFrame, onMove, isFirst, isLast }) {
+  const { value, whole, keep, label, film, frame } = spot;
   const filmProblem = film?.value && (filmFile ? filmFile.problem : "It is no longer in the library.");
   const problem = value && (file ? file.problem : "It is no longer in the library.");
   return (
@@ -31,6 +32,12 @@ function Spot({ spot, file, filmFile, onChange, onFilm, onAddress, onMove, isFir
         <details className="mt-2" open={Boolean(film.address.value) || undefined}>
           <summary className="min-h-11 cursor-pointer py-2 font-semibold">Or a video from YouTube, TikTok or Facebook</summary>
           <VideoLink value={film.address.value} onChange={onAddress} />
+        </details>
+      )}
+      {frame && (value || film?.value || film?.address?.value) && (
+        <details className="mt-2">
+          <summary className="min-h-11 cursor-pointer py-2 font-semibold">Size and position</summary>
+          <FrameField value={frame.value} onChange={onFrame} ratio={frame.ratio} picture={film?.value || film?.address?.value ? null : { ...value, ...file }} film={film?.value && { ...film.value, ...filmFile }} address={film?.address?.value} />
         </details>
       )}
       {whole && (
@@ -94,6 +101,7 @@ export function PictureStudio({ page, files, mayPublish }) {
                 <ul className="grid gap-4 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
                   {section.spots.map((spot, i) => (
                     <Spot key={spot.path.join()} spot={spot} file={spot.value && library.get(spot.value.id)} filmFile={spot.film?.value && library.get(spot.film.value.id)}
+                      onFrame={(value) => edit((now) => setFrame(now, spot, value))}
                       onAddress={(address) => edit((now) => setFilmAddress(now, spot, address))}
                       onFilm={(video, chosen) => edit((now) => setFilm(now, spot, video), chosen ? [chosen] : [])} isFirst={i === 0} isLast={i === last}
                       onChange={(picture, chosen) => edit((now) => setPicture(now, spot, picture), chosen ? [chosen] : [])} onMove={(by) => edit((now) => movePicture(now, spot, by))} />

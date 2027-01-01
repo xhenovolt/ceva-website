@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HUES, NEUTRALS, PALETTES } from "@/lib/palettes";
-import { contrast, contrastWarnings, darkFrom, fromPalettes, isDark, MIXES, PARTS, partWarnings, PRESETS, stylesFor, themeSchema, themeToCss } from "@/lib/theme";
+import { contrast, contrastWarnings, darkFrom, fromPalettes, isDark, MIXES, PARTS, partWarnings, PRESETS, readable, stylesFor, themeSchema, themeToCss } from "@/lib/theme";
 
 describe("theme", () => {
   it.each(Object.entries(PRESETS))("%s is valid and passes AA", (_key, preset) => {
@@ -113,4 +113,15 @@ describe("colours for one part", () => {
     expect(partWarnings(withPart("over", { style: "own", colors: { bg: "#FF4500", text: "#FFFFFF" } }), "colors")).toHaveLength(1);
     expect(() => themeToCss({ ...ceva.tokens, parts: { header: { style: "own", colors: { bg: "red;}body{display:none" } } } })).toThrow();
   });
+});
+
+it("makes hard to read colours readable and leaves good ones alone", () => {
+  const good = PRESETS.ceva.tokens.colors;
+  expect(readable(good)).toEqual(good);
+  const bright = { ...good, background: "#FFFFFF", surface: "#F5F5F4", primary: "#FF4400", donate: "#C70036", accent: "#FDC700", onAccent: "#FFFFFF" };
+  const fixed = readable(bright);
+  expect([contrastWarnings(bright).length > 0, contrastWarnings(fixed)]).toEqual([true, []]);
+  expect([fixed.donate, fixed.background, fixed.accent]).toEqual(["#C70036", "#FFFFFF", "#FDC700"]);
+  for (const key of ["yellow", "lime", "pink"]) for (const shade of [200, 500]) expect(contrastWarnings(readable({ ...bright, primary: PALETTES[key][shade], donate: PALETTES[key][shade] }))).toEqual([]);
+  expect(contrastWarnings(readable({ ...darkFrom(good), primary: "#7A1F00", muted: "#444444" }))).toEqual([]);
 });

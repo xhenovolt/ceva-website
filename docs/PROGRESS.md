@@ -30,6 +30,7 @@
 - Carousels, cards and galleries hold pictures or videos, uploaded or by address, with the words beside, on top or under.
 - Theme colours for each part of the website, from the navbar to the footer.
 - A Visitors page in the admin with people and robots apart, and a cookie notice.
+- Phase 6: security headers, picture caching, browser tests on three screen sizes with accessibility checks (`npm run test:e2e`), and pictures that fit their space with controls for staff.
 
 **Not yet tested:** a donation change with a real password; the media, page, theme, menu, shared section, logo, announcement, forms, inbox and entry screens while signed in; staff invitations by email.
 

@@ -1,0 +1,79 @@
+import { AxeBuilder } from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const PAGES = ["/", "/about", "/what-we-do", "/what-we-do/advocacy", "/get-started", "/contact", "/testimonials", "/events", "/news", "/admin/login"];
+const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
+
+test.describe.configure({ mode: "parallel" });
+
+for (const width of [360, 768, 1440]) {
+  for (const path of PAGES) {
+    test(`${path} at ${width} is readable, fits and has no errors`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
+      const page = await context.newPage();
+      const errors = [];
+      page.on("pageerror", (error) => errors.push(error.message));
+      page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+      expect((await page.goto(path)).status()).toBe(200);
+      await expect(page.locator("h1")).toHaveCount(1);
+      // Staff choose the colours, and the theme editor warns them, so colours are not judged here.
+      const { violations } = await new AxeBuilder({ page }).withTags(RULES).disableRules(["color-contrast"]).analyze();
+      expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+      expect(errors).toEqual([]);
+      await context.close();
+    });
+  }
+}
+
+for (const width of [360, 1280]) {
+  test(`slides of the opening carousel are all the same size at ${width}`, async ({ browser }) => {
+    const page = await browser.newPage({ viewport: { width, height: 800 } });
+    await page.goto("/");
+    const sizes = await page.locator(".b-carousel-slides .b-slide").evaluateAll((slides) => slides.map((s) => `${s.offsetWidth}x${s.offsetHeight}`));
+    expect(new Set(sizes).size).toBe(1);
+  });
+}
+
+test("the phone menu works with the keyboard", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 360, height: 740 } });
+  await page.goto("/contact");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to the page" })).toBeFocused();
+  const menu = page.locator("[aria-controls=site-menu]");
+  await menu.focus();
+  await page.keyboard.press("Enter");
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#site-menu").getByRole("link", { name: "About", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+});
+
+test("the cookie notice remembers the answer", async ({ page }) => {
+  await page.goto("/contact");
+  const notice = page.getByRole("region", { name: "Cookies" });
+  await notice.getByRole("button", { name: "Decline" }).click();
+  await expect(notice).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Cookie choices" })).toBeVisible();
+  await expect(notice).toBeHidden();
+});
+
+test("strangers are kept out, and every answer is protected", async ({ request }) => {
+  for (const path of ["/admin", "/admin/media", "/admin/visitors", "/admin/staff"]) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(307);
+  expect((await request.get("/api/media")).status()).toBe(401);
+  expect((await request.get("/api/inbox/export")).status()).toBe(401);
+  for (const path of ["/api/media/upload", "/api/media/video"]) expect([401, 403], path).toContain((await request.post(path, { data: {} })).status());
+  expect((await request.post("/api/auth/sign-up/email", { data: {} })).status()).toBe(403);
+  const { "content-security-policy": policy, "x-content-type-options": sniff, "x-powered-by": made } = (await request.get("/contact")).headers();
+  expect(policy).toContain("object-src 'none'");
+  expect([sniff, made]).toEqual(["nosniff", undefined]);
+  expect((await request.get("/no-such-page")).status()).toBe(404);
+});
+
+test("pictures may be kept by the host for a while", async ({ page, request }) => {
+  await page.goto("/about");
+  const picture = await request.get(await page.locator("main img").first().getAttribute("src"));
+  expect(picture.headers()["cache-control"]).toBe("public, max-age=1800, s-maxage=1800");
+  expect(picture.headers()["content-security-policy"]).toBe("default-src 'none'; sandbox");
+});

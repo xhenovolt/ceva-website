@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { deleteLook, publishTheme, saveLook } from "@/app/admin/(editor)/theme/actions";
 import { HUES, NEUTRALS, PALETTES } from "@/lib/palettes";
-import { COLOR_LABELS, colorsOfPart, contrastWarnings, darkFrom, FONT_LABELS, FONTS, fromPalettes, MIXES, MODES, PARTS, PART_STYLES, partWarnings, PRESETS, stylesFor, themeSchema, themeToCss } from "@/lib/theme";
+import { COLOR_LABELS, colorsOfPart, contrastWarnings, darkFrom, FONT_LABELS, FONTS, fromPalettes, MIXES, MODES, PARTS, PART_STYLES, partWarnings, PRESETS, readable, stylesFor, themeSchema, themeToCss } from "@/lib/theme";
 import { attempt, HistoryList, StudioBar, useUnsaved } from "./studio";
 import { inputClass, quietButton } from "./styles";
 
@@ -230,6 +230,7 @@ export function ThemeStudio({ work, pages }) {
                 <p className="font-semibold">Hard to read</p>
                 <ul className="list-disc pl-5">{warnings.map((w) => <li key={w.label}>{w.label}: {w.ratio} to 1</li>)}</ul>
                 <p className="mt-1 text-sm">Aim for at least 4.5 to 1 by making one colour darker or lighter.</p>
+                {sets.some(([key]) => contrastWarnings(tokens[key]).length > 0) && <button type="button" className={`${quietButton} mt-2`} onClick={() => change(Object.fromEntries(sets.map(([key]) => [key, readable(tokens[key])])))}>Make them readable</button>}
               </div>
             )}
           </div>

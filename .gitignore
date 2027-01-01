@@ -46,3 +46,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 .neon
+
+# copied from onnxruntime-web before each build
+/public/cutout/ort*

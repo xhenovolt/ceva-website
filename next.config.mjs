@@ -19,6 +19,9 @@ const policy = Object.entries({
   "frame-ancestors": "'self'",
 }).map(([name, value]) => `${name} ${value}`).join("; ");
 
+/** The worker that removes backgrounds runs compiled code. Only its own files may do that, not the pages. */
+const cutoutPolicy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; object-src 'none'; base-uri 'none'";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
@@ -50,6 +53,7 @@ const nextConfig = {
       },
       // Files from the bucket have a stricter policy of their own.
       { source: "/((?!media/).*)", headers: [{ key: "Content-Security-Policy", value: policy }] },
+      { source: "/cutout/:path*", headers: [{ key: "Content-Security-Policy", value: cutoutPolicy }, { key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
     ];
   },
 };

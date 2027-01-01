@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm, Field } from "@/components/admin/fields";
-import { inputClass } from "@/components/admin/styles";
+import { buttonClass, inputClass } from "@/components/admin/styles";
+import { PhotoEditHere } from "@/components/admin/photo-edit";
 import { FocalPicker } from "@/components/admin/focal-picker";
 import { requirePageStaff } from "@/lib/admin/page";
-import { CONSENT_LABELS, isVideo, mediaUrl, whyPrivate } from "@/lib/media/rules";
+import { CONSENT_LABELS, isLinked, isVideo, mediaUrl, toChoice, whyPrivate } from "@/lib/media/rules";
 import { findUses } from "@/lib/media/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -34,13 +35,20 @@ export default async function MediaDetailPage({ params }) {
           {problem ? `Visitors cannot see this file. ${problem}` : "Visitors can see this file."}
         </p>
       </div>
+      {picture && !film && mayEdit && (
+        <div className="adm-wide">
+          {isLinked(file) ? <p className="text-dim">This photo stays on another website, so it cannot be edited here. To edit it, save it to your device and upload it.</p>
+            : <PhotoEditHere file={toChoice(file)} className={buttonClass} label="Edit this photo" />}
+          {!isLinked(file) && <p className="mt-2 text-sm text-dim">Crop, light and colour, remove the background, make it bigger, take things out, add words. The original is always kept.</p>}
+        </div>
+      )}
       {film && <video src={mediaUrl(id)} controls preload="metadata" className="max-h-[28rem] w-full rounded-2xl bg-black" />}
       {!picture && <p><a href={mediaUrl(id)} target="_blank" rel="noreferrer" className="text-brand underline">Open the PDF</a></p>}
       {mayEdit ? (
         <ActionForm action={saveMedia} submit="Save details" className="adm-card space-y-5">
           <input type="hidden" name="id" value={id} />
           {picture && !film ? (
-            <FocalPicker src={mediaUrl(id, { w: 960 })} width={file.width} height={file.height} focalX={file.focalX} focalY={file.focalY} />
+            <FocalPicker key={file.updatedAt.getTime()} src={mediaUrl(id, { w: 960, v: file.updatedAt.getTime() })} width={file.width} height={file.height} focalX={file.focalX} focalY={file.focalY} />
           ) : (
             <><input type="hidden" name="focalX" value="0.5" /><input type="hidden" name="focalY" value="0.5" /></>
           )}

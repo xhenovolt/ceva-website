@@ -139,6 +139,28 @@ Choose **Needs attention** under **Show** to find the photos that are not finish
 | **Not confirmed yet** | You are not sure. The photo stays private. |
 | **Consent refused or withdrawn** | Someone said no, or changed their mind. The photo disappears from the website. |
 
+### Edit a photo
+
+Press **Edit photo** wherever you see it: in the photo library, in the page editor, under Pictures on pages, in news, albums and team pages, and at the logo.
+
+| Tool | What it does |
+|---|---|
+| **Light and colour** | “Improve it for me”, eight ready-made looks, and sliders for light, contrast, colour, warmth, sharpness and more. |
+| **Crop and turn** | Cut, straighten, turn and mirror. |
+| **Background** | Takes the background away, blurs it, or puts a colour there. Correct the edge with **Bring back** and **Take away**. |
+| **Size and room** | Makes the photo bigger or smaller, or adds room around it so that it gets another shape without cutting anyone off. |
+| **Remove or hide** | Paint over a spot, litter or a wire to remove it, or over a face to hide it. |
+| **Words and shapes** | Words, drawings, arrows, boxes, your logo. |
+
+**Undo** goes back step by step, and **Before** shows the photo as it was. When you press **Save** you choose:
+
+- **Change it everywhere.** Every page that shows this photo shows the new one at once. Only an Editor or above can do this.
+- **Save as a new photo.** The old one stays as it is.
+
+The original is always kept. To get it back, open the photo, press **Edit photo**, **Save** and **Back to the original**.
+
+Editing happens on your own device, and the photo is not sent to any other company. Keep photos honest: do not add or remove people or things in a way that changes what really happened. A hidden face can still be recognised by clothes or a place, so consent is still needed.
+
 ### Children
 
 - A parent or guardian must have agreed, and CEVA must keep the record. If you are not sure, leave it as **Not confirmed yet**.

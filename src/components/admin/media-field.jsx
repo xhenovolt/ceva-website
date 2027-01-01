@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { describeMedia } from "@/app/admin/(panel)/media/actions";
 import { CONSENT_CHOICES, mediaUrl } from "@/lib/media/rules";
 import { buttonClass, inputClass, quietButton } from "./styles";
+import { PhotoEdit } from "./photo-edit";
 import { PhotoLink } from "./photo-link";
 import { Thumb } from "./thumb";
 import { PICTURES, sendFile, VIDEOS } from "./upload";
@@ -13,7 +14,9 @@ const ACCEPTS = { image: PICTURES, video: VIDEOS, file: "application/pdf" };
 const forPage = ({ problem: _problem, refused: _refused, film: _film, ...file }) => file;
 
 /** Descriptions and consent, without which visitors cannot see a picture. */
-function About({ files, onDone }) {
+function About({ files: given, onDone }) {
+  const [files, setFiles] = useState(given);
+  const onEdited = (old, saved) => setFiles((now) => now.map((file) => (file === old ? { ...file, ...saved } : file)));
   const [words, setWords] = useState(() => files.map((file) => file.alt));
   const [consent, setConsent] = useState("UNCONFIRMED");
   const [state, setState] = useState({});
@@ -31,7 +34,7 @@ function About({ files, onDone }) {
       <ul className="max-h-[45vh] space-y-3 overflow-y-auto pr-1">
         {files.map((file, i) => (
           <li key={file.id} className="flex flex-wrap items-start gap-3">
-            <div className="w-32"><Thumb file={file} className="rounded-lg" /></div>
+            <div className="w-32 space-y-2"><Thumb file={file} className="rounded-lg" />{!file.film && !file.linked && <PhotoEdit file={file} label="Edit" onSaved={(saved) => onEdited(file, saved)} />}</div>
             <label className="grow basis-60 text-sm font-semibold">What does it show? Do not name children.
               <textarea rows={2} maxLength={250} value={words[i]} placeholder="Women at a savings group meeting under a tree" onChange={(e) => setWords(words.with(i, e.target.value))} className={`${inputClass} font-normal`} />
             </label>
@@ -131,6 +134,7 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
       <div className="flex flex-wrap gap-2">
         <button type="button" className={quietButton} disabled={Boolean(busy)} onClick={() => input.current.click()}>{busy || (value ? "Upload another" : `Upload ${what}`)}</button>
         <button type="button" className={quietButton} disabled={Boolean(busy)} onClick={() => open()}>From the library</button>
+        {value && kind === "image" && !value.linked && <PhotoEdit file={value} onSaved={(file) => onChange(forPage(file), file)} />}
         {value && !keep && <button type="button" className={quietButton} onClick={() => onChange(null)}>Remove</button>}
         {value && problem && <button type="button" className={quietButton} onClick={() => open([{ ...value, problem, film: isFilm }])}>Finish it</button>}
       </div>

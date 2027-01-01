@@ -63,9 +63,12 @@ test("strangers are kept out, and every answer is protected", async ({ request }
   for (const path of ["/admin", "/admin/media", "/admin/visitors", "/admin/staff"]) expect((await request.get(path, { maxRedirects: 0 })).status(), path).toBe(307);
   expect((await request.get("/api/media")).status()).toBe(401);
   expect((await request.get("/api/inbox/export")).status()).toBe(401);
-  for (const path of ["/api/media/upload", "/api/media/video"]) expect([401, 403], path).toContain((await request.post(path, { data: {} })).status());
+  expect((await request.get("/api/media/x/edit")).status()).toBe(401);
+  expect((await request.get("/cutout/worker.mjs")).headers()["content-security-policy"]).toContain("wasm-unsafe-eval");
+  for (const path of ["/api/media/upload", "/api/media/video", "/api/media/x/edit"]) expect([401, 403], path).toContain((await request.post(path, { data: {} })).status());
   expect((await request.post("/api/auth/sign-up/email", { data: {} })).status()).toBe(403);
   const { "content-security-policy": policy, "x-content-type-options": sniff, "x-powered-by": made } = (await request.get("/contact")).headers();
+  expect(policy).not.toContain("unsafe-eval");
   expect(policy).toContain("object-src 'none'");
   expect([sniff, made]).toEqual(["nosniff", undefined]);
   expect((await request.get("/no-such-page")).status()).toBe(404);

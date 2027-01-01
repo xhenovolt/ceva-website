@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { ActionForm, Field } from "@/components/admin/fields";
 import { buttonClass, inputClass } from "@/components/admin/styles";
+import { PhotoEditHere } from "@/components/admin/photo-edit";
 import { Uploader } from "@/components/admin/uploader";
 import { Thumb } from "@/components/admin/thumb";
 import { Badge, PageHead } from "@/components/admin/ui";
 import { requirePageStaff } from "@/lib/admin/page";
-import { toChoice, whyPrivate } from "@/lib/media/rules";
+import { isLinked, toChoice, whyPrivate } from "@/lib/media/rules";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { createFolder, restoreMedia } from "./actions";
@@ -83,6 +84,7 @@ export default async function MediaPage({ searchParams }) {
             <li key={file.id} className="overflow-hidden rounded-2xl bg-panel pb-3 shadow-(--a-shadow)">
               {view === "trash" ? body : <Link href={`/admin/media/${file.id}`} className="block hover:underline">{body}</Link>}
               <span className="mt-1 block px-3 text-sm">{problem ? <><Badge tone="warn">Private</Badge> <span className="text-dim">{problem}</span></> : <Badge tone="good">Ready to use</Badge>}</span>
+              {view !== "trash" && mayUpload && picture && !file.mimeType.startsWith("video/") && !isLinked(file) && <div className="mt-2 px-3"><PhotoEditHere file={toChoice(file)} /></div>}
               {view === "trash" && can(staff.role, "media.manage") && (
                 <ActionForm action={restoreMedia} submit="Restore" className="mt-2 space-y-2 px-3"><input type="hidden" name="id" value={file.id} /></ActionForm>
               )}

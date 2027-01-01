@@ -42,7 +42,7 @@ export function whyPrivate(media) {
 
 /** What the picture chooser knows about a file. */
 export const toChoice = (m) => ({
-  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, focalX: m.focalX, focalY: m.focalY, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED", film: isVideo(m),
+  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, focalX: m.focalX, focalY: m.focalY, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED", film: isVideo(m), linked: isLinked(m),
 });
 
 /** The browser icon: a small square PNG, which every browser can show. */

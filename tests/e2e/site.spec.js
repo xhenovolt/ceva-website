@@ -77,3 +77,23 @@ test("pictures may be kept by the host for a while", async ({ page, request }) =
   expect(picture.headers()["cache-control"]).toBe("public, max-age=1800, s-maxage=1800");
   expect(picture.headers()["content-security-policy"]).toBe("default-src 'none'; sandbox");
 });
+
+test("a YouTube video on Home starts by itself without sound, and can be paused", async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+  await page.goto("/");
+  test.skip(!(await page.locator(".b-slide [data-moving] .b-moving-link, .b-slide .b-moving").count()), "Home has no YouTube video now");
+  const film = page.locator("iframe.b-moving");
+  await expect(film).toHaveCount(1);
+  expect(await film.getAttribute("src")).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/.*autoplay=1&mute=1/);
+  await page.getByRole("button", { name: "Pause video" }).click();
+  await expect(page.getByRole("button", { name: "Play video" })).toBeVisible();
+  await page.getByRole("button", { name: "Play with sound" }).click();
+  await expect(page.getByRole("button", { name: "Close video" })).toBeVisible();
+});
+
+test("no video starts by itself for people who asked for less movement", async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  await expect(page.locator("iframe")).toHaveCount(0);
+});

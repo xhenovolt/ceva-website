@@ -11,17 +11,99 @@ function isOver(message) {
   return data?.event === "ended" || data?.info?.playerState === 0 || (data?.event === "onStateChange" && data.info === 0) || (data?.type === "onStateChange" && data.value === 0);
 }
 
+/** People who asked for less movement or less data press play themselves. */
+const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection?.saveData);
+
+/** YouTube writes its title over the first seconds, so our cover stays that long. Later it only waits for the picture. */
+const TITLE_GONE = 3200;
+const PICTURE_BACK = 250;
+/** Only one video plays by itself at a time. The others wait for their turn. */
+const waiting = new Set();
+let current = null;
+function giveWay(me) {
+  waiting.delete(me);
+  if (current !== me) return;
+  current = null;
+  const [next] = waiting;
+  if (next) { waiting.delete(next); current = next; next(true); }
+}
+function askTurn(me) {
+  if (current === me) return;
+  if (current) return void waiting.add(me);
+  current = me;
+  me(true);
+}
+
+/** A YouTube video that plays over and over without sound, like a moving picture. */
+function Moving({ src, title, onSound, children }) {
+  const frame = useRef(null);
+  const [shown, setShown] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const { origin } = new URL(src);
+
+  useEffect(() => {
+    let timer, state, seen = false;
+    const listen = (event) => {
+      if (event.source !== frame.current?.contentWindow || event.origin !== origin) return;
+      let data = event.data;
+      if (typeof data === "string") try { data = JSON.parse(data); } catch { return; }
+      const now = data?.info?.playerState;
+      if (now === undefined || now === state) return;
+      state = now;
+      clearTimeout(timer);
+      // While it loads, stops or starts again, people see our cover and not a black box.
+      if (now === 1) timer = setTimeout(() => { seen = true; setShown(true); }, seen ? PICTURE_BACK : TITLE_GONE);
+      else setShown(false);
+      if (now === 0) for (const [func, args] of [["seekTo", [0, true]], ["playVideo", []]]) event.source.postMessage(JSON.stringify({ event: "command", func, args }), origin);
+    };
+    window.addEventListener("message", listen);
+    return () => { clearTimeout(timer); window.removeEventListener("message", listen); };
+  }, [origin]);
+
+  function toggle() {
+    frame.current.contentWindow.postMessage(JSON.stringify({ event: "command", func: paused ? "playVideo" : "pauseVideo", args: [] }), origin);
+    setPaused(!paused);
+  }
+  return (
+    <>
+      <span className="b-moving-box"><iframe
+        ref={frame} className="b-moving" src={`${src}&autoplay=1&mute=1&disablekb=1&fs=0`} title={title || "Video"} tabIndex={-1} allow="autoplay; encrypted-media" referrerPolicy="strict-origin-when-cross-origin"
+        onLoad={(e) => e.currentTarget.contentWindow.postMessage(JSON.stringify(AFTER_LOAD["www.youtube-nocookie.com"]), origin)}
+      /></span>
+      <span className="b-moving-cover" data-gone={(shown && !paused) || undefined}>{children}</span>
+      <span className="b-moving-tools">
+        <button type="button" onClick={toggle}><span aria-hidden="true">{paused ? "▶" : "❚❚"}</span><span className="sr-only">{paused ? "Play video" : "Pause video"}</span></button>
+        <button type="button" onClick={onSound}>Play with sound</button>
+      </span>
+    </>
+  );
+}
+
 /**
- * Loads nothing from YouTube, TikTok, Vimeo or Facebook until someone presses play, which saves
- * data and keeps visits private. Until then, and again when the video is over, people see our own
+ * With `auto`, a YouTube video starts by itself without sound while it is in view. Otherwise nothing
+ * is loaded from YouTube, TikTok, Vimeo or Facebook until someone presses play. Until then, and again when the video is over, people see our own
  * cover instead of the maker's. Without scripts, the link opens the video itself.
  * `children` is an optional picture to show first, and `cover` the still to use without one.
  */
-export function VideoPlayer({ src, url, title, cover, priority, sizes = "100vw", style, children }) {
+export function VideoPlayer({ src, url, title, cover, priority, sizes = "100vw", style, auto = false, children }) {
   const [playing, setPlaying] = useState(false);
   const [noCover, setNoCover] = useState(false);
   const frame = useRef(null);
   const box = useRef(null);
+  const start = useRef(null);
+  const [moving, setMoving] = useState(false);
+
+  useEffect(() => {
+    if (!auto || playing || calm()) return;
+    const turn = (on) => setMoving(on);
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.intersectionRatio >= 0.5) return askTurn(turn);
+      giveWay(turn);
+      setMoving(false);
+    }, { threshold: [0, 0.5] });
+    observer.observe(start.current);
+    return () => { observer.disconnect(); giveWay(turn); setMoving(false); };
+  }, [auto, playing]);
 
   useEffect(() => {
     if (!playing) return;
@@ -45,11 +127,19 @@ export function VideoPlayer({ src, url, title, cover, priority, sizes = "100vw",
       </span>
     );
   }
-  return (
-    <a className="b-player b-player-start" style={style} href={url} onClick={(event) => { event.preventDefault(); setPlaying(true); }}>
-      {/* eslint-disable-next-line @next/next/no-img-element -- a small still from our own address */}
-      {children || (cover && !noCover && <img src={cover} srcSet={`${cover}?w=640 640w, ${cover} 1280w`} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} ref={(img) => { if (img?.complete && !img.naturalWidth) setNoCover(true); }} onError={() => setNoCover(true)} />)}
+  // eslint-disable-next-line @next/next/no-img-element -- a small still from our own address
+  const still = children || (cover && !noCover && <img src={cover} srcSet={`${cover}?w=640 640w, ${cover} 1280w`} sizes={sizes} alt="" loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined} ref={(img) => { if (img?.complete && !img.naturalWidth) setNoCover(true); }} onError={() => setNoCover(true)} />);
+  const press = (className, more) => (
+    <a className={className} href={url} onClick={(event) => { event.preventDefault(); setPlaying(true); }} {...more}>
+      {still}
       <span className="b-play"><span className="sr-only">Play {title || "the video"}</span></span>
     </a>
+  );
+  if (!auto) return press("b-player b-player-start", { style });
+  // The outer box stays the same while what is in it changes, because its place on the screen is watched.
+  return (
+    <span ref={start} className="b-player b-player-start" data-moving style={style}>
+      {moving ? <Moving src={src} title={title} onSound={() => setPlaying(true)}>{still}</Moving> : press("b-moving-link")}
+    </span>
   );
 }

@@ -60,7 +60,7 @@ body { --wrap: 76rem; }
 .b-hero-over .b-hero-words a { pointer-events: auto; }
 .b-hero-over:has(> [data-sound], > .b-playing) .b-hero-words { visibility: hidden; }
 .site .b-hero-over .b-player-start { place-items: start end; padding: 1.5rem; }
-.b-hero-over .b-player-start > span { z-index: 3; }
+.b-hero-over .b-player-start .b-play { z-index: 3; }
 @media (min-width: 48rem) {
   .b-hero-beside:has(> :nth-child(2)) { grid-template-columns: 1.1fr 1fr; gap: 3.5rem; }
   .b-hero-beside > :is(.b-frame, .b-film, .b-player) { box-shadow: 1rem 1rem 0 var(--c-accent); }
@@ -184,8 +184,15 @@ body { --wrap: 76rem; }
 .b-playing-tools { order: -1; display: flex; flex-wrap: wrap; justify-content: end; gap: 0.5rem; padding: 0.5rem; }
 .b-playing .b-player { flex: 1; border-radius: 0; }
 .b-playing:fullscreen { .b-player { height: 100%; aspect-ratio: auto; border-radius: 0; } }
-.b-film-button { position: absolute; z-index: 3; top: 0.9rem; right: 0.9rem; }
-:is(.b-film-button, .b-playing-tools > button) { min-height: 2.75rem; padding: 0 1rem; border-radius: var(--button-radius); background: var(--c-background); color: var(--c-primary); font-weight: 700; cursor: pointer; }
+.b-film-button, .b-moving-tools { position: absolute; z-index: 3; top: 0.9rem; right: 0.9rem; }
+.b-moving-tools { display: flex; gap: 0.5rem; }
+.b-moving-box { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.site .b-moving-link { position: absolute; inset: 0; display: grid; place-items: inherit; padding: inherit; color: inherit; }
+/* Large enough to cover its space whatever the shape, like a picture. */
+.b-moving { position: absolute; top: 50%; left: 50%; width: max(100cqw, 177.78cqh); height: max(100cqh, 56.25cqw); border: 0; translate: -50% -50%; scale: var(--zoom, 1); pointer-events: none; }
+.b-moving-cover { position: absolute; inset: 0; transition: opacity 0.6s; pointer-events: none; }
+.b-moving-cover[data-gone] { opacity: 0; }
+:is(.b-film-button, :is(.b-moving-tools, .b-playing-tools) > button) { min-height: 2.75rem; padding: 0 1rem; border-radius: var(--button-radius); background: var(--c-background); color: var(--c-primary); font-weight: 700; cursor: pointer; }
 .b-playing { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; border-radius: var(--radius); background: #000; }
 /* While a video plays with sound, the words on its slide make room. */
 .b-slide:has(> [data-sound], > .b-playing) { &::after { display: none; } .b-slide-words { visibility: hidden; } }
@@ -194,7 +201,7 @@ body { --wrap: 76rem; }
 .b-carousel-slides .b-film[data-sound] video { height: calc(100% - 5rem); }
 .b-carousel-slides .b-playing { padding-bottom: 5rem; }
 .site .b-slide .b-player-start { place-items: start end; padding: 1.5rem; }
-.b-slide .b-player-start > span { z-index: 3; }
+.b-slide .b-player-start .b-play { z-index: 3; }
 .b-testimonial > :is(.b-film, .b-player, .b-playing) { flex: none; }
 
 /* Cards and gallery pictures with the words on top. */
@@ -267,7 +274,7 @@ body { --wrap: 76rem; }
 
 .site .b-player-start { position: relative; display: grid; place-items: center; overflow: hidden; color: var(--c-on-deep); text-decoration: none; background: linear-gradient(120deg, var(--c-deep-from) 35%, var(--c-deep-to)); }
 .site .b-player-start img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--spot); scale: var(--zoom, 1); transform-origin: var(--spot); border-radius: 0; }
-.b-player-start > .b-frame { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
+.b-player-start .b-frame { position: absolute; inset: 0; height: 100%; aspect-ratio: auto; border-radius: 0; }
 /* Our own round play button. */
 :is(.b-play, .b-film-press) { position: relative; display: grid; place-items: center; width: 4.5rem; height: 4.5rem; border-radius: 50%; background: var(--c-background); color: var(--c-primary); box-shadow: 0 0 0 0.6rem rgb(255 255 255 / 0.28), 0 8px 24px rgb(0 0 0 / 0.35); transition: scale 0.2s; }
 :is(.b-play, .b-film-press)::before { content: ""; width: 1.35rem; height: 1.6rem; margin-left: 0.3rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }

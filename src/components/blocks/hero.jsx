@@ -4,7 +4,7 @@ import { Button, Heading, Hint } from "./parts";
 import { hasVisual, Visual } from "./visual";
 
 /** Who starts a video. */
-const plays = choice("How a library video plays", { silent: "By itself, without sound", press: "When someone presses play, with sound" });
+const plays = choice("How a video plays (library and YouTube)", { silent: "By itself, without sound", press: "When someone presses play, with sound" });
 /** Darkens a picture so that words on top of it can be read. */
 const shade = choice("Shade behind words on top", { normal: "Medium", strong: "Dark", light: "Light" });
 const OVER = new Set(["top", "center", "bottom"]);

@@ -2,6 +2,9 @@
 
 import { Children, useEffect, useRef, useState } from "react";
 
+/** A slide with a moving video stays longer, so that people see some of it. */
+const FOR_VIDEO = 20;
+
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -50,7 +53,8 @@ export function Carousel({ label, seconds = 0, variant = "cards", children }) {
 
   useEffect(() => {
     if (!playing || resting || stops < 2) return;
-    const timer = setTimeout(() => { if (!document.hidden) go(at + 1); }, seconds * 1000);
+    const wait = track.current.children[at]?.querySelector("[data-moving]") ? Math.max(seconds, FOR_VIDEO) : seconds;
+    const timer = setTimeout(() => { if (!document.hidden) go(at + 1); }, wait * 1000);
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `go` only reads the values listed here
   }, [playing, resting, stops, at, seconds]);

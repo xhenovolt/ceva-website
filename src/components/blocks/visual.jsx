@@ -10,14 +10,14 @@ export const hasVisual = ({ picture, video, videoUrl }) => Boolean(picture || vi
 
 /**
  * The picture or video of a block. A library video comes first, then an address elsewhere, then the
- * picture, which is also what a video shows before it plays. The rest is passed on to `Picture`.
+ * picture, which is also what a video shows before it plays. YouTube videos start by themselves unless `silent` is false. The rest is passed on to `Picture`.
  */
-export function Visual({ of: { picture, video, videoUrl, frame }, title, silent = false, ...rest }) {
+export function Visual({ of: { picture, video, videoUrl, frame }, title, silent, ...rest }) {
   const around = (media) => framing(frame, media, RATIOS[rest.ratio] ?? 4 / 3);
-  if (video) return <Film src={mediaUrl(video.id, { v: video.v })} label={video.alt || title} poster={picture ? mediaUrl(picture.id, { w: 1280, ratio: rest.ratio, v: picture.v }) : undefined} silent={silent} {...around(video)} />;
+  if (video) return <Film src={mediaUrl(video.id, { v: video.v })} label={video.alt || title} poster={picture ? mediaUrl(picture.id, { w: 1280, ratio: rest.ratio, v: picture.v }) : undefined} silent={Boolean(silent)} {...around(video)} />;
   const source = videoSource(videoUrl);
   const poster = picture ? mediaUrl(picture.id, { w: 1280, ratio: rest.ratio, v: picture.v }) : undefined;
-  if (source?.file) return <Film src={source.file} label={title} poster={poster} silent={silent} {...around(null)} />;
-  if (source) return <VideoPlayer src={source.embed} url={videoUrl} title={title} cover={source.cover} priority={rest.priority} sizes={rest.sizes} style={around(null).style}>{picture && <FramedPicture {...rest} frame={frame} media={picture} decorative />}</VideoPlayer>;
+  if (source?.file) return <Film src={source.file} label={title} poster={poster} silent={Boolean(silent)} {...around(null)} />;
+  if (source) return <VideoPlayer src={source.embed} url={videoUrl} title={title} cover={source.cover} priority={rest.priority} sizes={rest.sizes} style={around(null).style} auto={source.from === "YouTube" && silent !== false}>{picture && <FramedPicture {...rest} frame={frame} media={picture} decorative />}</VideoPlayer>;
   return <FramedPicture {...rest} frame={frame} media={picture} />;
 }

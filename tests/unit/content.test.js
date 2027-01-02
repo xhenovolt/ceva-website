@@ -33,6 +33,13 @@ describe("CEVA's starting pages", () => {
       });
     }
   });
+  it("links to sections only on the page that has them", () => {
+    for (const page of live) {
+      const { content } = parsePage(buildPage(page));
+      const names = content.map((b) => (b.props.look?.anchor ?? "").replace(/ /g, "-"));
+      for (const [, name] of JSON.stringify(content).matchAll(/"#([^"]+)"/g)) expect(names, `${page.path} links to #${name}`).toContain(name);
+    }
+  });
   it("only uses photos that are in the list, and keeps search text short", () => {
     const used = [...JSON.stringify(PAGES).matchAll(/"photo":"([^"]+)"/g)].map((m) => m[1]).filter((k) => !photos.has(k));
     expect(used).toEqual([]);

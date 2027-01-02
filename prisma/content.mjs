@@ -260,7 +260,7 @@ export const PAGES = [
       block("Cards", { heading: "Three ways to help", layout: "grid", items: [
         { title: "Give", icon: "gift", body: "Support the education of vulnerable children and the work of vulnerable mothers. Write to us to ask how to give.", linkLabel: "Ask how to give", href: "mailto:info@cevacdo.org?subject=Giving%20to%20CEVA" },
         { title: "Volunteer", icon: "hand", body: "Offer your time and skills to people in Iganga.", linkLabel: "Offer your time", href: "mailto:info@cevacdo.org?subject=Volunteering%20with%20CEVA" },
-        { title: "Partner with us", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "#write-to-us" },
+        { title: "Partner with us", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "/contact" },
       ] }),
       block("Cards", { heading: "Skills that help", layout: "grid", look: { background: "glow" }, items: [
         { title: "Teaching and tutoring", icon: "book", body: "Help children and young people with their learning." },
@@ -285,7 +285,7 @@ export const PAGES = [
       block("Hero", { heading: "Talk to us", intro: "Our work is in Iganga Municipality and Iganga District, in the Eastern Region of Uganda.", mainLabel: "Write to us", mainLink: "#write-to-us", otherLabel: "info@cevacdo.org", otherLink: "mailto:info@cevacdo.org", layout: "plain", look: { background: "glow" } }),
       block("Cards", { heading: "What would you like to do?", layout: "grid", items: [
         { title: "Ask for support", icon: "care", body: "Tell us which area you live in, what is happening and how to reach you.", linkLabel: "Ask for support", href: "#write-to-us" },
-        { title: "Work with us", icon: "partner", body: "Organisations, schools, churches, mosques and groups are welcome to write.", linkLabel: "Suggest working together", href: "mailto:info@cevacdo.org?subject=Partnering%20with%20CEVA" },
+        { title: "Work with us", icon: "partner", body: "Organisations, schools, churches, mosques and groups are welcome to write.", linkLabel: "Suggest working together", href: "#write-to-us" },
         { title: "Help out", icon: "hand", body: "See the ways to give and to volunteer.", linkLabel: "Ways to help", href: "/get-started" },
       ] }),
       block("Form", { heading: "Write to us", intro: "Your message goes straight to CEVA.", form: { id: CONTACT_FORM.id, name: CONTACT_FORM.name }, look: { anchor: "write to us", background: "shaded", width: "narrow" } }),

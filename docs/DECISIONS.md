@@ -138,3 +138,6 @@
 | 134 | Delete and Backspace never remove a section. Only its button does | Someone who thinks the cursor is in a text would otherwise lose a whole section |
 | 135 | Ready-made sections leave every heading and text empty | They can then never publish something untrue about CEVA |
 | 136 | Xhenvolt is credited in the footer, the page details, the structured data, `robots.txt` and `humans.txt`. The name and address are in `src/lib/maker.js` | CEVA asked for it. CEVA stays the publisher, and the author of its news and stories |
+| 137 | The browser of the person who uploads a video makes its still. It is kept beside the video, and `Media.hasCover` says that there is one | The host cannot read videos, and the person already has the file, so nothing extra is downloaded. A device that cannot do it uploads the video all the same |
+| 138 | A still follows the same consent rule as its video | It shows the same people |
+| 139 | Partners have a page of their own and a part on the home page, which stays hidden until the first one is published | CEVA must have each partner's agreement before its name or logo shows |

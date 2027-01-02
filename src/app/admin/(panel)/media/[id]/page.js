@@ -5,7 +5,7 @@ import { buttonClass, inputClass } from "@/components/admin/styles";
 import { PhotoEditHere } from "@/components/admin/photo-edit";
 import { FocalPicker } from "@/components/admin/focal-picker";
 import { requirePageStaff } from "@/lib/admin/page";
-import { CONSENT_LABELS, isLinked, isVideo, mediaUrl, toChoice, whyPrivate } from "@/lib/media/rules";
+import { CONSENT_LABELS, isLinked, isVideo, coverUrl, mediaUrl, toChoice, whyPrivate } from "@/lib/media/rules";
 import { findUses } from "@/lib/media/store";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
@@ -42,7 +42,7 @@ export default async function MediaDetailPage({ params }) {
           {!isLinked(file) && <p className="mt-2 text-sm text-dim">Crop, light and colour, remove the background, make it bigger, take things out, add words. The original is always kept.</p>}
         </div>
       )}
-      {film && <video src={mediaUrl(id)} controls preload="metadata" className="max-h-[28rem] w-full rounded-2xl bg-black" />}
+      {film && <video src={mediaUrl(id)} poster={coverUrl(toChoice(file))} controls preload="metadata" className="max-h-[28rem] w-full rounded-2xl bg-black" />}
       {!picture && <p><a href={mediaUrl(id)} target="_blank" rel="noreferrer" className="text-brand underline">Open the PDF</a></p>}
       {mayEdit ? (
         <ActionForm action={saveMedia} submit="Save details" className="adm-card space-y-5">

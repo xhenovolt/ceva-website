@@ -43,7 +43,7 @@ export const DEFAULT_MENUS = {
     items: [
       to("About", "/about"),
       { label: "What we do", items: [to("All our work", "/what-we-do"), ...WORK] },
-      { label: "Impact", items: [to("Results and stories", "/success"), to("News", "/news"), to("Events", "/events"), to("Testimonials", "/testimonials"), to("Gallery", "/gallery")] },
+      { label: "Impact", items: [to("Results and stories", "/success"), to("News", "/news"), to("Events", "/events"), to("Testimonials", "/testimonials"), to("Partners", "/partners"), to("Gallery", "/gallery")] },
       to("Get involved", "/get-started"),
       to("Contact", "/contact"),
     ],
@@ -52,7 +52,7 @@ export const DEFAULT_MENUS = {
   },
   footer: {
     items: [
-      { label: "Explore", items: [to("About", "/about"), to("What we do", "/what-we-do"), to("Results and stories", "/success"), to("Contact", "/contact"), to("Get involved", "/get-started")] },
+      { label: "Explore", items: [to("About", "/about"), to("What we do", "/what-we-do"), to("Results and stories", "/success"), to("Partners", "/partners"), to("Contact", "/contact"), to("Get involved", "/get-started")] },
       { label: "Our work", items: WORK },
       { label: "Your safety", items: [to("Child safeguarding", "/child-safeguarding"), to("Privacy", "/privacy")] },
     ],

@@ -5,7 +5,7 @@ import { prisma } from "../prisma";
 import { getStorage } from "../storage";
 import { UserError } from "../errors";
 import { tryReading } from "../retry";
-import { MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES } from "./rules";
+import { coverKey, MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES } from "./rules";
 import { processUpload } from "./process";
 import { processVideo } from "./video";
 
@@ -26,29 +26,39 @@ export async function startFile(kind) {
 }
 
 /** Checks and cleans a file that has arrived, and adds it to the library. Pictures and videos start private. */
-export async function finishFile({ kind, id, filename, folderId = null, width, height }, staffId) {
+export async function finishFile({ kind, id, filename, folderId = null, width, height, cover }, staffId) {
   if (folderId && !(await prisma.folder.findUnique({ where: { id: folderId } }))) throw new UserError("That folder no longer exists.");
   let buffer;
   try { buffer = await readFile(incoming(id)); } catch { throw new UserError("The file did not arrive. Please try again."); }
   try {
     if (kind !== "video" && buffer.length > MAX_UPLOAD_BYTES) throw new UserError("This file is too big. The limit is 20 MB.");
     const file = kind === "video" ? { ...processVideo(buffer), width, height } : await processUpload(buffer);
-    return await keep({ file, id, filename, folderId, staffId });
+    return await keep({ file, id, filename, folderId, staffId, still: kind === "video" ? await cleanStill(cover) : null });
   } finally {
     await getStorage().delete(incoming(id)).catch(() => {});
   }
 }
 
+/** The still the browser made, as a clean picture. Null when there is none or it cannot be read: a video never fails because of it. */
+async function cleanStill(cover) {
+  if (!cover) return null;
+  try {
+    const { body, mimeType } = await processUpload(Buffer.from(cover.slice(cover.indexOf(",") + 1), "base64"));
+    return mimeType === "image/webp" ? body : null;
+  } catch { return null; }
+}
+
 /** Stores a clean file and records it. */
-async function keep({ file, id, filename, folderId, staffId }) {
+async function keep({ file, id, filename, folderId, staffId, still = null }) {
   const storageKey = `media/${id}/original.${file.extension}`;
   await getStorage().upload(storageKey, file.body, { contentType: file.mimeType });
+  const hasCover = Boolean(still) && await getStorage().upload(coverKey(storageKey), still, { contentType: "image/webp" }).then(() => true, () => false);
   const showsPeople = file.mimeType !== "application/pdf";
   try {
     return await prisma.$transaction(async (tx) => {
       const media = await tx.media.create({
         data: {
-          id, storageKey, folderId,
+          id, storageKey, folderId, hasCover,
           filename: filename.replace(/[\p{C}/\\]/gu, "").slice(-150) || "file",
           mimeType: file.mimeType, size: file.body.length, width: file.width, height: file.height,
           hasPeople: showsPeople, consent: showsPeople ? "UNCONFIRMED" : "NOT_NEEDED",
@@ -59,6 +69,7 @@ async function keep({ file, id, filename, folderId, staffId }) {
     });
   } catch (error) {
     await getStorage().delete(storageKey).catch(() => {});
+    if (hasCover) await getStorage().delete(coverKey(storageKey)).catch(() => {});
     throw error;
   }
 }

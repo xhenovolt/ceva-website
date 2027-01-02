@@ -42,11 +42,17 @@ export function whyPrivate(media) {
 
 /** What the picture chooser knows about a file. */
 export const toChoice = (m) => ({
-  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, focalX: m.focalX, focalY: m.focalY, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED", film: isVideo(m), linked: isLinked(m),
+  id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, focalX: m.focalX, focalY: m.focalY, v: m.updatedAt.getTime(), problem: whyPrivate(m), refused: m.consent === "REFUSED", film: isVideo(m), hasCover: m.hasCover, linked: isLinked(m),
 });
 
 /** The browser icon: a small square PNG, which every browser can show. */
 export const iconUrl = ({ id, v }) => `${mediaUrl(id, { w: 320, ratio: "1x1", v })}&format=png`;
+
+/** The still of a library video, or undefined when it has none. */
+export const coverUrl = (film, w = 960) => (film?.hasCover ? mediaUrl(film.id, { w, v: film.v }) : undefined);
+
+/** Where the still of a video is kept: beside the video itself. */
+export const coverKey = (storageKey) => storageKey.replace(/[^/]+$/, "cover.webp");
 
 /** Address of an image at a given size, optionally cropped around its focal point. */
 export function mediaUrl(id, { w, ratio, v } = {}) {

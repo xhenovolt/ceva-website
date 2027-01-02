@@ -83,7 +83,9 @@ It then appears by itself wherever a page lists that kind of thing. The list in 
 
 ## Stories, team, partners and other lists
 
-Choose **Stories, team and more**. The tabs at the top hold every kind: stories, roles and jobs, team and board, projects, videos, partners, testimonials, impact numbers, questions and answers, and documents. They work in the same way as news.
+**Partners** has its own place in the menu. For each one, add the logo, a sentence on what you do together and their website. Once published, a partner appears by itself on the Partners page and on the home page.
+
+Choose **Stories, team and more** for the rest. The tabs at the top hold every kind: stories, roles and jobs, team and board, projects, videos, partners, testimonials, impact numbers, questions and answers, and documents. They work in the same way as news.
 
 - **Stories, testimonials and partners** can be published only after you confirm that the person or partner agreed and that CEVA has this on file.
 - **Impact numbers** need a source, such as “Savings group register, 2026”. Only staff see it.
@@ -125,7 +127,7 @@ Most places for a picture can also hold a video.
 - **From your device:** press **Upload a video**. MP4 or MOV, up to 60 MB. Short videos of 10 to 20 seconds open fastest on a phone.
 - **From YouTube, TikTok, Facebook or Vimeo:** open **Or a video from YouTube, TikTok or Facebook** and paste the address of one video. A preview appears. The video must be public.
 
-Add a picture as well. People see it before the video starts.
+Every video you upload gets a still picture by itself, taken from its first seconds. People see it while the video loads. To show something else, add a picture as well.
 
 **Starting by itself.** YouTube videos start by themselves, without sound, when they come into view. Visitors can pause them or press **Play with sound**. To change this for a page opening or a slide, edit the page and find **How a video plays (library and YouTube)**. Videos from TikTok, Facebook and Vimeo always wait until someone presses play.
 

@@ -78,3 +78,16 @@ describe("videos on a page", () => {
     expect(addFilm(content, picturePlaces(content)[0].more, ref("v"))[0].props.items).toHaveLength(2);
   });
 });
+
+describe("the still of a video", () => {
+  it("shows while the video loads, unless staff chose a picture", () => {
+    const still = media({ hasCover: true, v: 5 });
+    expect(draw(page("Video", { video: ref("v") }), still)).toMatch(/poster="\/media\/v\?w=960&amp;v=5"[^>]*preload="none"|preload="none"[^>]*poster="\/media\/v\?w=960&amp;v=5"/);
+    expect(draw(page("Cards", { items: [{ title: "One", video: ref("v"), picture: ref("p") }] }), still)).toMatch(/poster="\/media\/p\?/);
+    expect(draw(page("Video", { video: ref("v") }))).not.toContain("poster=");
+  });
+  it("is kept beside the video", async () => {
+    const { coverKey } = await import("@/lib/media/rules");
+    expect(coverKey("media/abc/original.mp4")).toBe("media/abc/cover.webp");
+  });
+});

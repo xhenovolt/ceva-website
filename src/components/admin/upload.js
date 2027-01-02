@@ -1,3 +1,4 @@
+import { readFilm } from "./film-still";
 import { MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES } from "@/lib/media/rules";
 
 export const PICTURES = "image/jpeg,image/png,image/webp,image/avif,image/gif";
@@ -25,20 +26,6 @@ async function shrink(file) {
 }
 
 const AGAIN = "The connection dropped. Please try this file again.";
-
-/** Reads how wide and high a video is. Nulls when this device cannot tell. */
-function measure(file) {
-  return new Promise((resolve) => {
-    const film = document.createElement("video");
-    const url = URL.createObjectURL(file);
-    const done = () => { clearTimeout(timer); resolve({ width: film.videoWidth || null, height: film.videoHeight || null }); URL.revokeObjectURL(url); };
-    const timer = setTimeout(done, 20_000);
-    film.preload = "metadata";
-    film.onloadedmetadata = done;
-    film.onerror = done;
-    film.src = url;
-  });
-}
 
 /** Sends a file straight to the bucket. `onPart` hears how much has gone, from 0 to 1. */
 function put({ method, url, fields, headers }, file, onPart) {
@@ -68,7 +55,7 @@ async function sendStraight(kind, file, name, folderId, onPart) {
     const place = await ask({ step: "start", kind, size: file.size });
     if (place.failed) return place;
     if (!(await put(place.target, file, onPart))) return { problem: AGAIN };
-    const saved = await ask({ step: "finish", kind, id: place.id, filename: name, folderId: folderId || null, ...(kind === "video" && await measure(file)) });
+    const saved = await ask({ step: "finish", kind, id: place.id, filename: name, folderId: folderId || null, ...(kind === "video" && await readFilm(file)) });
     return saved.failed ? saved : { file: saved };
   } catch {
     return { problem: AGAIN };

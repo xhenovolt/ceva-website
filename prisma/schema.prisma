@@ -187,6 +187,8 @@ model Media {
   focalX     Float     @default(0.5)
   focalY     Float     @default(0.5)
   hasPeople  Boolean   @default(false)
+  // Videos only: whether a still was made, kept beside the file as cover.webp.
+  hasCover   Boolean   @default(false)
   consent    Consent   @default(NOT_NEEDED)
   folderId   String?
   folder     Folder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)

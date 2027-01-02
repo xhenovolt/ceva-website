@@ -40,7 +40,7 @@ const keepVersion = (tx, page, staffId, label) =>
 export async function loadMedia(ids, { publicOnly }) {
   const files = await prisma.media.findMany({ where: { id: { in: ids }, deletedAt: null } });
   return new Map(files.filter((m) => !publicOnly || isPublic(m)).map((m) => [m.id, {
-    id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, focalX: m.focalX, focalY: m.focalY, v: m.updatedAt.getTime(), linked: isLinked(m),
+    id: m.id, alt: m.alt, filename: m.filename, width: m.width, height: m.height, focalX: m.focalX, focalY: m.focalY, v: m.updatedAt.getTime(), linked: isLinked(m), hasCover: m.hasCover,
   }]));
 }
 

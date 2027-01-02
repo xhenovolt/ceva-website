@@ -6,10 +6,12 @@ import { finishFile, startFile } from "@/lib/media/store";
 
 const fail = (status, message) => Response.json({ message }, { status });
 const edge = z.number().int().min(1).max(10_000).nullable().catch(null);
+/** A still from the video as a data address. Without a good one the video is kept all the same. */
+const cover = z.string().max(2_000_000).regex(/^data:image\/(jpeg|webp|png);base64,/).nullish().catch(null);
 const kind = z.enum(["video", "file"]);
 const steps = z.discriminatedUnion("step", [
   z.object({ step: z.literal("start"), kind, size: z.number().int().positive() }),
-  z.object({ step: z.literal("finish"), kind, id: z.uuid(), filename: z.string().max(300), folderId: z.string().max(60).nullish(), width: edge, height: edge }),
+  z.object({ step: z.literal("finish"), kind, id: z.uuid(), filename: z.string().max(300), folderId: z.string().max(60).nullish(), width: edge, height: edge, cover }),
 ]);
 
 /**

@@ -4,7 +4,7 @@ import "@/components/blocks/frame.css";
 import { useId, useRef } from "react";
 import { videoSource } from "@/lib/media/address";
 import { FITS, framing, MAX_ZOOM, spotOf, USUAL_FRAME } from "@/lib/media/frame";
-import { mediaUrl, RATIOS } from "@/lib/media/rules";
+import { coverUrl, mediaUrl, RATIOS } from "@/lib/media/rules";
 import { quietButton } from "./styles";
 
 const within = (n) => Math.round(Math.min(1, Math.max(0, n)) * 100) / 100;
@@ -32,7 +32,7 @@ function Preview({ value, onChange, ratio, picture, film, address }) {
     >
       {/* eslint-disable @next/next/no-img-element -- private files, served by our own route */}
       {fit === "whole" && src && <img src={mediaUrl(picture.id, { w: 320, v: picture.v })} alt="" className="b-frame-back" draggable={false} />}
-      {film ? <video src={`${mediaUrl(film.id, { v: film.v })}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} aria-label="Preview" /> : <img src={src ?? source.cover} alt="Preview" draggable={false} />}
+      {film && !coverUrl(film) ? <video src={`${mediaUrl(film.id, { v: film.v })}#t=0.1`} preload="metadata" muted playsInline tabIndex={-1} aria-label="Preview" /> : <img src={coverUrl(film) ?? src ?? source.cover} alt="Preview" draggable={false} />}
       {/* eslint-enable @next/next/no-img-element */}
     </div>
   );

@@ -27,7 +27,8 @@
 .adm :is(a, button, summary):focus-visible { outline: 3px solid var(--a-brand); outline-offset: 2px; }
 
 /* The menu at the side. On phones it slides over the page. */
-.adm-frame { min-height: 100%; font-family: "Figtree", system-ui, "Segoe UI", sans-serif; }
+.adm-frame { min-height: 100%; }
+.adm-frame, .adm-auth { font-family: "Figtree", system-ui, "Segoe UI", sans-serif; }
 .adm-frame :is(h1, h2) { letter-spacing: -0.015em; }
 .adm-frame h1 { font-weight: 800; }
 .adm-page { width: 100%; max-width: 80rem; margin-inline: auto; padding: 1.25rem 1rem 4rem; outline: none; }

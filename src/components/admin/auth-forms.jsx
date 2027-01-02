@@ -43,7 +43,7 @@ export function GoogleButton() {
 
   return (
     <div className="space-y-3">
-      <button suppressHydrationWarning type="button" onClick={signIn} disabled={pending} className="flex min-h-11 w-full items-center justify-center gap-3 rounded-lg border border-edge bg-panel px-4 py-2 font-semibold text-ink hover:bg-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60">
+      <button suppressHydrationWarning type="button" onClick={signIn} disabled={pending} className="flex min-h-11 w-full items-center justify-center gap-3 rounded-full border border-edge bg-panel px-4 py-2 font-semibold text-ink hover:bg-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60">
         <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5">
           <path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.5 13.7 17.8 9.5 24 9.5z" />
           <path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z" />

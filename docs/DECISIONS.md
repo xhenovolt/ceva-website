@@ -117,3 +117,5 @@
 | 113 | Any section can carry photos, videos and words placed by hand. Places are shares of the free room, and the section always grows to hold them. On phones they go under the section unless staff choose otherwise | CEVA wants to put anything anywhere, and words must stay readable on small screens |
 | 114 | Style in rich text is rebuilt from one allowed value, the side of the text | Nothing else can come through, and no style parser is needed |
 | 115 | A reminder that staff removed stays removed, also when the starting content is loaded again | It is theirs to clear |
+| 116 | One window for placing by hand serves the page editor, Pictures on pages, and entries such as news and events | Staff learn it once, and it works the same everywhere |
+| 117 | Reads from the database and the photo store are tried up to three times when the connection drops, and recently made photo sizes stay in memory. Writes are never repeated, and consent is checked on every request | One lost connection used to leave a hole where a photo should be |

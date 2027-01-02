@@ -1,10 +1,24 @@
-import { choice, file, image, link, list, longText, richText, safeHref, text, video, when } from "./blocks/fields";
+import { choice, file, image, link, list, longText, moving, placed, richText, safeHref, text, video, visual, when } from "./blocks/fields";
 
 const summary = longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." });
 const topics = text("Topics", { max: 200, help: "Optional. Separate them with commas, for example: Education, Water. A list on a page can show only one topic." });
 const agreed = (who, help) => choice(`Did ${who} agree to publish this?`, { no: "Not yet", yes: "Yes, and CEVA has it on file" }, {
   help, must: { value: "yes", message: `${who[0].toUpperCase()}${who.slice(1)} must agree first, and CEVA must have that on file.` },
 });
+
+const picture = (o) => ({
+  picture: image("Main photo", o),
+  video: video("Main video, instead of the photo"),
+  videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
+});
+const shots = (label, o) => list(label, { picture: image("Photo", visual), ...moving, caption: text("Caption", { max: 200 }) }, o);
+/** Photos and videos that an entry shows beside its main one. */
+const more = {
+  gallery: shots("More photos and videos", { max: 40 }),
+  galleryAs: choice("Show them as", { grid: "A grid", carousel: "A carousel" }),
+  galleryAt: choice("Where they go", { after: "Under the text", before: "Above the text" }),
+  placed,
+};
 
 export const PEOPLE = { team: "Team", board: "Board" };
 export const STAGES = { running: "Running now", planned: "Planned", finished: "Finished" };
@@ -22,8 +36,9 @@ export const COLLECTIONS = {
     fields: {
       date: when("Date", { required: true }),
       summary,
-      picture: image("Picture"),
+      ...picture(),
       body: richText("Text", { required: true }),
+      ...more,
       topics,
     },
     card: (d) => ({ meta: [showWhen(d.date)], from: d.date }),
@@ -35,8 +50,9 @@ export const COLLECTIONS = {
       ends: when("Ends", { time: true, help: "Optional. Uganda time" }),
       place: text("Place", { required: true, max: 160 }),
       summary,
-      picture: image("Picture"),
+      ...picture(),
       body: richText("Details", { required: true }),
+      ...more,
       linkLabel: text("Button", { max: 40, help: "Optional. For example: Register" }),
       link: link("Button link", { help: "For example /contact or https://…" }),
       topics,
@@ -49,8 +65,9 @@ export const COLLECTIONS = {
     fields: {
       person: text("Whose story it is", { required: true, max: 80, help: "For a child, use a first name only, or a changed name." }),
       summary,
-      picture: image("Picture", { help: "Never show a child’s picture together with their full name, school or home." }),
+      ...picture({ help: "Never show a child’s picture together with their full name, school or home." }),
       body: richText("Story", { required: true }),
+      ...more,
       agreed: agreed("the person", "For a child, a parent or guardian must agree."),
       topics,
     },
@@ -64,6 +81,7 @@ export const COLLECTIONS = {
       closes: when("Last day to apply", { help: "Optional. Afterwards it leaves the lists by itself." }),
       summary,
       body: richText("Details", { required: true }),
+      ...more,
       linkLabel: text("Button", { max: 40, help: "For example: Apply" }),
       link: link("Button link", { help: "For example /contact or mailto:info@cevacdo.org" }),
     },
@@ -88,8 +106,9 @@ export const COLLECTIONS = {
       starts: when("Started or starts", { required: true }),
       ends: when("Ended or ends", { help: "Optional" }),
       summary,
-      picture: image("Picture"),
+      ...picture(),
       body: richText("Details", { required: true, help: "Give only results that CEVA can prove." }),
+      ...more,
       linkLabel: text("Button", { max: 40, help: "Optional. For example: Get involved" }),
       link: link("Button link", { help: "For example /get-started or https://…" }),
       topics,
@@ -102,10 +121,11 @@ export const COLLECTIONS = {
     fields: {
       date: when("Date", { required: true }),
       summary,
-      pictures: list("Pictures", { picture: image("Picture", { required: true }), caption: text("Caption", { max: 200 }) }, { required: true, max: 60 }),
+      pictures: shots("Photos and videos", { required: true, max: 60 }),
+      placed,
       topics,
     },
-    card: (d) => ({ meta: [showWhen(d.date), d.pictures.length === 1 ? "1 picture" : `${d.pictures.length} pictures`], from: d.date, picture: d.pictures[0]?.picture }),
+    card: (d) => ({ meta: [showWhen(d.date), counted(d.pictures)], from: d.date, picture: d.pictures.find((item) => item.picture)?.picture }),
   },
   video: {
     label: "Videos", add: "video", base: null,
@@ -194,7 +214,14 @@ export function toCard(type, { slug, title, data, order, publishedAt }) {
 export const readTopics = (words) => (words ?? "").split(",").map((topic) => topic.trim()).filter(Boolean);
 
 /** Files that an entry, or its card, shows. */
-export const filesOf = ({ picture, document, video: film, pictures = [] }) => [picture, document, film, ...pictures.map((item) => item.picture)].filter(Boolean);
+export const filesOf = ({ picture, document, video: film, pictures = [], gallery = [], placed: free = [] }) =>
+  [picture, document, film, ...[...pictures, ...gallery, ...free].flatMap((item) => [item.picture, item.video])].filter(Boolean);
+
+function counted(items) {
+  const films = items.filter((item) => item.video || item.videoUrl).length, photos = items.length - films;
+  const say = (n, one, many) => n > 0 && (n === 1 ? `1 ${one}` : `${n} ${many}`);
+  return [say(photos, "picture", "pictures"), say(films, "video", "videos")].filter(Boolean).join(", ");
+}
 
 const by = (key, direction = 1) => (a, b) => direction * String(a[key] ?? "").localeCompare(String(b[key] ?? ""));
 /** Roles without a last day come after those that close soon. */

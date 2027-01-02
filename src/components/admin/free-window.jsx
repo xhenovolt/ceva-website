@@ -35,7 +35,7 @@ function Pick({ label, value, options, onChange }) {
 }
 
 /** What can be changed about the chosen photo, video or words. */
-function Settings({ item, spot, phone, put, set, by }) {
+function Settings({ item, spot, phone, put, set, by, keep }) {
   const f = ITEM().fields;
   const arrow = (key, sign, words) => <button type="button" className={`${quietButton} min-w-11`} aria-label={`Move ${words}`} onClick={(e) => by(...KEYS[key].map((k) => k * (e.shiftKey ? BIG : SMALL)))}>{sign}</button>;
   return (
@@ -49,8 +49,8 @@ function Settings({ item, spot, phone, put, set, by }) {
       <Pick label="On phones" value={item.phones} options={f.phones.options} onChange={(phones) => set({ phones })} />
       {phone && item.phones === "same" && item.spot.phone && <button type="button" className={quietButton} onClick={() => set({ spot: { ...item.spot, phone: null } })}>Same place as on a computer</button>}
       <Pick label="Lies" value={item.layer} options={f.layer.options} onChange={(layer) => set({ layer })} />
-      <MediaField kind="image" label="Photo" value={item.picture} onChange={(picture) => set({ picture })} />
-      <MediaField kind="video" label="Or a video from the library" value={item.video} onChange={(video) => set({ video })} />
+      <MediaField kind="image" label="Photo" value={item.picture} onChange={(picture, file) => { keep(file); set({ picture }); }} />
+      <MediaField kind="video" label="Or a video from the library" value={item.video} onChange={(video, file) => { keep(file); set({ video }); }} />
       <VideoLink label={f.videoUrl.label} value={item.videoUrl} onChange={(videoUrl) => set({ videoUrl })} />
       <FrameField label={f.frame.label} value={item.frame} onChange={(frame) => set({ frame })} />
       {(item.video || item.videoUrl) && <Pick label={f.plays.label} value={item.plays} options={f.plays.options} onChange={(plays) => set({ plays })} />}
@@ -64,9 +64,17 @@ function Settings({ item, spot, phone, put, set, by }) {
   );
 }
 
-function Work({ block, shared, onSave, onClose }) {
-  const [items, setItems] = useState(() => block.props.look.placed ?? []);
-  const [height, setHeight] = useState(block.props.look.height ?? "auto");
+/** Draws one section of a page with what is placed on it. */
+export const drawBlock = (block, shared) => function Drawn({ placed, height }) {
+  const content = [{ type: block.type, props: { ...block.props, look: { ...block.props.look, placed, height, hidden: false, show: "all" } } }];
+  return <Blocks content={content} media={filesIn(content)} sections={new Map(shared.sections.map((s) => [s.id, s.content]))} forms={new Map(shared.forms.map((f) => [f.id, f.form]))} entries={shared.entries} donations={shared.donations} />;
+};
+
+function Work({ start, draw: Draw, onSave, onClose }) {
+  const [items, setItems] = useState(start.placed ?? []);
+  const [height, setHeight] = useState(start.height);
+  const files = useRef([]);
+  const keep = (file) => { if (file) files.current.push(file); };
   const [at, setAt] = useState(0);
   const [screen, setScreen] = useState("computer");
   const now = useRef(items);
@@ -120,36 +128,34 @@ function Work({ block, shared, onSave, onClose }) {
     by(...step.map((k) => k * (event.shiftKey ? BIG : SMALL)));
   }
 
-  const look = { ...block.props.look, placed: items, height, hidden: false, show: "all" };
-  const content = [{ type: block.type, props: { ...block.props, look } }];
   return (
     <div ref={root} tabIndex={-1} onKeyDown={press} className="outline-none">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {Object.entries(SCREENS).map(([key, [words]]) => <button key={key} type="button" aria-pressed={screen === key} className={quietButton} onClick={() => setScreen(key)}>{words}</button>)}
         <span className="ml-auto flex gap-2">
           <button type="button" className={quietButton} onClick={onClose}>Cancel</button>
-          <button type="button" className={buttonClass} onClick={() => onSave({ placed: items.filter(isPlaced), height })}>Use this</button>
+          <button type="button" className={buttonClass} onClick={() => onSave({ placed: items.filter(isPlaced), ...(height && { height }) }, files.current)}>Use this</button>
         </span>
       </div>
       <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0">
           <div className="max-h-[66dvh] overflow-y-auto rounded-lg">
             <Stage key={screen} screen={screen} tall css={css(at)} label="The section, with what you place on it" grab={grab}>
-              <Blocks content={content} media={filesIn(content)} sections={new Map(shared.sections.map((s) => [s.id, s.content]))} forms={new Map(shared.forms.map((f) => [f.id, f.form]))} entries={shared.entries} donations={shared.donations} />
+              <Draw placed={items} height={height} />
             </Stage>
           </div>
           <p className="mt-2 text-sm text-dim">Drag to move. Pull the blue dot to change the size. The arrow keys move in tiny steps, and with Shift in bigger ones. {phone ? "What you move here changes phones only." : ""}</p>
         </div>
         <div className="space-y-4 md:max-h-[72dvh] md:overflow-y-auto md:pr-2">
           <div className="space-y-2 rounded-lg border border-line p-3">
-            <MediaField kind="image" label="Add a photo" value={null} onChange={(picture) => picture && add({ picture })} />
-            <MediaField kind="video" label="Add a video" value={null} onChange={(video) => video && add({ video, shape: "16x9" })} />
+            <MediaField kind="image" label="Add a photo" value={null} onChange={(picture, file) => { keep(file); if (picture) add({ picture }); }} />
+            <MediaField kind="video" label="Add a video" value={null} onChange={(video, file) => { keep(file); if (video) add({ video, shape: "16x9" }); }} />
             <div className="flex flex-wrap gap-2">
               <button type="button" className={quietButton} disabled={items.length >= ITEM().max} onClick={() => add({ words: "Write here" })}>Add words</button>
               <button type="button" className={quietButton} disabled={items.length >= ITEM().max} onClick={() => add({ videoUrl: "https://" })}>Add by video address</button>
             </div>
           </div>
-          <Pick label="Least height of this section" value={height} options={BLOCKS.Free.fields.look.fields.height.options} onChange={setHeight} />
+          {height && <Pick label="Least height of this section" value={height} options={BLOCKS.Free.fields.look.fields.height.options} onChange={setHeight} />}
           {items.length > 0 && <div className="flex flex-wrap gap-2" role="group" aria-label="What is placed here">{items.map((one, n) => <button key={n} type="button" aria-pressed={n === at} className={quietButton} onClick={() => setAt(n)}>{n + 1}. {one.picture ? "Photo" : one.video || one.videoUrl ? "Video" : "Words"}</button>)}</div>}
           {item && (
             <section aria-label={`Number ${at + 1}`} className="space-y-4 rounded-lg border border-line p-3">
@@ -158,7 +164,7 @@ function Work({ block, shared, onSave, onClose }) {
                 <button type="button" className={quietButton} disabled={at === 0} onClick={() => raise(-1)}>Back</button>
                 <button type="button" className={quietButton} onClick={remove}>Remove</button>
               </div>
-              <Settings key={at} item={item} spot={spotOf(item)} phone={phone} put={put} set={set} by={by} />
+              <Settings key={at} item={item} spot={spotOf(item)} phone={phone} put={put} set={set} by={by} keep={keep} />
             </section>
           )}
         </div>
@@ -167,31 +173,42 @@ function Work({ block, shared, onSave, onClose }) {
   );
 }
 
-/** The window in which photos, videos and words are put anywhere on the chosen section. It opens while `open` is set. */
+/**
+ * The window in which photos, videos and words are put anywhere. It is open while `work` is set:
+ * { start: { placed, height }, draw }. `onSave` gets what changed, and the files that were chosen.
+ */
+export function FreeDialog({ work, onSave, onClose }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (work) dialog.current.showModal(); else dialog.current.close();
+  }, [work]);
+  return (
+    <dialog ref={dialog} aria-label="Place photos, videos and words" onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); onClose(); } }} onKeyDown={(e) => e.stopPropagation()} className="m-auto max-h-[96dvh] w-[min(84rem,97vw)] overflow-y-auto rounded-2xl bg-panel p-4 text-base font-normal text-ink backdrop:bg-black/60">
+      <h2 className="mb-3 text-xl font-bold">Place photos, videos and words anywhere</h2>
+      {work && <Work {...work} onSave={onSave} onClose={onClose} />}
+    </dialog>
+  );
+}
+
+/** The same window for the section that is chosen in the page editor. It opens while `open` is set. */
 export function FreeWindow({ open, shared, onClose }) {
   const puck = useGetPuck();
-  const dialog = useRef(null);
-  const [block, setBlock] = useState(null);
+  const [work, setWork] = useState(null);
   useEffect(() => {
     if (!open) return;
-    const { selectedItem } = puck();
-    if (!selectedItem || BLOCKS[selectedItem.type]?.topLevel) return onClose();
+    const { selectedItem: block } = puck();
+    if (!block || BLOCKS[block.type]?.topLevel) return onClose();
+    const { placed, height = "auto" } = block.props.look;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- the section is copied once, when the window opens
-    setBlock(selectedItem);
-    dialog.current.showModal();
-  }, [open, puck, onClose]);
-  function close() { dialog.current.close(); setBlock(null); onClose(); }
+    setWork({ id: block.props.id, start: { placed, height }, draw: drawBlock(block, shared) });
+  }, [open, puck, onClose, shared]);
+  function close() { setWork(null); onClose(); }
   function save(part) {
     const { appState, dispatch, selectedItem } = puck();
     const { index, zone = "root:default-zone" } = appState.ui.itemSelector ?? {};
     // The newest copy is changed, and only if the same section is still chosen.
-    if (selectedItem?.props.id === block.props.id) dispatch({ type: "replace", destinationIndex: index, destinationZone: zone, data: { ...selectedItem, props: { ...selectedItem.props, look: { ...selectedItem.props.look, ...part } } } });
+    if (selectedItem?.props.id === work.id) dispatch({ type: "replace", destinationIndex: index, destinationZone: zone, data: { ...selectedItem, props: { ...selectedItem.props, look: { ...selectedItem.props.look, ...part } } } });
     close();
   }
-  return (
-    <dialog ref={dialog} aria-label="Place photos, videos and words" onCancel={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); close(); } }} onKeyDown={(e) => e.stopPropagation()} className="m-auto max-h-[96dvh] w-[min(84rem,97vw)] overflow-y-auto rounded-2xl bg-panel p-4 text-base text-ink backdrop:bg-black/60">
-      <h2 className="mb-3 text-xl font-bold">Place photos, videos and words anywhere</h2>
-      {block && <Work block={block} shared={shared} onSave={save} onClose={close} />}
-    </dialog>
-  );
+  return <FreeDialog work={work} onSave={save} onClose={close} />;
 }

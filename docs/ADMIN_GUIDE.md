@@ -73,6 +73,8 @@ It then appears by itself wherever a page lists that kind of thing. The list in 
 - **Albums:** up to 60 pictures. Each can have a caption, and the first one is shown in lists.
 - **Topics** are optional words, separated by commas, such as “Education, Water”. A page can then list only one topic.
 
+**More photos and videos.** News, events, stories, projects and roles can show as many as 40 photos and videos under or above the text, as a grid or a carousel. The main photo can also be a video. With **Place photos and videos** you can drag them to any spot around the text. Albums can hold videos too.
+
 ## Stories, team, partners and other lists
 
 Choose **Stories, team and more**. The tabs at the top hold every kind: stories, roles and jobs, team and board, projects, videos, partners, testimonials, impact numbers, questions and answers, and documents. They work in the same way as news.
@@ -180,6 +182,8 @@ You can put photos, videos and words on any section of any page, at any spot and
 5. On the right you can choose its shape and edge, and whether it lies in front of or behind the section’s words.
 6. Press **Phone** and look there too. What you move there changes phones only. Under **On phones** you can also show it under the section (the usual choice), or not at all.
 7. Press **Use this**, then publish the page as usual.
+
+You can do the same from **Pictures on pages**: press **Place a photo or video anywhere on this section**. Between two sections, **Add photos or videos here** adds a gallery, one video or a free space.
 
 For an empty place to design as you like, drag **Free space** from **Blocks** onto the page. For one photo or video between two sections, drag **One photo or video** there.
 

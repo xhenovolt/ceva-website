@@ -1,6 +1,7 @@
 import { COLLECTIONS, PEOPLE, readTopics, showWhen, STAGES } from "@/lib/collections";
 import { Gallery } from "./lists";
 import { Button, Picture, Section } from "./parts";
+import { hasVisual, Visual } from "./visual";
 
 const LOOK = { background: "plain", spacing: "normal", width: "narrow", align: "left", show: "all", hidden: false };
 
@@ -19,8 +20,14 @@ const sameDay = (d) => d.starts.slice(0, 10) === d.ends.slice(0, 10);
  * `media` holds the files this reader may see, by id. `list` is the address of the page that lists all entries, if there is one.
  */
 export function EntryView({ type, title, data, media, list, themeCss }) {
-  const picture = media.get(data.picture?.id);
-  const pictures = (data.pictures ?? []).map((item) => ({ ...item, picture: media.get(item.picture?.id) }));
+  const found = (item) => ({ ...item, picture: media.get(item.picture?.id), video: media.get(item.video?.id) });
+  const main = found(data);
+  const { picture } = main;
+  const pictures = (data.pictures ?? []).map(found);
+  const gallery = (data.gallery ?? []).map(found).filter(hasVisual);
+  const placed = (data.placed ?? []).map(found);
+  const wide = pictures.length > 0 || placed.length > 0;
+  const more = gallery.length > 0 && <div className="b-entry-more"><Gallery.render layout={data.galleryAs} items={gallery} seconds="0" /></div>;
   const person = type === "team";
   const facts = [...(FACTS[type]?.(data) ?? []), ["Topics", readTopics(data.topics).join(", ")]].filter(([, value]) => value);
   return (
@@ -31,7 +38,7 @@ export function EntryView({ type, title, data, media, list, themeCss }) {
         {facts.length > 0 && <dl className="b-facts">{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
         {data.summary && !person && <p className="b-lead">{data.summary}</p>}
       </Section>
-      <Section look={pictures.length ? { ...LOOK, width: "normal" } : LOOK}>
+      <Section look={{ ...LOOK, placed, width: wide ? "normal" : "narrow" }}>
         {pictures.length > 0 && <Gallery.render layout="grid" items={pictures} />}
         {person && (picture || data.summary) && (
           <div className="b-person">
@@ -39,8 +46,10 @@ export function EntryView({ type, title, data, media, list, themeCss }) {
             {data.summary && <p>{data.summary}</p>}
           </div>
         )}
-        {picture && !person && <div className="b-entry-picture"><Picture media={picture} priority sizes="(min-width: 48rem) 44rem, 100vw" /></div>}
+        {!person && hasVisual(main) && <div className="b-entry-picture">{main.video || data.videoUrl ? <Visual of={main} title={title} /> : <Picture media={picture} priority sizes="(min-width: 48rem) 44rem, 100vw" />}</div>}
+        {data.galleryAt === "before" && more}
         {data.body && <div className="b-prose" dangerouslySetInnerHTML={{ __html: data.body }} />}
+        {data.galleryAt !== "before" && more}
         <div className="b-actions b-more">
           <Button href={data.link} label={data.linkLabel} />
           {list && <Button href={list} label={`All ${COLLECTIONS[type].label.toLowerCase()}`} tone="link" />}

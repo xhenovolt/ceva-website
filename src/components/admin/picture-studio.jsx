@@ -1,10 +1,13 @@
 "use client";
 
+import "@/components/blocks/blocks.css";
 import { useRef, useState } from "react";
 import { publishNow, saveDraft } from "@/app/admin/(panel)/pages/actions";
-import { addFilm, addPictures, insertPictures, movePicture, picturePlaces, setFilm, setFilmAddress, setFrame, setPicture } from "@/lib/blocks/pictures";
+import { addFilm, addPictures, insertFilm, insertFree, insertPictures, movePicture, picturePlaces, setFilm, setFilmAddress, setFrame, setPicture, setPlaced } from "@/lib/blocks/pictures";
 import { mediaUrl } from "@/lib/media/rules";
 import { buttonClass, quietButton } from "./styles";
+import { BLOCKS } from "@/components/blocks";
+import { drawBlock, FreeDialog } from "./free-window";
 import { FrameField } from "./frame-field";
 import { MediaField } from "./media-field";
 import { Thumb } from "./thumb";
@@ -51,10 +54,11 @@ function Spot({ spot, file, filmFile, onChange, onFilm, onAddress, onFrame, onMo
 }
 
 /** Every picture of one page, section by section. The draft saves by itself. */
-export function PictureStudio({ page, files, mayPublish }) {
+export function PictureStudio({ page, files, shared, mayPublish }) {
   const [content, setContent] = useState(page.data.content);
   const [library, setLibrary] = useState(() => known(files));
   const newest = useRef(page.data.content);
+  const [work, setWork] = useState(null);
   const { status, publishing, change, publish } = useAutosave({
     base: page.base,
     save: (data, base) => saveDraft({ id: page.id, data, base }),
@@ -70,8 +74,23 @@ export function PictureStudio({ page, files, mayPublish }) {
 
   const places = picturePlaces(content);
   const waiting = new Set(places.flatMap((s) => (s.hidden ? [] : s.spots)).flatMap((s) => [s.value, s.film?.value]).filter((f) => f && (!library.has(f.id) || library.get(f.id).problem)).map((f) => f.id)).size;
+  const place = (section) => setWork({ section, start: { placed: section.block.props.look.placed, height: section.block.props.look.height }, draw: drawBlock(section.block, shared) });
+  const placeOnNew = (index) => setWork({ index, start: { placed: [], height: "medium" }, draw: drawBlock({ type: "Free", props: { ...BLOCKS.Free.initial, id: "new" } }, shared) });
+  function savePlaced(part, chosen) {
+    const { section, index } = work;
+    if (section) edit((now) => setPlaced(now, section, part), chosen);
+    else if (part.placed.length) edit((now) => insertFree(now, index, `Free-${crypto.randomUUID()}`, part), chosen);
+    setWork(null);
+  }
   const insert = (index) => (
-    <MediaField kind="image" words="Add pictures here" value={null} onAdd={(pictures, chosen) => edit((now) => insertPictures(now, index, pictures, `Gallery-${crypto.randomUUID()}`), chosen)} />
+    <details className="rounded-xl border border-dashed border-edge px-4">
+      <summary className="min-h-11 cursor-pointer py-3 font-semibold">Add photos or videos here</summary>
+      <div className="flex flex-wrap items-end gap-x-6 gap-y-4 pb-4">
+        <MediaField kind="image" words="Photos, as a gallery" value={null} onAdd={(pictures, chosen) => edit((now) => insertPictures(now, index, pictures, `Gallery-${crypto.randomUUID()}`), chosen)} />
+        <MediaField kind="video" words="One video" value={null} onChange={(video, chosen) => edit((now) => insertFilm(now, index, video, `PictureOnly-${crypto.randomUUID()}`), [chosen])} />
+        <div><p className="mb-1 text-sm font-semibold">A free space</p><button type="button" className={quietButton} onClick={() => placeOnNew(index)}>Put anything anywhere</button></div>
+      </div>
+    </details>
   );
 
   return (
@@ -86,7 +105,7 @@ export function PictureStudio({ page, files, mayPublish }) {
         {mayPublish && <button type="button" className={buttonClass} disabled={publishing} onClick={publish}>{publishing ? "Publishing…" : "Publish"}</button>}
       </div>
       <div className="mx-auto max-w-6xl space-y-4 p-4 pb-16 md:p-8">
-        <p>The sections are in the same order as on the page. Most places can hold a video as well. Visitors see your changes after you press Publish.</p>
+        <p>The sections are in the same order as on the page. You can also put a photo or video anywhere on a section, and drag it to the spot and size you want. Visitors see your changes after you press Publish.</p>
         {waiting > 0 && <p className="rounded-xl border-l-4 border-warn bg-warn-soft px-4 py-3">{waiting === 1 ? "1 picture or video is" : `${waiting} pictures or videos are`} not ready for visitors. Press “Finish it” on each one, or change or remove it. The page can be published after that.</p>}
         {insert(0)}
         {places.map((section, n) => {
@@ -107,6 +126,7 @@ export function PictureStudio({ page, files, mayPublish }) {
                       onChange={(picture, chosen) => edit((now) => setPicture(now, spot, picture), chosen ? [chosen] : [])} onMove={(by) => edit((now) => movePicture(now, spot, by))} />
                   ))}
                 </ul>
+                {section.block && <p className="mt-4"><button type="button" className={buttonClass} onClick={() => place(section)}>Place a photo or video anywhere on this section</button></p>}
                 {section.more?.room > 0 && <div className="mt-4 flex flex-wrap gap-2"><MediaField kind="video" words="Add a video to this section" value={null} onChange={(video, chosen) => edit((now) => addFilm(now, section.more, video), [chosen])} /><MediaField kind="image" words="Add pictures to this section" value={null} onAdd={(pictures, chosen) => edit((now) => addPictures(now, section.more, pictures), chosen)} /></div>}
               </section>
               {/* Not between the columns of one section. */}
@@ -115,6 +135,7 @@ export function PictureStudio({ page, files, mayPublish }) {
           );
         })}
       </div>
+      <FreeDialog work={work} onSave={savePlaced} onClose={() => setWork(null)} />
     </div>
   );
 }

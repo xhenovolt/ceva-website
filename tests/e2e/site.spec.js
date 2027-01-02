@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/about", "/what-we-do", "/what-we-do/advocacy", "/get-started", "/contact", "/testimonials", "/events", "/news", "/admin/login"];
+const PAGES = ["/", "/about", "/what-we-do", "/what-we-do/advocacy", "/get-started", "/donate", "/contact", "/testimonials", "/events", "/news", "/admin/login"];
 const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
 test.describe.configure({ mode: "parallel" });

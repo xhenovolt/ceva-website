@@ -4,6 +4,7 @@ import { audit } from "../audit";
 import { prisma } from "../prisma";
 import { getStorage } from "../storage";
 import { UserError } from "../errors";
+import { tryReading } from "../retry";
 import { MAX_UPLOAD_BYTES, MAX_VIDEO_BYTES } from "./rules";
 import { processUpload } from "./process";
 import { processVideo } from "./video";
@@ -65,11 +66,8 @@ async function keep({ file, id, filename, folderId, staffId }) {
 /** A link that opens one stored file for a while. Browsers can then fetch just the parts of a video they need. */
 export const openLink = (key, seconds) => getStorage().url(key, { expiresIn: seconds });
 
-/** Reads a stored file as a Buffer. */
-export async function readFile(key) {
-  const file = await getStorage().download(key);
-  return Buffer.from(await file.arrayBuffer());
-}
+/** Reads a stored file as a Buffer, and tries again when the connection drops halfway. */
+export const readFile = (key) => tryReading(async () => Buffer.from(await (await getStorage().download(key)).arrayBuffer()));
 
 /**
  * Everywhere a file is used, in drafts as well as on published pages.

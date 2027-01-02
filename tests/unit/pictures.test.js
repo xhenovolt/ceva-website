@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const { parsePage, showsEntries } = await import("@/lib/blocks/data");
-const { addPictures, insertPictures, movePicture, picturePlaces, setPicture } = await import("@/lib/blocks/pictures");
+const { addPictures, insertFilm, insertFree, insertPictures, movePicture, picturePlaces, setPicture, setPlaced } = await import("@/lib/blocks/pictures");
 
 const pic = (id) => ({ id, alt: id, filename: `${id}.jpg`, width: 10, height: 10 });
 const { content } = parsePage({ content: [
@@ -52,4 +52,15 @@ it("knows which pages list a kind of entry, leaving out hidden lists", () => {
   expect(showsEntries(list({}), "event")).toBe(true);
   expect(showsEntries(list({}), "news")).toBe(false);
   expect(showsEntries(list({ hidden: true }), "event")).toBe(false);
+});
+
+describe("placing by hand from the pictures screen", () => {
+  it("changes only the chosen section, also inside columns, and adds new ones in between", () => {
+    const { content } = parsePage({ content: [{ type: "RichText", props: { id: "a" } }, { type: "Columns", props: { id: "b", first: [{ type: "Quote", props: { id: "c" } }] } }] });
+    const inner = picturePlaces(content).find((s) => s.id === "c");
+    const next = setPlaced(content, inner, { placed: [{ picture: { id: "p" } }] });
+    expect(next[1].props.first[0].props.look.placed).toHaveLength(1);
+    expect(next[0]).toBe(content[0]);
+    expect(parsePage({ content: insertFilm(insertFree(next, 1, "free", { height: "medium" }), 0, { id: "v" }, "film") }).content.map((s) => s.type)).toEqual(["PictureOnly", "RichText", "Free", "Columns"]);
+  });
 });

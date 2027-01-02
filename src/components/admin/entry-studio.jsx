@@ -4,8 +4,9 @@ import { useRef, useState } from "react";
 import { publishEntry, saveEntryDraft } from "@/app/admin/(panel)/entries/actions";
 import { COLLECTIONS, filesOf } from "@/lib/collections";
 import { EntryPreview } from "./entry-preview";
-import { buttonClass, inputClass } from "./styles";
+import { buttonClass, inputClass, quietButton } from "./styles";
 import { MediaField } from "./media-field";
+import { FreeDialog } from "./free-window";
 import { PicturesField } from "./pictures-field";
 import { RichTextBox } from "./rich-text-box";
 import { VideoLink } from "./video-link";
@@ -39,6 +40,9 @@ export function EntryStudio({ entry, mayPublish }) {
     setDraft(newest.current);
     change(newest.current);
   }
+  const [work, setWork] = useState(null);
+  const mapOf = (data) => new Map(filesOf(data).map((m) => [m.id, m]));
+  const placeHere = () => setWork({ start: { placed: draft.data.placed }, draw: ({ placed }) => <EntryPreview type={entry.type} title={draft.title || "No title"} data={{ ...draft.data, placed }} media={mapOf({ ...draft.data, placed })} /> });
   const link = "adm-btn adm-btn-ghost";
   return (
     <div className="min-h-full">
@@ -57,6 +61,7 @@ export function EntryStudio({ entry, mayPublish }) {
           {Object.entries(fields).map(([name, f]) => {
             const set = (value) => edit((now) => ({ ...now, data: { ...now.data, [name]: value } }));
             const help = f.help && <p id={`${name}-help`} className="text-sm text-dim">{f.help}</p>;
+            if (f.byHand) return <div key={name} className="space-y-1"><p className="font-semibold">{f.label}</p><p className="text-sm text-dim">Drag photos, videos and words to any spot beside or around the text.</p><button type="button" className={quietButton} onClick={placeHere}>Place photos and videos{draft.data.placed.length > 0 && ` (${draft.data.placed.length} now)`}</button></div>;
             if (f.kind === "list") return <PicturesField key={name} f={f} value={draft.data[name]} onChange={set} />;
             if (f.kind === "image" || f.kind === "video" || f.kind === "file") return <div key={name}><MediaField kind={f.kind} label={f.required && !f.orVideo ? `${f.label} (needed)` : f.label} value={draft.data[name]} onChange={set} />{help}</div>;
             const Label = f.kind === "richText" ? "p" : "label";
@@ -71,9 +76,10 @@ export function EntryStudio({ entry, mayPublish }) {
         </section>
         <section aria-label="Preview" onClickCapture={(event) => { if (event.target.closest("a")) event.preventDefault(); }} className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <h2 className="mb-2 text-sm font-semibold">Preview</h2>
-          <div className="overflow-y-auto rounded-2xl border border-line lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} media={new Map(filesOf(draft.data).map((m) => [m.id, m]))} /></div>
+          <div className="overflow-y-auto rounded-2xl border border-line lg:max-h-[calc(100vh-10rem)]"><EntryPreview type={entry.type} title={draft.title || "No title"} data={draft.data} media={mapOf(draft.data)} /></div>
         </section>
       </div>
+      <FreeDialog work={work} onClose={() => setWork(null)} onSave={({ placed }) => { edit((now) => ({ ...now, data: { ...now.data, placed } })); setWork(null); }} />
     </div>
   );
 }

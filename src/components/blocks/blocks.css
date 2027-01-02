@@ -494,3 +494,5 @@ body { --wrap: 76rem; }
   .b-has-placed:has(> .b-phones-below):not(:has(> .b-phones-same)) { min-height: 0 !important; }
 }
 @media (min-width: 48rem) { .b-has-placed.b-show-mobile { display: none; } }
+
+.b-entry-more { margin-block: 2rem; }

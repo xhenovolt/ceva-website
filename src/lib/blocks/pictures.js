@@ -21,7 +21,7 @@ export function picturePlaces(content, base = []) {
   return content.flatMap(({ type, props }, i) => {
     const { label, fields } = BLOCKS[type];
     const at = [...base, i, "props"];
-    const section = { id: props.id, type, label, index: base.length ? null : i, heading: nameOf(props), hidden: props.look.hidden, spots: [], more: null };
+    const section = { id: props.id, type, label, index: base.length ? null : i, heading: nameOf(props), hidden: props.look.hidden, block: BLOCKS[type].topLevel ? null : { type, props }, path: at, spots: [], more: null };
     const inside = [];
     for (const [name, f] of Object.entries(fields)) {
       if (f.kind === "image") section.spots.push({ path: [...at, name], label: f.label, value: props[name], keep: Boolean(f.required), ...filmBeside(fields, props, at), ...frameBeside(fields, props, at) });
@@ -87,6 +87,17 @@ export function addPictures(content, { path, key, room }, pictures) {
 export function addFilm(content, { path }, video) {
   return change(content, path, (items) => [...items, entry("Gallery", "items", "video")(video)]);
 }
+
+/** Adds one video between two sections, as a section of its own. */
+export function insertFilm(content, index, video, id) {
+  return content.toSpliced(index, 0, { type: "PictureOnly", props: { ...structuredClone(BLOCKS.PictureOnly.initial), id, video, shape: "16x9" } });
+}
+
+/** Adds an empty space on which anything can be placed. */
+export const insertFree = (content, index, id, part) => content.toSpliced(index, 0, { type: "Free", props: { ...structuredClone(BLOCKS.Free.initial), id, look: { ...structuredClone(BLOCKS.Free.initial.look), ...part } } });
+
+/** Changes what is placed by hand on a section. */
+export const setPlaced = (content, { path }, part) => change(content, [...path, "look"], (look) => ({ ...look, ...part }));
 
 /** Adds a new section of pictures so that it becomes number `index` on the page. */
 export function insertPictures(content, index, pictures, id) {

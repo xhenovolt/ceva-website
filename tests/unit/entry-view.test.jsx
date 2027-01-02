@@ -51,6 +51,29 @@ it("loads nothing from YouTube before someone presses play", () => {
 it("checks every file of an entry, and keeps scripts out of partner links", () => {
   expect(filesOf(full("album"))).toHaveLength(1);
   expect(valueProblems(full("album"), COLLECTIONS.album.fields, new Map([["p1", { ...pic, consent: "UNCONFIRMED" }]])).join()).toMatch(/still private/);
-  expect(valueProblems(full("album", { pictures: [] }), COLLECTIONS.album.fields, media)).toEqual(["Pictures is empty."]);
+  expect(valueProblems(full("album", { pictures: [] }), COLLECTIONS.album.fields, media)).toEqual(["Photos and videos is empty."]);
   expect(listed("partner", full("partner", { link: "javascript:alert(1)" }))).not.toMatch(/javascript/);
+});
+
+describe("photos and videos of an entry", () => {
+  const draw = (data) => renderToStaticMarkup(<EntryView type="news" title="News" media={media} data={parseEntry("news", { date: "2027-01-05", summary: "S", body: "<p>Words here</p>", ...data })} />);
+  const gallery = [{ picture: { id: "p1" }, caption: "Tree" }, { videoUrl: "https://youtu.be/dQw4w9WgXcQ", caption: "Film" }, { picture: { id: "hidden" }, caption: "Private one" }];
+  it("shows the gallery where staff want it, without private photos", () => {
+    const after = draw({ gallery }), before = draw({ gallery, galleryAt: "before" });
+    expect(after.indexOf("Words here")).toBeLessThan(after.indexOf("Film"));
+    expect(before.indexOf("Film")).toBeLessThan(before.indexOf("Words here"));
+    expect(after).not.toContain("Private one");
+  });
+  it("places photos by hand, and looks as before without any", () => {
+    expect(draw({ placed: [{ picture: { id: "p1" } }] })).toContain("data-placed");
+    expect(draw({})).not.toMatch(/data-placed|b-entry-more|b-entry-picture/);
+  });
+  it("checks every photo and video before publishing", () => {
+    const data = parseEntry("news", { date: "2027-01-05", summary: "S", body: "<p>W</p>", gallery, placed: [{ video: { id: "v9" } }] });
+    expect(filesOf(data).map((f) => f.id)).toEqual(["p1", "hidden", "v9"]);
+    expect(valueProblems(data, COLLECTIONS.news.fields, media)).toEqual(["A chosen file is no longer in the library."]);
+  });
+  it("counts photos and videos of an album", () => {
+    expect(toCard("album", { slug: "a", title: "A", data: parseEntry("album", { date: "2027-01-05", pictures: gallery }) }).meta[1]).toBe("2 pictures, 1 video");
+  });
 });

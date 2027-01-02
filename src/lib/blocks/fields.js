@@ -71,7 +71,7 @@ export const shapes = () => choice("Shape", { own: "As it is", "16x9": "Wide", "
 export const edges = () => choice("Edge", { theme: "Like the theme", square: "Square corners", round: "Round corners", circle: "Circle", shadow: "With a shadow", none: "No background behind it" });
 
 /** Photos, videos and words that staff drag to any place on a section. */
-const placed = list("Photos, videos and words placed anywhere", {
+export const placed = list("Photos, videos and words placed anywhere", {
   picture: image("Photo"),
   ...moving,
   plays: choice("The video", { self: "Plays by itself, without sound", press: "Waits for a press" }),

@@ -1,9 +1,11 @@
 import { requireStaff } from "@/lib/auth/staff";
 import { makeVariant } from "@/lib/media/process";
+import { createRecent } from "@/lib/media/recent";
 import { isLinked, isPublic, isVideo, RATIOS, WIDTHS } from "@/lib/media/rules";
 import { openLink, readFile } from "@/lib/media/store";
 import { prisma } from "@/lib/prisma";
 
+const recent = createRecent();
 const OTHER = { png: "image/png", jpg: "image/jpeg" };
 const notFound = () => new Response("Not found", { status: 404, headers: { "Cache-Control": "no-store" } });
 
@@ -42,9 +44,10 @@ export async function GET(request, { params }) {
 
   // Some apps cannot show WebP, so they ask for one of these.
   const format = Object.hasOwn(OTHER, query.get("format") ?? "") ? query.get("format") : null;
-  let body = await readFile(media.storageKey);
   const isPdf = media.mimeType === "application/pdf";
-  if (!isPdf) body = await makeVariant(body, media, { width, ratio: RATIOS[ratioName], format });
+  const make = async () => makeVariant(await readFile(media.storageKey), media, { width, ratio: RATIOS[ratioName], format });
+  // Whether this reader may see it was decided above, every time. An edited photo has another storage key.
+  const body = isPdf ? await readFile(media.storageKey) : await recent([media.storageKey, media.focalX, media.focalY, width, ratioName, format].join("|"), make);
   return new Response(body, {
     headers: {
       "Content-Type": format && !isPdf ? OTHER[format] : media.mimeType,

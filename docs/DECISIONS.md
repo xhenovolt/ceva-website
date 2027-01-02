@@ -137,3 +137,4 @@
 | 133 | Words are typed on the page only in a section that is already chosen | The first press chooses, as before, so nobody changes words by accident |
 | 134 | Delete and Backspace never remove a section. Only its button does | Someone who thinks the cursor is in a text would otherwise lose a whole section |
 | 135 | Ready-made sections leave every heading and text empty | They can then never publish something untrue about CEVA |
+| 136 | Xhenvolt is credited in the footer, the page details, the structured data, `robots.txt` and `humans.txt`. The name and address are in `src/lib/maker.js` | CEVA asked for it. CEVA stays the publisher, and the author of its news and stories |

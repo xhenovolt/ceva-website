@@ -5,7 +5,7 @@ import { shownPictures } from "@/lib/blocks/data";
 import { getBrand, getSiteFrame } from "@/lib/design";
 import { getLiveMedia, getLivePage } from "@/lib/pages";
 import { getLiveParts } from "@/lib/sections";
-import { headFor, organisation } from "@/lib/sharing";
+import { headFor, organisation, website } from "@/lib/sharing";
 import { siteUrl } from "@/lib/site-url";
 
 export async function generateMetadata() {
@@ -22,7 +22,7 @@ export default async function HomePage() {
   const [parts, { settings }, { logo }] = await Promise.all([getLiveParts(page.data.content), getSiteFrame(), getBrand()]);
   return (
     <>
-      <Facts items={[organisation({ base: siteUrl(), settings, logo })]} />
+      <Facts items={[organisation({ base: siteUrl(), settings, logo }), website(siteUrl())]} />
       <SitePage title={page.title} data={page.data} {...parts} />
     </>
   );

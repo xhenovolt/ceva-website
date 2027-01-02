@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { showWhen } from "./collections";
+import { MAKER } from "./maker";
 import { mediaUrl, RATIOS } from "./media/rules";
 
 /** What WhatsApp, Facebook and Google are told about a page. Everything comes from what is live. */
@@ -47,6 +48,8 @@ export function headFor({ base, path, page, files }) {
   return {
     title,
     description,
+    // CEVA writes the news and stories. Other pages name the maker of the website, from the main layout.
+    ...(article && { authors: [{ name: NAME, url: base }] }),
     alternates: { canonical: url },
     openGraph: {
       title: page.seo.title || cardName(path, page.title), description, url, images, siteName: NAME, locale: "en_GB",
@@ -71,6 +74,12 @@ export function organisation({ base, settings, logo }) {
     sameAs: [settings.facebook, settings.youtube].filter(Boolean),
   };
 }
+
+/** The website itself: CEVA publishes it, and its maker is credited. */
+export const website = (base) => ({
+  "@type": "WebSite", "@id": `${base}/#website`, url: base, name: NAME, inLanguage: "en", publisher: org(base),
+  creator: { "@type": "Organization", "@id": `${MAKER.url}/#organization`, ...MAKER },
+});
 
 /** The way from the home page to this one. `parents` holds the live pages in between. */
 export function breadcrumbs({ base, path, title, parents }) {

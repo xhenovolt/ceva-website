@@ -80,11 +80,13 @@ html:has(> body > .s-header) { background: var(--c-background); color-scheme: va
 .s-footer-name { font: 700 1.5rem/1.2 var(--f-heading); margin-bottom: 0.5rem; }
 .s-footer h2 { font: 700 1.1rem var(--f-heading); margin-bottom: 0.4rem; }
 .s-footer li > a { display: inline-block; padding: 0.35rem 0; }
-.s-footer-end { max-width: var(--wrap); box-sizing: content-box; margin-inline: auto; padding: 1.25rem; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: 0.9rem; }
+.s-footer-end { max-width: var(--wrap); box-sizing: content-box; margin-inline: auto; padding: 1.25rem; border-top: 1px solid color-mix(in srgb, currentColor 35%, transparent); font-size: 0.9rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 2rem; }
+.s-maker svg { display: inline-block; vertical-align: -0.2em; fill: #e11d2e; stroke: #fff; stroke-width: 1.5; }
+.s-maker a { display: inline-block; padding: 0.3rem 0; font-weight: 700; text-decoration: underline; text-underline-offset: 0.2em; }
 .s-footer[data-look="simple"] .s-footer-inner { grid-template-columns: 1fr; gap: 1.25rem; justify-items: center; text-align: center; padding-block: 2.5rem 1.5rem; }
 .s-footer[data-look="simple"] h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .s-footer[data-look="simple"] ul { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 1.5rem; }
-.s-footer[data-look="simple"] .s-footer-end { text-align: center; }
+.s-footer[data-look="simple"] .s-footer-end { justify-content: center; text-align: center; }
 
 .s-footer h2::after { content: ""; display: block; width: 2.25rem; height: 3px; margin: 0.6rem 0 0.5rem; background: var(--p-footer-mark); }
 .s-footer-about img { width: 4.5rem; height: 4.5rem; margin-bottom: 1rem; border-radius: 50%; background: #fff; }

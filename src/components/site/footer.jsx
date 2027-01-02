@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { MAKER } from "@/lib/maker";
 import { CookieChoices } from "./visits";
 import { Contact, contactsOf, socialsOf } from "./contact";
 
@@ -27,7 +28,14 @@ export function SiteFooter({ menu, settings, look }) {
           </ul>
         </div>
       </div>
-      <p className="s-footer-end">© CEVA Community Development Organization{settings.registrationNumber && `. Registration number ${settings.registrationNumber}`} <CookieChoices /></p>
+      <div className="s-footer-end">
+        <p>© CEVA Community Development Organization{settings.registrationNumber && `. Registration number ${settings.registrationNumber}`} <CookieChoices /></p>
+        <p className="s-maker">
+          Designed with{" "}
+          <svg viewBox="0 0 24 24" width="18" height="18" role="img" aria-label="love"><path d="M12 21C5 15.6 2 12.3 2 8.3A5.3 5.3 0 0 1 12 5.7 5.3 5.3 0 0 1 22 8.3C22 12.3 19 15.6 12 21Z" /></svg>{" "}
+          by <a href={MAKER.url}>{MAKER.name}</a>
+        </p>
+      </div>
     </footer>
   );
 }

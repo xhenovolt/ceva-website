@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { Facts } from "@/components/blocks/facts";
-import { breadcrumbs, entryFacts, headFor, NAME, organisation, pickPicture } from "@/lib/sharing";
+import { breadcrumbs, entryFacts, headFor, NAME, organisation, pickPicture, website } from "@/lib/sharing";
+
+vi.mock("server-only", () => ({}));
 
 const base = "https://example.org";
 const wide = { id: "m1", alt: "People at a meeting", width: 2000, height: 1000, v: 5 };
@@ -53,4 +55,12 @@ it("gives people a card and says who they are", () => {
 
 it("never lets a title end the script early", () => {
   expect(renderToStaticMarkup(<Facts items={[{ name: "</script><b>" }, null]} />)).not.toContain("</script><b>");
+});
+
+it("credits the maker of the website, and leaves CEVA its owner and the author of its news", async () => {
+  expect(website(base)).toMatchObject({ "@type": "WebSite", publisher: { "@id": `${base}/#ceva` }, creator: { name: "Xhenvolt", url: "https://xhenvolt.ug" } });
+  expect(headFor({ base, path: "/news/x", page: page({ type: "news", data: { date: "2026-05-01" } }), files: [] }).authors).toEqual([{ name: NAME, url: base }]);
+  expect(headFor({ base, path: "/a", page: page(), files: [] })).not.toHaveProperty("authors");
+  const text = await (await import("@/app/robots.txt/route")).GET().text();
+  expect(text).toMatch(/^# .*\n# .*Xhenvolt: https:\/\/xhenvolt\.ug\n\nUser-Agent: \*\nAllow: \/\nDisallow: \/admin\nDisallow: \/api\/\n\nSitemap: https?:\/\/.+\/sitemap\.xml\n$/);
 });

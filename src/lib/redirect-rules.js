@@ -1,7 +1,7 @@
 import { UserError } from "./errors";
 
 /** Addresses the website itself needs, and files that are always answered first. */
-const RESERVED = /^\/(admin|api|media|share|_next)(\/|$)|^\/(robots\.txt|sitemap\.xml|favicon\.ico|icon\.png|emblem\.webp)$/;
+const RESERVED = /^\/(admin|api|media|share|_next)(\/|$)|^\/(robots\.txt|humans\.txt|sitemap\.xml|favicon\.ico|icon\.png|emblem\.webp)$/;
 const OURS = /^(?:https?:\/\/)?(?:www\.)?cevacdo\.org(?=[/?#]|$)/i;
 
 /** Turns what staff type or paste into a path on this website, or null when it is an address elsewhere. */

@@ -1,4 +1,5 @@
 import "./frame.css";
+import { cloneElement, isValidElement } from "react";
 import { inkOn } from "@/lib/blocks/colour";
 import { safeHref } from "@/lib/blocks/fields";
 import { framing } from "@/lib/media/frame";
@@ -17,6 +18,8 @@ export function Heading({ as: Tag = "h2", puck, hint = "Write a heading", childr
 
 /** A section heading. The theme decides whether its last word is coloured and whether a line sits under it. */
 export function Title({ children }) {
+  // In the editor these are words that can be typed on, which colour their own ending.
+  if (isValidElement(children)) return <h2 className="b-title">{cloneElement(children, { ending: true })}</h2>;
   const words = typeof children === "string" ? children.trim() : "";
   const cut = words.lastIndexOf(" ");
   return <h2 className="b-title">{cut < 1 ? children : <>{words.slice(0, cut + 1)}<span>{words.slice(cut + 1)}</span></>}</h2>;

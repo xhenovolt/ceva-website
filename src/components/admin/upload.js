@@ -32,7 +32,7 @@ function measure(file) {
     const film = document.createElement("video");
     const url = URL.createObjectURL(file);
     const done = () => { clearTimeout(timer); resolve({ width: film.videoWidth || null, height: film.videoHeight || null }); URL.revokeObjectURL(url); };
-    const timer = setTimeout(done, 5000);
+    const timer = setTimeout(done, 20_000);
     film.preload = "metadata";
     film.onloadedmetadata = done;
     film.onerror = done;

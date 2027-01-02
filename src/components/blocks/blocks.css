@@ -97,7 +97,7 @@ body { --wrap: 76rem; }
 .b-card p { white-space: pre-line; }
 @media (min-width: 48rem) {
   .b-cards-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
-  .b-cards-rows .b-card:has(> :is(img, .b-frame)) { grid-template-columns: 18rem 1fr; align-items: center; }
+  .b-cards-rows .b-card:has(> :is(img, .b-frame, .b-film, .b-player, .b-playing)) { grid-template-columns: 18rem minmax(0, 1fr); align-items: center; }
 }
 
 .b-numbers { display: grid; gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr)); }

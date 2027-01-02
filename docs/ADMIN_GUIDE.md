@@ -213,28 +213,36 @@ Do not show the exact place of a home, or of a school together with the names of
 
 Choose **Pages**, then **Edit** on the card of the page. A computer is easier than a phone for this.
 
-![The page editor: blocks on the left, the page in the middle, and the boxes for the chosen section on the right](images/page-editor.png)
+![The page editor: sections to add on the left, the page in the middle, and the settings of the chosen section on the right](images/page-editor.png)
 
-1. Click a section in the middle. Its boxes open on the right.
-2. Change the words there. The page changes as you type.
-3. Wait for **All changes saved**, then press **Preview**.
-4. Press **Publish**.
+1. Press a section in the middle. A bar appears on it, and its settings open on the right.
+2. Press its words once more, and type straight on the page. You can also change them on the right, under **Content**.
+3. Wait for **All changes saved** at the top, then press **Preview**.
+4. Press **Publish**. Until then, nobody sees the change.
 
 | To do this | Do that |
 |---|---|
-| Add a section | Drag one from **Blocks** on the left to where you want it. |
-| Move a section | Drag it up or down on the page. |
-| Copy or remove a section | Click it, then use the two small buttons in the black bar. |
-| Undo a mistake | Press the curved arrow at the top. |
-| See all sections as a list | Press **Outline** on the left. |
+| Add a section | Press **Add** on the left, then the section you want. It goes below the one you chose. You can also drag it to its place. |
+| Add one in a certain place | Press the section above it, then **Add below**. |
+| Start with something that looks finished | Press **Add**, then **Ready-made**. |
+| Move a section | Use the two arrows in the bar on it. Or press **Sections** on the left and drag it up or down. |
+| Copy or remove a section | Use the last two buttons in the bar. The keyboard never removes a section. |
+| Hide a section but keep it | Press the eye in the bar. Press it again to show the section. |
+| Put a photo, video or words anywhere | Press **Photo or video** in the bar. |
+| Undo a mistake | Press the curved arrow at the top, or Ctrl and Z. |
+| See all sections as a list | Press **Sections** on the left. |
 | See it as on a phone | Press the phone above the page. |
-| Hide a section but keep it | Click it, then find **Hide this section** on the right and choose **Yes**. |
+| See only the page, large | Press the button with two panels at the top. |
 
-Pages are built from ready-made sections, so they fit every screen. The most useful are **Page opening**, **Opening carousel**, **Text**, **Picture or video, and text**, **Cards**, **Gallery**, **List of entries** and **Call to action**.
+On a phone, **Add**, **Sections** and **Settings** are at the bottom. The button with two arrows makes the panel higher.
 
-**The look of a section.** Open **Appearance** on the right. You can choose a background, your own colour or a picture behind the section, its height, width and spacing, the size and side of the words, a box around it, and how it appears. Words on your own colour turn black or white by themselves, so that they stay readable.
+**The settings have three parts.** **Content** holds the words, pictures, videos and links. **Options** says how they are arranged. **Look** holds the background, size, width and who sees the section. Settings that would do nothing just now stay hidden. For example, the place of words on a picture appears once you choose words on top of the picture.
 
-**From edge to edge.** Under **Appearance**, set **Width** to **Edge to edge**. Pictures, videos, galleries, maps and cards then touch both sides of the screen, without margins or round corners. For a large opening picture, also set the layout of **Page opening** to **Words on top of the picture**. If the words are long, let them **Go under the picture** on phones. The same width choice is on **Pictures on pages**. News, events and other entries have **Size of the main photo or video**.
+Pages are built from ready-made sections, so they fit every screen. Each one in the list has a small drawing and a line that says what it is for. Type in the box above the list to find one.
+
+**The look of a section.** Open **Look** on the right. You can choose a background, your own colour or a picture behind the section, its height, width and spacing, the size and side of the words, a box around it, and how it appears. Words on your own colour turn black or white by themselves, so that they stay readable.
+
+**From edge to edge.** Under **Look**, set **Width** to **Edge to edge**. Pictures, videos, galleries, maps and cards then touch both sides of the screen, without margins or round corners. For a large opening picture, also set the layout of **Page opening** to **Words on top of the picture**. If the words are long, let them **Go under the picture** on phones. The same width choice is on **Pictures on pages**. News, events and other entries have **Size of the main photo or video**.
 
 **Cards without boxes.** Cards and lists of entries have **Look of each one**: with a box, without a box, or touching each other. Galleries can also be a mosaic, or a carousel with one large picture at a time.
 
@@ -249,6 +257,8 @@ Pages are built from ready-made sections, so they fit every screen. The most use
 **Reminders.** An orange reminder in the list of pages says what is still missing. Visitors never see it. When it is dealt with, press **Done, remove this reminder**.
 
 **Carousels.** Click the carousel, then open **Slides** on the right to add, change or move slides. Up to six are possible, but three or four work better. In **Where the words go** you can put the words beside, under or on top of the picture.
+
+**Cards in a grid or a list.** Under **Options**, **Layout** puts cards side by side, one per row, or in a carousel. Photos and videos on cards all get the same size, however large the file is.
 
 **How a carousel moves.** **Moves by itself** sets how long each slide stays. A slide whose video plays by itself stays 10 seconds, because a video needs a moment to start. Change that under **A slide whose video plays by itself stays**. The long dot under the slides fills up until the next slide comes. The carousel waits while someone plays a video with sound, and then goes on. In cards and galleries it also waits while the mouse is on it.
 

@@ -37,7 +37,7 @@ export function picturePlaces(content, base = []) {
       props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole, ...filmBeside(f.fields, item, [...at, name, n]), ...frameBeside(f.fields, item, [...at, name, n]), ...wordsBeside(f.fields, item, [...at, name, n]) }));
       if (whole) section.more = { path: [...at, name], key, room: f.max - props[name].length };
     }
-    props.look.placed.forEach((item, n) => {
+    props.look.placed?.forEach((item, n) => {
       const spot = [...at, "look", "placed", n], { fields: f } = fields.look.fields.placed;
       section.spots.push({ path: [...spot, "picture"], label: `Placed by hand, number ${n + 1}`, value: item.picture, ...filmBeside(f, item, spot), ...frameBeside(f, item, spot) });
     });

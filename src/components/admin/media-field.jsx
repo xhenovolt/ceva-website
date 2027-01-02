@@ -65,6 +65,7 @@ function About({ files: given, onDone }) {
 export function MediaField({ kind, label, value, onChange, onAdd, keep, problem, words, bare }) {
   const dialog = useRef(null);
   const input = useRef(null);
+  const used = useRef(false);
   const [files, setFiles] = useState(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState("");
@@ -93,7 +94,15 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
     if (!first) search();
   }
 
+  /** A new file that was not finished is kept, but it is not on the page. Staff must hear that. */
+  function closed() {
+    if (about && !used.current && !value) setMessage(`This ${isFilm ? "video" : "picture"} is in the library, but not here yet. Press “From the library”, choose it, and press “Save and use”.`);
+    used.current = false;
+  }
+
   function finish(chosen) {
+    used.current = true;
+    setMessage("");
     if (onAdd) onAdd(chosen.map(forPage), chosen); else onChange(forPage(chosen[0]), chosen[0]);
     dialog.current.close();
   }
@@ -139,7 +148,7 @@ export function MediaField({ kind, label, value, onChange, onAdd, keep, problem,
         {value && problem && <button type="button" className={quietButton} onClick={() => open([{ ...value, problem, film: isFilm }])}>Finish it</button>}
       </div>
       <p role="status" className="mt-2 text-sm font-semibold text-bad empty:hidden">{message}</p>
-      <dialog ref={dialog} aria-label={`Choose ${what}`} className="m-auto w-[min(56rem,94vw)] rounded-2xl bg-panel p-5 text-ink backdrop:bg-black/60">
+      <dialog ref={dialog} onClose={closed} aria-label={`Choose ${what}`} className="m-auto w-[min(56rem,94vw)] rounded-2xl bg-panel p-5 text-ink backdrop:bg-black/60">
         <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-xl font-bold">{about ? (isFilm ? "About the video" : "About the picture") : `Choose ${what}`}</h2>
           <button type="button" className={quietButton} onClick={() => dialog.current.close()}>Close</button>

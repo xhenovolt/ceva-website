@@ -16,8 +16,8 @@ import { VideoLink } from "./video-link";
 const ITEM = () => BLOCKS.Free.fields.look.fields.placed;
 const SMALL = 0.5, BIG = 5, CORNER = 56;
 const css = (n) => `html,body{margin:0;overflow:hidden}.site :is(a,button,summary,video,iframe,input,select,textarea){pointer-events:none!important}.b-section,.b-section *{animation:none!important}
-[data-placed]{outline:3px dashed #1060B0;outline-offset:2px;cursor:move;touch-action:none;user-select:none;position:relative;pointer-events:auto!important}[data-placed="${n}"]{outline:5px solid #1060B0}
-[data-placed="${n}"]::after{content:"";position:absolute;right:-16px;bottom:-16px;width:36px;height:36px;border-radius:50%;background:#1060B0;border:5px solid #fff;cursor:nwse-resize;z-index:9}
+[data-placed]{outline:3px dashed var(--d-brand);outline-offset:2px;cursor:move;touch-action:none;user-select:none;position:relative;pointer-events:auto!important}[data-placed="${n}"]{outline:5px solid var(--d-brand)}
+[data-placed="${n}"]::after{content:"";position:absolute;right:-16px;bottom:-16px;width:36px;height:36px;border-radius:50%;background:var(--d-brand);border:5px solid #fff;cursor:nwse-resize;z-index:9}
 .b-layer-behind{z-index:3!important}.b-play,.b-moving-tools,.b-film-button,.b-film-press,.b-is-hidden>.b-hint{display:none!important}`;
 
 /** Every chosen file inside a section, so that it can be drawn without asking the server. */

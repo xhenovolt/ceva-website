@@ -13,7 +13,7 @@ export const SCREENS = { computer: ["Computer", 1280, 720], phone: ["Phone", 360
 export const KEYS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const SMALL = 0.5;
 const BIG = 5;
-const STAGE_CSS = "html,body{margin:0;overflow:hidden}[data-words]{outline:3px dashed #1060B0;outline-offset:4px;cursor:move;touch-action:none;user-select:none;pointer-events:auto!important}.site :is(a,button,summary,video){pointer-events:none!important}.b-play,.b-moving-tools,.b-film-button,.b-film-press{display:none!important}";
+const STAGE_CSS = "html,body{margin:0;overflow:hidden}[data-words]{outline:3px dashed var(--d-brand);outline-offset:4px;cursor:move;touch-action:none;user-select:none;pointer-events:auto!important}.site :is(a,button,summary,video){pointer-events:none!important}.b-play,.b-moving-tools,.b-film-button,.b-film-press{display:none!important}";
 
 /** What a block looks like when only the words being placed matter. `n` is the slide, where there are slides. */
 function staged({ type, props }, n, place) {

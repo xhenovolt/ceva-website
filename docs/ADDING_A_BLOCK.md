@@ -1,9 +1,10 @@
 # Adding a block
 
-Staff can rearrange and restyle existing blocks. A new kind of block needs a developer: one file and one line.
+Staff can rearrange and restyle existing blocks. A new kind of block needs a developer: one file and two lines.
 
 1. In `src/components/blocks/`, export an object with a `label`, a `category` (a key of `CATEGORIES`), `fields` and a `render` function.
 2. Add it to `BLOCKS` in `src/components/blocks/index.js`. The key is stored in page data, so never rename it later.
+3. Describe it in `ABOUT` in `src/lib/blocks/about.js`: a line that says what it is for, and the shapes of its small drawing. To let staff type a setting straight on the page, name it in `TYPED` there too.
 
 ```jsx
 export const Notice = {
@@ -22,7 +23,7 @@ Field kinds are in `src/lib/blocks/fields.js`: `text`, `longText`, `richText`, `
 - Put styles in `blocks.css` and use only the theme variables (`--c-…`, `--f-…`, `--radius`, `--space`).
 - If you change the shape of a block already in use, raise `SCHEMA_VERSION` in `src/lib/blocks/data.js` and add an entry to `UPGRADES`.
 
-`npm test` checks that every block draws with nothing filled in.
+`npm test` checks that every block draws with nothing filled in, and that the editor has a description and drawing for it.
 
 ## Adding a kind of entry
 

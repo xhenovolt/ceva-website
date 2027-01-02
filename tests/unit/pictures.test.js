@@ -64,3 +64,10 @@ describe("placing by hand from the pictures screen", () => {
     expect(parsePage({ content: insertFilm(insertFree(next, 1, "free", { height: "medium" }), 0, { id: "v" }, "film") }).content.map((s) => s.type)).toEqual(["PictureOnly", "RichText", "Free", "Columns"]);
   });
 });
+
+describe("a page with a shared section", () => {
+  it("is listed like any other, with no places of its own", () => {
+    const page = parsePage({ content: [{ type: "Shared", props: { id: "s", section: "b387ea57-03f8-4f6c-bfec-353dc8dc9d37" } }, { type: "Hero", props: { id: "h", heading: "Hi", picture: pic("a") } }] });
+    expect(picturePlaces(page.content).map((s) => s.spots.length)).toEqual([0, 1]);
+  });
+});

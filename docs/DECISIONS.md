@@ -133,3 +133,7 @@
 | 129 | One search (Ctrl K) opens screens, starts new things, and finds pages, photos and words written on pages | There are over 20 screens. Staff often know the words they saw, not the page they are on |
 | 130 | Each person picks one of four colours for their own admin area. A test checks that every one is readable, in light and dark | A free choice of colour could make text unreadable |
 | 131 | The admin uses the Figtree font, served from our own website | Nothing is loaded from a font company. It is one file of 19 KB |
+| 132 | The page editor keeps Puck underneath, with our own top bar, section picker, section list and settings tabs | Staff get drawings, plain words and fewer boxes at a time. Page data did not change, so nothing had to be moved |
+| 133 | Words are typed on the page only in a section that is already chosen | The first press chooses, as before, so nobody changes words by accident |
+| 134 | Delete and Backspace never remove a section. Only its button does | Someone who thinks the cursor is in a text would otherwise lose a whole section |
+| 135 | Ready-made sections leave every heading and text empty | They can then never publish something untrue about CEVA |

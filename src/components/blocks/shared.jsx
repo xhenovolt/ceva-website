@@ -6,7 +6,7 @@ export const Shared = {
   label: "Shared section",
   category: "layout",
   topLevel: true,
-  look: group("Appearance", { hidden: toggle("Hide this section") }),
+  look: group("Look", { hidden: toggle("Hide this section") }),
   fields: { section: shared("Which section", { required: true }) },
   render: ({ section, puck }) => section ?? <Hint puck={puck}>Choose a shared section</Hint>,
 };

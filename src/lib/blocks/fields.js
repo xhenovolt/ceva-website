@@ -90,7 +90,7 @@ export const placed = list("Photos, videos and words placed anywhere", {
 export const WIDTHS_OF_SECTION = { normal: "Normal", narrow: "Narrow", wide: "Wide", full: "The whole screen, with a small margin", edge: "Edge to edge, without margins or round corners" };
 
 /** Settings every block has. */
-export const look = group("Appearance", {
+export const look = group("Look", {
   placed,
   height: choice("Least height", { auto: "As high as needed", low: "Low", medium: "Medium", high: "High", screen: "The whole screen" }),
   background: choice("Background", { plain: "Plain", shaded: "Shaded", brand: "Main colour", accent: "Highlight", glow: "Soft gradient", dusk: "Deep gradient", own: "Own colour", picture: "Own picture" }),

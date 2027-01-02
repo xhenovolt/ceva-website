@@ -1,25 +1,4 @@
-import Link from "next/link";
-import { Icon } from "./icons";
-
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "Africa/Kampala" });
-
-/** A number with a ring showing how much of the whole it is. */
-export function Stat({ href, icon, label, value, total, note }) {
-  const part = total ? value / total : 0;
-  const around = 2 * Math.PI * 26;
-  return (
-    <Link href={href} className="adm-card flex items-center gap-4 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none">
-      <span className="relative grid size-16 shrink-0 place-items-center text-brand">
-        <svg aria-hidden="true" viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" fill="none" strokeWidth="5">
-          <circle cx="30" cy="30" r="26" className="stroke-soft" />
-          {part > 0 && <circle cx="30" cy="30" r="26" stroke="currentColor" strokeLinecap="round" strokeDasharray={`${around * part} ${around}`} />}
-        </svg>
-        <Icon name={icon} />
-      </span>
-      <span className="min-w-0"><span className="block text-dim">{label}</span><span className="block text-2xl font-bold">{value}{total !== undefined && <span className="text-base font-normal text-dim"> of {total}</span>}</span>{note && <span className="block text-sm text-dim">{note}</span>}</span>
-    </Link>
-  );
-}
 
 /** Messages in each of the last weeks. The table holds the same numbers for anyone who cannot use the chart. */
 export function MessagesChart({ weeks }) {

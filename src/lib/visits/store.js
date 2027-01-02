@@ -77,8 +77,13 @@ export async function visitReport(days) {
   return { totals, earlier, step, steps: fillSteps(steps, days, step), pages, sources, devices, countries, robots };
 }
 
-/** For the dashboard: how many people came in the last seven days. */
-export async function visitorsThisWeek() {
-  const [row] = await prisma.$queryRaw`select count(distinct visitor)::int as visitors, count(distinct visitor) filter (where day = ${dayAgo()})::int as today from "Visit" where robot is null and day >= ${dayAgo(6)}`;
-  return row;
+/** For the home screen: the last seven days beside the seven before, each of the last fourteen days, and the pages people open most. */
+export async function visitsLately() {
+  const from = dayAgo(13), week = dayAgo(6);
+  const [[totals], days, pages] = await Promise.all([
+    prisma.$queryRaw`select count(distinct visitor) filter (where day >= ${week})::int as visitors, count(distinct visitor) filter (where day < ${week})::int as before, count(distinct visitor) filter (where day = ${dayAgo()})::int as today from "Visit" where robot is null and day >= ${from}`,
+    prisma.$queryRaw`select day as at, count(distinct visitor)::int as visitors, count(*)::int as views from "Visit" where robot is null and day >= ${from} group by 1`,
+    prisma.$queryRaw`select path as name, count(distinct visitor)::int as visitors from "Visit" where robot is null and day >= ${week} group by 1 order by 2 desc, 1 limit 5`,
+  ]);
+  return { ...totals, days: fillSteps(days, 14, "day"), pages };
 }

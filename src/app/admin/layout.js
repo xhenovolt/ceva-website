@@ -1,7 +1,7 @@
 import "./admin.css";
 import { cookies } from "next/headers";
 import { Suspense } from "react";
-import { MODE_COOKIE, readMode } from "@/lib/admin/look";
+import { ACCENT_COOKIE, MODE_COOKIE, readAccent, readMode } from "@/lib/admin/look";
 
 export const metadata = {
   title: { default: "CEVA admin", template: "%s | CEVA admin" },
@@ -12,10 +12,10 @@ export const metadata = {
 export const instant = false;
 
 export default async function AdminLayout({ children }) {
-  const mode = readMode((await cookies()).get(MODE_COOKIE)?.value);
+  const saved = await cookies();
   return (
     // Scrolls inside its own frame, which the page editor needs.
-    <div className="adm fixed inset-0 overflow-y-auto bg-canvas" data-mode={mode}>
+    <div className="adm fixed inset-0 overflow-y-auto bg-canvas" data-mode={readMode(saved.get(MODE_COOKIE)?.value)} data-accent={readAccent(saved.get(ACCENT_COOKIE)?.value)}>
       <Suspense fallback={<p role="status" className="p-6">Loading…</p>}>{children}</Suspense>
     </div>
   );

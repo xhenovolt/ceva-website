@@ -30,6 +30,12 @@ const PATHS = {
   out: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
   close: "M6 6l12 12M18 6L6 18",
   plus: "M12 5v14M5 12h14",
+  search: "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500",
+  computer: "M3 5h18v11H3zM8 20h8M12 16v4",
+  phone: "M8 3h8v18H8zM11 18h2",
+  edit: "M5 19l1-4L16 5l3 3L9 18zM14 7l3 3",
+  check: "M5 12.500l4.500 4.500L19 7.500",
+  words: "M5 6h14M12 6v13M9 19h6",
 };
 
 export function Icon({ name, className = "size-5" }) {

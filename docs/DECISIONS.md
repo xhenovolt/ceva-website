@@ -129,3 +129,7 @@
 | 125 | Photos and videos in a gallery have a caption, more words and a group that staff type. The buttons above a gallery are made from those groups | No extra screen for categories. Capitals and spaces do not make a second group |
 | 126 | The campaign can also stand on a page, and is read from the Campaign screen | One place to change the amounts, so the pop-up and the Donate page always agree |
 | 127 | Share buttons open WhatsApp or Facebook only when pressed | Nothing is loaded from them, so they learn nothing about visitors who do not share |
+| 128 | The admin home screen shows the real website in a frame without scripts | Staff see what visitors see and go from there to changing it. Without scripts nothing pops up, no visit is counted and it loads faster |
+| 129 | One search (Ctrl K) opens screens, starts new things, and finds pages, photos and words written on pages | There are over 20 screens. Staff often know the words they saw, not the page they are on |
+| 130 | Each person picks one of four colours for their own admin area. A test checks that every one is readable, in light and dark | A free choice of colour could make text unreadable |
+| 131 | The admin uses the Figtree font, served from our own website | Nothing is loaded from a font company. It is one file of 19 KB |

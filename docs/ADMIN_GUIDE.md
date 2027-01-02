@@ -42,9 +42,15 @@ This guide is for everyone who looks after the website. You do not need to know 
 
 **If Google says it could not be matched to your account:** set a password once with the steps above, then try Google again.
 
-To sign out, use the last button at the top right. Always do this on a computer that other people use. Never share your login. Each person should have their own.
+To sign out, press the round button with your initials at the top right, then **Sign out**. Always do this on a computer that other people use. Never share your login. Each person should have their own.
 
-The menu is on the left. On a phone, press the menu button at the top left. **View website** opens the website in a new tab.
+The menu is on the left. On a phone, press the menu button at the top left. The arrow button at the top right opens the website in a new tab.
+
+**Find anything.** Press **Search or go to…** at the top, or **Ctrl K** on the keyboard. Type the name of a page, a photo or a screen. You can also type words that you saw on the website, and the search shows which page they are on.
+
+**Start something new** with **Add new** at the top, from any screen.
+
+**The Dashboard** shows the real website. Choose a page and see it as on a computer or a phone. Press **Edit** or **Pictures** to change that page. **Waiting for you** lists what needs someone: new messages, changes to publish, photos to check and drafts to finish.
 
 ## What your role lets you do
 
@@ -179,7 +185,7 @@ You can move a photo to the trash only when nothing uses it. **Where this is use
 
 You can put photos, videos and words on any section of any page, at any spot and in any size.
 
-1. Choose **Pages**, then **Edit** next to the page. Click the section.
+1. Choose **Pages**, then **Edit** on the card of the page. Click the section.
 2. Press **＋ Photo or video** in the black bar. The button **Place photos and videos** on the right does the same.
 3. Upload a photo or video, take one from the library, paste a video address, or press **Add words**.
 4. Drag it to its place. Pull the blue dot to change the size. The arrow keys move in tiny steps, and with Shift in bigger ones.
@@ -205,7 +211,7 @@ Do not show the exact place of a home, or of a school together with the names of
 
 ## Change the words on a page
 
-Choose **Pages**, then **Edit** next to the page. A computer is easier than a phone for this.
+Choose **Pages**, then **Edit** on the card of the page. A computer is easier than a phone for this.
 
 ![The page editor: blocks on the left, the page in the middle, and the boxes for the chosen section on the right](images/page-editor.png)
 
@@ -273,7 +279,7 @@ Words cannot leave the picture. On a slide, choosing another answer in **Where t
 
 ## Publish, schedule, take off and bring back
 
-Press **Settings and history** next to a page or entry. There you can:
+Press **Settings and history** next to an entry, or the button with two sliders on the card of a page. There you can:
 
 - **Publish now**, or choose a date and time and press **Schedule**. It goes live within a few minutes of that time, Uganda time.
 - **Take off the website.** It becomes a draft again and is not lost.
@@ -326,7 +332,7 @@ These change the whole website, so agree on them first. Only Admins can do this.
 - **Save look** keeps a look for later without changing the website. **Published before** brings back an earlier one.
 - **Logo and icon** changes the logo and the small picture on browser tabs. A PNG with a see-through background works best.
 
-The sun, moon and screen buttons at the top of the admin change only how the admin looks to you.
+To change how the admin looks to you, press your initials at the top right. Choose one of four colours, and light or dark. The website and other staff do not see this.
 
 ## Site settings
 

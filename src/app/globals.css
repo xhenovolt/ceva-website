@@ -13,23 +13,36 @@ body {
 .rich-box a { color: var(--a-brand); text-decoration: underline; }
 .rich-box blockquote { border-left: 4px solid var(--a-line); padding-left: 0.75rem; }
 
-/* Admin colours. Light by default; the admin frame switches them for dark. */
+/* Admin colours. Everyone picks their own: d is for the day, n for the night, side is the menu. Keep the list in lib/admin/look.js. */
+:root, [data-accent="plum"] {
+  --d-brand: #94184f; --d-strong: #70103a; --d-soft: #fae6ef; --n-brand: #f79bc2; --n-strong: #ffbfd9; --n-soft: #47192f; --n-on: #2a0817; --a-side: #2b0f1d;
+}
+[data-accent="ocean"] {
+  --d-brand: #1060b0; --d-strong: #0c4c8c; --d-soft: #e3eefa; --n-brand: #7cbaf6; --n-strong: #a3cffa; --n-soft: #1b3454; --n-on: #0b1322; --a-side: #0a2140;
+}
+[data-accent="lake"] {
+  --d-brand: #0a655d; --d-strong: #074c46; --d-soft: #dcf2ef; --n-brand: #6fd6cb; --n-strong: #9ce7df; --n-soft: #143b37; --n-on: #04201d; --a-side: #062e2b;
+}
+[data-accent="sunrise"] {
+  --d-brand: #a63a08; --d-strong: #812c05; --d-soft: #fdeadf; --n-brand: #ffab80; --n-strong: #ffc7aa; --n-soft: #45240f; --n-on: #2a1004; --a-side: #351606;
+}
+/* Light by default; the admin frame switches these for dark. */
 :root, [data-mode="light"] {
-  --a-canvas: #f3f6fb; --a-panel: #ffffff; --a-soft: #eaeff7; --a-ink: #1b2740; --a-dim: #55617a; --a-line: #e0e6f0; --a-edge: #7f8ca4;
-  --a-brand: #1060b0; --a-brand-strong: #0c4c8c; --a-brand-soft: #e3eefa; --a-on-brand: #ffffff;
+  --a-canvas: #f6f3f5; --a-panel: #ffffff; --a-soft: #efeaee; --a-ink: #241a21; --a-dim: #64555f; --a-line: #e8e0e6; --a-edge: #8c7d88;
+  --a-brand: var(--d-brand); --a-brand-strong: var(--d-strong); --a-brand-soft: var(--d-soft); --a-on-brand: #ffffff;
   --a-bad: #b42318; --a-bad-soft: #fdecea; --a-warn: #855000; --a-warn-soft: #fff3d9; --a-good: #146c38; --a-good-soft: #e2f5e9;
-  --a-shadow: 0 1px 2px rgb(27 39 64 / 0.05), 0 8px 24px rgb(27 39 64 / 0.06); --a-scheme: light;
+  --a-shadow: 0 1px 2px rgb(50 25 40 / 0.05), 0 8px 24px rgb(50 25 40 / 0.06); --a-scheme: light;
 }
 [data-mode="dark"] {
-  --a-canvas: #0d1422; --a-panel: #162032; --a-soft: #202c43; --a-ink: #e8edf6; --a-dim: #a6b3c9; --a-line: #2a3750; --a-edge: #71809c;
-  --a-brand: #7cbaf6; --a-brand-strong: #a3cffa; --a-brand-soft: #1b3454; --a-on-brand: #0b1322;
+  --a-canvas: #141014; --a-panel: #1f191e; --a-soft: #2d252b; --a-ink: #f2ebf0; --a-dim: #b9acb5; --a-line: #3a3037; --a-edge: #877883;
+  --a-brand: var(--n-brand); --a-brand-strong: var(--n-strong); --a-brand-soft: var(--n-soft); --a-on-brand: var(--n-on);
   --a-bad: #ff9f95; --a-bad-soft: #3c1f22; --a-warn: #f2c063; --a-warn-soft: #382d15; --a-good: #76d79c; --a-good-soft: #153425;
   --a-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25); --a-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   [data-mode="system"] {
-    --a-canvas: #0d1422; --a-panel: #162032; --a-soft: #202c43; --a-ink: #e8edf6; --a-dim: #a6b3c9; --a-line: #2a3750; --a-edge: #71809c;
-    --a-brand: #7cbaf6; --a-brand-strong: #a3cffa; --a-brand-soft: #1b3454; --a-on-brand: #0b1322;
+    --a-canvas: #141014; --a-panel: #1f191e; --a-soft: #2d252b; --a-ink: #f2ebf0; --a-dim: #b9acb5; --a-line: #3a3037; --a-edge: #877883;
+    --a-brand: var(--n-brand); --a-brand-strong: var(--n-strong); --a-brand-soft: var(--n-soft); --a-on-brand: var(--n-on);
     --a-bad: #ff9f95; --a-bad-soft: #3c1f22; --a-warn: #f2c063; --a-warn-soft: #382d15; --a-good: #76d79c; --a-good-soft: #153425;
     --a-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 8px 24px rgb(0 0 0 / 0.25); --a-scheme: dark;
   }

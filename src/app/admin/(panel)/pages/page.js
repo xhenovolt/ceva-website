@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ActionForm, Field } from "@/components/admin/fields";
-import { Reminder } from "@/components/admin/reminder";
-import { PageHead, StateBadge } from "@/components/admin/ui";
+import { PageBoard } from "@/components/admin/page-board";
+import { Empty, PageHead } from "@/components/admin/ui";
+import { listPages } from "@/lib/admin/dashboard";
 import { requirePageStaff } from "@/lib/admin/page";
-import { hasChanges, isLive } from "@/lib/pages";
 import { can } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { BUILT_IN, listTemplates } from "@/lib/templates";
@@ -12,40 +12,32 @@ import { createPage, deleteTemplate, untrashPage } from "./actions";
 export const metadata = { title: "Pages" };
 export const instant = false;
 
-const State = ({ page }) => <StateBadge live={isLive(page)} changed={hasChanges(page)} scheduled={page.status === "SCHEDULED" && "Scheduled"} />;
-
 export default async function PagesPage({ searchParams }) {
   const staff = await requirePageStaff();
-  const trash = (await searchParams).view === "trash";
-  const pages = await prisma.page.findMany({ where: { deletedAt: trash ? { not: null } : null }, orderBy: { path: "asc" } });
-  const templates = trash ? [] : await listTemplates();
+  const query = await searchParams;
+  const trash = query.view === "trash";
+  const show = ["live", "changed", "draft"].includes(query.show) ? query.show : "all";
+  const [pages, templates] = await Promise.all([
+    trash ? prisma.page.findMany({ where: { deletedAt: { not: null } }, orderBy: { path: "asc" }, select: { id: true, title: true, path: true } }) : listPages(),
+    trash ? [] : listTemplates(),
+  ]);
   const mayEdit = can(staff.role, "content.draft");
 
   return (
     <div className="space-y-6">
       <PageHead title={trash ? "Pages in the trash" : "Pages"} actions={<>{!trash && mayEdit && <a href="#add" className="adm-btn adm-btn-soft">Add a page</a>}<Link href={trash ? "/admin/pages" : "/admin/pages?view=trash"} className="adm-btn adm-btn-ghost">{trash ? "Back to pages" : "Trash"}</Link></>} />
-      {!pages.length && <p>{trash ? "The trash is empty." : "No pages yet. Add the first one below."}</p>}
-      <ul className="adm-list">
-        {pages.map((page) => (
-          <li key={page.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
-            <div className="min-w-0">
-              <p className="flex flex-wrap items-center gap-x-3 gap-y-1"><span className="font-semibold">{page.title}</span><State page={page} /></p>
-              <p className="break-all text-sm text-dim">{page.path}</p>
-              {page.note && <Reminder kind="page" id={page.id} text={page.note} mayClear={mayEdit} />}
-            </div>
-            {trash ? can(staff.role, "content.delete") && (
-              <ActionForm action={untrashPage} submit="Restore" className="space-y-2"><input type="hidden" name="id" value={page.id} /></ActionForm>
-            ) : (
-              <div className="flex flex-wrap gap-1">
-                {mayEdit && <Link href={`/admin/pages/${page.id}/edit`} className="adm-btn adm-btn-soft">Edit<span className="sr-only"> {page.title}</span></Link>}
-                {mayEdit && <Link href={`/admin/pictures/${page.id}`} className="adm-btn adm-btn-soft">Pictures<span className="sr-only"> of {page.title}</span></Link>}
-                <Link href={`/admin/pages/${page.id}/preview`} className="adm-btn adm-btn-ghost">Preview<span className="sr-only"> {page.title}</span></Link>
-                <Link href={`/admin/pages/${page.id}`} className="adm-btn adm-btn-ghost">Settings and history<span className="sr-only"> of {page.title}</span></Link>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
+      {!pages.length && <Empty>{trash ? "The trash is empty." : "No pages yet. Add the first one below."}</Empty>}
+      {!trash && pages.length > 0 && <PageBoard key={show} pages={pages} mayEdit={mayEdit} start={show} />}
+      {trash && pages.length > 0 && (
+        <ul className="adm-list">
+          {pages.map((page) => (
+            <li key={page.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
+              <div className="min-w-0"><p className="font-semibold">{page.title}</p><p className="break-all text-sm text-dim">{page.path}</p></div>
+              {can(staff.role, "content.delete") && <ActionForm action={untrashPage} submit="Restore" className="space-y-2"><input type="hidden" name="id" value={page.id} /></ActionForm>}
+            </li>
+          ))}
+        </ul>
+      )}
       {!trash && mayEdit && (
         <section id="add" className="adm-card max-w-3xl scroll-mt-24">
           <h2 className="mb-3 text-xl font-bold">Add a page</h2>

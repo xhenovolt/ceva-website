@@ -1,6 +1,6 @@
 import { afterAll, expect, it } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { dayAgo, recordVisit, visitReport, visitorsThisWeek } from "@/lib/visits/store";
+import { dayAgo, recordVisit, visitReport, visitsLately } from "@/lib/visits/store";
 
 // Uses addresses no visitor can open, and removes only those. The parts do not depend on each other.
 const path = `/check-${crypto.randomUUID()}`;
@@ -40,7 +40,7 @@ it.concurrent.each([7, 30, 90, 365])("reports %i days, with robots apart", async
 
 it.concurrent("counts this week for the dashboard", async () => {
   await prisma.visit.create({ data: { path: `${path}/week`, visitor: "check-week", day: dayAgo() } });
-  const week = await visitorsThisWeek();
+  const week = await visitsLately();
   expect(week.visitors).toBeGreaterThanOrEqual(1);
   expect(week.today).toBeGreaterThanOrEqual(1);
 }, 100_000);

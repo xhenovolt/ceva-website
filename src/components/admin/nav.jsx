@@ -1,28 +1,30 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { ADMIN_MODES, MODE_COOKIE, SLIM_COOKIE } from "@/lib/admin/look";
+import { ACCENT_COOKIE, ACCENTS, ADMIN_MODES, MODE_COOKIE, SLIM_COOKIE } from "@/lib/admin/look";
 import { authClient } from "@/lib/auth/client";
 import { Icon } from "./icons";
+import { Search } from "./search";
 
 const remember = (name, value) => { document.cookie = `${name}=${value}; path=/admin; max-age=31536000; samesite=lax`; };
 const ICONS = { light: "sun", dark: "moon", system: "system" };
-const square = "grid size-11 cursor-pointer place-items-center rounded-lg text-dim hover:bg-soft hover:text-ink";
+const square = "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-dim hover:bg-soft hover:text-ink";
 
-/** Light, dark, or the same as the device. Each person chooses their own. */
-export function ModeSwitch({ initial }) {
-  const [mode, setMode] = useState(initial);
-  function choose(next) {
-    setMode(next);
-    remember(MODE_COOKIE, next);
-    document.querySelector(".adm")?.setAttribute("data-mode", next);
-  }
+/** Changes how the admin area looks at once, and remembers it on this device. */
+function useLook(initial, cookie, attribute) {
+  const [value, setValue] = useState(initial);
+  return [value, (next) => { setValue(next); remember(cookie, next); document.querySelector(".adm")?.setAttribute(attribute, next); }];
+}
+
+/** Light, dark, or the same as the device. */
+function ModeSwitch({ initial }) {
+  const [mode, choose] = useLook(initial, MODE_COOKIE, "data-mode");
   return (
-    <span role="group" aria-label="Colours of the admin area" className="flex rounded-lg bg-soft p-0.5">
+    <span role="group" aria-label="Light or dark" className="flex rounded-full bg-soft p-1">
       {Object.entries(ADMIN_MODES).map(([key, words]) => (
-        <button key={key} suppressHydrationWarning type="button" title={words} aria-label={words} aria-pressed={mode === key} onClick={() => choose(key)} className="grid size-10 cursor-pointer place-items-center rounded-md text-dim hover:text-ink aria-pressed:bg-panel aria-pressed:text-brand aria-pressed:shadow-sm">
+        <button key={key} type="button" title={words} aria-label={words} aria-pressed={mode === key} onClick={() => choose(key)} className="grid h-10 grow cursor-pointer place-items-center rounded-full px-4 text-dim hover:text-ink aria-pressed:bg-panel aria-pressed:text-brand aria-pressed:shadow-sm">
           <Icon name={ICONS[key]} />
         </button>
       ))}
@@ -30,8 +32,43 @@ export function ModeSwitch({ initial }) {
   );
 }
 
+function AccentSwitch({ initial }) {
+  const [accent, choose] = useLook(initial, ACCENT_COOKIE, "data-accent");
+  return (
+    <span role="group" aria-label="Your colour" className="flex gap-3">
+      {Object.entries(ACCENTS).map(([key, [words, colour]]) => <button key={key} type="button" title={words} aria-label={words} aria-pressed={accent === key} onClick={() => choose(key)} className="adm-swatch" style={{ background: colour }} />)}
+    </span>
+  );
+}
+
+/** A button that opens a small panel. Escape, a click elsewhere or a choice closes it. */
+function Pop({ label, button, className, children }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (event) => { if (!box.current?.contains(event.target)) setOpen(false); };
+    const escape = (event) => { if (event.key === "Escape") { setOpen(false); box.current?.querySelector("button").focus(); } };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", escape); };
+  }, [open]);
+  return (
+    <div ref={box} className="adm-pop" onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}>
+      <button suppressHydrationWarning type="button" aria-label={label} aria-expanded={open} onClick={() => setOpen(!open)} className={className}>{button}</button>
+      {open && <div onClick={(event) => { if (event.target.closest("a")) setOpen(false); }}>{children}</div>}
+    </div>
+  );
+}
+
+/** Turns while the screen behind a menu link is on its way. */
+function Waiting() {
+  const { pending } = useLinkStatus();
+  return <span aria-hidden="true" data-on={pending} className="adm-wait" />;
+}
+
 /** The frame around every admin screen: the menu at the side and the bar at the top. */
-export function AdminFrame({ groups, name, roleLabel, mode, slim: startSlim, children }) {
+export function AdminFrame({ groups, make, find, name, roleLabel, mode, accent, slim: startSlim, children }) {
   const pathname = usePathname();
   const kind = useSearchParams().get("type") ?? "news";
   const [open, setOpen] = useState(false);
@@ -50,7 +87,8 @@ export function AdminFrame({ groups, name, roleLabel, mode, slim: startSlim, chi
   async function signOut() {
     try { await authClient.signOut(); } finally { window.location.assign("/admin/login"); }
   }
-  const kinds = groups.flatMap((group) => group.links).map((link) => link.href.split("?type=")[1]).filter(Boolean);
+  const links = groups.flatMap((group) => group.links);
+  const kinds = links.map((link) => link.href.split("?type=")[1]).filter(Boolean);
   function isHere(href) {
     const [path, type] = href.split("?type=");
     // The last of these entries stands for every kind that has none of its own.
@@ -58,20 +96,21 @@ export function AdminFrame({ groups, name, roleLabel, mode, slim: startSlim, chi
     return pathname === href || (href !== "/admin" && pathname.startsWith(`${href}/`));
   }
   const initials = name.split(/\s+/).map((word) => word[0]).slice(0, 2).join("").toUpperCase();
+  const light = "grid size-11 cursor-pointer place-items-center rounded-full hover:bg-white/15";
 
   return (
     <div className="adm-frame" data-slim={slim}>
       <a href="#admin-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-panel">Skip to the page</a>
       {open && <div aria-hidden="true" className="fixed inset-0 z-[85] bg-black/50 lg:hidden" onClick={() => setOpen(false)} />}
-      <div className="adm-side" id="admin-menu" data-open={open}>
+      <nav aria-label="Admin" className="adm-side" id="admin-menu" data-open={open}>
         <div className="flex min-h-18 items-center gap-3 px-4">
-          <Link href="/admin" className="flex items-center gap-3 text-lg font-bold">
+          <Link href="/admin" onClick={() => setOpen(false)} className="flex items-center gap-3 text-lg font-extrabold">
             {/* eslint-disable-next-line @next/next/no-img-element -- a 6 KB file that needs no resizing */}
-            <img src="/emblem.webp" alt="" width="40" height="40" /><span className="adm-word">CEVA admin</span>
+            <img src="/emblem.webp" alt="" width="44" height="44" className="rounded-full bg-white" /><span className="adm-word">CEVA admin</span>
           </Link>
-          <button ref={closeButton} type="button" aria-label="Close the menu" onClick={() => { setOpen(false); menuButton.current?.focus(); }} className={`${square} ml-auto lg:hidden`}><Icon name="close" /></button>
+          <button ref={closeButton} type="button" aria-label="Close the menu" onClick={() => { setOpen(false); menuButton.current?.focus(); }} className={`${light} ml-auto lg:hidden`}><Icon name="close" /></button>
         </div>
-        <nav aria-label="Admin" className="px-3 pb-6">
+        <div className="px-3 pb-6">
           {groups.map((group) => (
             <section key={group.title}>
               <h2>{group.title}</h2>
@@ -81,25 +120,38 @@ export function AdminFrame({ groups, name, roleLabel, mode, slim: startSlim, chi
                     <Link href={link.href} title={slim ? link.label : undefined} onClick={() => setOpen(false)} aria-current={isHere(link.href) ? "page" : undefined}>
                       <Icon name={link.icon} /><span className="adm-word">{link.label}</span>
                       {link.count > 0 && <span className="adm-count">{link.count > 99 ? "99+" : link.count}<span className="sr-only"> new</span></span>}
+                      <Waiting />
                     </Link>
                   </li>
                 ))}
               </ul>
             </section>
           ))}
-        </nav>
-      </div>
-      <div className="min-w-0">
-        <div className="sticky top-0 z-[60] flex min-h-18 items-center gap-2 border-b border-line bg-panel px-3 md:px-6">
-          <button ref={menuButton} suppressHydrationWarning type="button" aria-label="Open the menu" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen(true)} className={`${square} lg:hidden`}><Icon name="menus" /></button>
-          <button suppressHydrationWarning type="button" aria-label="Show only icons in the menu" aria-pressed={slim} onClick={() => { setSlim(!slim); remember(SLIM_COOKIE, !slim); }} className={`${square} hidden lg:grid`}><Icon name="side" /></button>
-          <a href="/" target="_blank" rel="noreferrer" className="adm-btn adm-btn-ghost mr-auto"><Icon name="open" /><span className="max-sm:sr-only">View website</span></a>
-          <ModeSwitch initial={mode} />
-          <span aria-hidden="true" className="ml-2 hidden size-10 place-items-center rounded-full bg-brand-soft font-bold text-brand sm:grid">{initials}</span>
-          <span className="hidden leading-tight md:block"><span className="block font-semibold">{name}</span><span className="text-sm text-dim">{roleLabel}</span></span>
-          <button suppressHydrationWarning type="button" aria-label="Sign out" title="Sign out" onClick={signOut} className={square}><Icon name="out" /></button>
         </div>
-        <main id="admin-content" tabIndex={-1} className="mx-auto w-full max-w-6xl p-4 outline-none md:p-8">{children}</main>
+      </nav>
+      <div className="min-w-0">
+        <header className="adm-top">
+          <button ref={menuButton} suppressHydrationWarning type="button" aria-label="Open the menu" aria-expanded={open} aria-controls="admin-menu" onClick={() => setOpen(true)} className={`${square} lg:hidden`}><Icon name="menus" /></button>
+          <button suppressHydrationWarning type="button" aria-label="Show only icons in the menu" aria-pressed={slim} onClick={() => { setSlim(!slim); remember(SLIM_COOKIE, !slim); }} className={`${square} max-lg:hidden`}><Icon name="side" /></button>
+          <Search screens={links} make={make} find={find} />
+          <div className="ml-auto flex items-center gap-1 sm:gap-2">
+            {make.length > 0 && (
+              <Pop label="Add new" button={<><Icon name="plus" /><span className="max-md:hidden">Add new</span></>} className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-brand font-bold text-on-brand hover:bg-brand-strong md:px-5">
+                <ul>{make.map((m) => <li key={m.label}><Link href={m.href}><span className="adm-tile"><Icon name={m.icon} /></span>{m.label}</Link></li>)}</ul>
+              </Pop>
+            )}
+            <a href="/" target="_blank" rel="noreferrer" aria-label="View website" title="View website" className={square}><Icon name="open" /></a>
+            <Pop button={<>{initials}<span className="sr-only"> {name}: your colours and signing out</span></>} className="grid size-11 cursor-pointer place-items-center rounded-full bg-brand-soft font-bold text-brand hover:bg-brand hover:text-on-brand">
+              <div className="space-y-4 p-3">
+                <p className="leading-tight"><span className="block text-lg font-bold wrap-anywhere">{name}</span><span className="text-dim">{roleLabel}</span></p>
+                <div><p className="mb-2 font-semibold">Your colour</p><AccentSwitch initial={accent} /></div>
+                <div><p className="mb-2 font-semibold">Light or dark</p><ModeSwitch initial={mode} /></div>
+              </div>
+              <ul className="border-t border-line pt-1"><li><button type="button" onClick={signOut}><Icon name="out" />Sign out</button></li></ul>
+            </Pop>
+          </div>
+        </header>
+        <main id="admin-content" tabIndex={-1} className="adm-page">{children}</main>
       </div>
     </div>
   );

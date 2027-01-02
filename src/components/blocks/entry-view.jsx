@@ -27,8 +27,11 @@ export function EntryView({ type, title, data, media, list, themeCss }) {
   const gallery = (data.gallery ?? []).map(found).filter(hasVisual);
   const placed = (data.placed ?? []).map(found);
   const wide = pictures.length > 0 || placed.length > 0;
-  const more = gallery.length > 0 && <div className="b-entry-more"><Gallery.render layout={data.galleryAs} items={gallery} seconds="0" /></div>;
+  const more = gallery.length > 0 && <div className="b-entry-more"><Gallery.render choose layout={data.galleryAs} items={gallery} seconds="0" /></div>;
   const person = type === "team";
+  const edge = data.mainAs === "edge" && !person && hasVisual(main);
+  const film = main.video || data.videoUrl;
+  const shown = !person && hasVisual(main) && (film || edge ? <Visual of={main} title={title} ratio={edge ? "16x9" : undefined} priority sizes="100vw" /> : <Picture media={picture} priority sizes="(min-width: 48rem) 44rem, 100vw" />);
   const facts = [...(FACTS[type]?.(data) ?? []), ["Topics", readTopics(data.topics).join(", ")]].filter(([, value]) => value);
   return (
     <main className="site">
@@ -38,15 +41,16 @@ export function EntryView({ type, title, data, media, list, themeCss }) {
         {facts.length > 0 && <dl className="b-facts">{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>}
         {data.summary && !person && <p className="b-lead">{data.summary}</p>}
       </Section>
+      {edge && <Section look={{ ...LOOK, width: "edge" }}><div className="b-picture">{shown}</div></Section>}
       <Section look={{ ...LOOK, placed, width: wide ? "normal" : "narrow" }}>
-        {pictures.length > 0 && <Gallery.render layout="grid" items={pictures} />}
+        {pictures.length > 0 && <Gallery.render choose layout="grid" items={pictures} />}
         {person && (picture || data.summary) && (
           <div className="b-person">
             {picture && <Picture media={picture} priority ratio="1x1" sizes="16rem" />}
             {data.summary && <p>{data.summary}</p>}
           </div>
         )}
-        {!person && hasVisual(main) && <div className="b-entry-picture">{main.video || data.videoUrl ? <Visual of={main} title={title} /> : <Picture media={picture} priority sizes="(min-width: 48rem) 44rem, 100vw" />}</div>}
+        {!edge && shown && <div className="b-entry-picture">{shown}</div>}
         {data.galleryAt === "before" && more}
         {data.body && <div className="b-prose" dangerouslySetInnerHTML={{ __html: data.body }} />}
         {data.galleryAt !== "before" && more}

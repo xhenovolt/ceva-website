@@ -67,7 +67,7 @@ function Settings({ item, spot, phone, put, set, by, keep }) {
 /** Draws one section of a page with what is placed on it. */
 export const drawBlock = (block, shared) => function Drawn({ placed, height }) {
   const content = [{ type: block.type, props: { ...block.props, look: { ...block.props.look, placed, height, hidden: false, show: "all" } } }];
-  return <Blocks content={content} media={filesIn(content)} sections={new Map(shared.sections.map((s) => [s.id, s.content]))} forms={new Map(shared.forms.map((f) => [f.id, f.form]))} entries={shared.entries} donations={shared.donations} />;
+  return <Blocks content={content} media={filesIn(content)} sections={new Map(shared.sections.map((s) => [s.id, s.content]))} forms={new Map(shared.forms.map((f) => [f.id, f.form]))} entries={shared.entries} donations={shared.donations} campaign={shared.campaign} />;
 };
 
 function Work({ start, draw: Draw, onSave, onClose }) {

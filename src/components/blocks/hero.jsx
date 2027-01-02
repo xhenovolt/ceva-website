@@ -21,6 +21,7 @@ export const Hero = {
     ...moving,
     plays,
     layout: choice("Layout", { beside: "Picture beside the words", below: "Picture below the words", over: "Words on top of the picture", plain: "Words only" }),
+    phones: choice("Words on top, on phones", { over: "Stay on top", under: "Go under the picture" }),
     place: spot("Exact place of words on top"),
     ...shading,
     mainLabel: text("Main button", { max: 40 }),
@@ -29,7 +30,7 @@ export const Hero = {
     otherLabel: text("Second button", { max: 40 }),
     otherLink: link("Second button link"),
   },
-  render: ({ heading, intro, picture, video, videoUrl, frame, plays: how, place: put, shadeOn, shade, layout, mainLabel, mainLink, mainTone, otherLabel, otherLink, secondary, puck }) => {
+  render: ({ heading, intro, picture, video, videoUrl, frame, plays: how, place: put, shadeOn, shade, layout, phones, mainLabel, mainLink, mainTone, otherLabel, otherLink, secondary, puck }) => {
     const words = (
       <div className="b-hero-words" data-words={layout === "over" || undefined}>
         <Heading as={secondary ? "h2" : "h1"} puck={puck}>{heading}</Heading>
@@ -41,7 +42,7 @@ export const Hero = {
       </div>
     );
     return (
-    <div className={`b-hero b-hero-${layout}${layout === "over" ? shadeOf({ shadeOn, shade }).className : ""}`} style={layout === "over" ? shadeOf({ shadeOn, shade }).style : undefined}>
+    <div className={`b-hero b-hero-${layout}${layout === "over" && phones === "under" ? " b-phones-under" : ""}${layout === "over" ? shadeOf({ shadeOn, shade }).className : ""}`} style={layout === "over" ? shadeOf({ shadeOn, shade }).style : undefined}>
       {layout === "over" && put ? <div {...placing(put)}>{words}</div> : words}
       {layout !== "plain" && (
         <Visual of={{ picture, video, videoUrl, frame }} title={heading} silent={how === "silent"} puck={puck} priority={!secondary} ratio={layout === "below" || layout === "over" ? "16x9" : "4x3"} sizes={layout === "below" || layout === "over" ? "(min-width: 72rem) 72rem, 100vw" : "(min-width: 48rem) 50vw, 100vw"} />

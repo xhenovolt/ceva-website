@@ -106,6 +106,10 @@ Keep some room around faces, because phones and computers show different shapes.
 
 **Add more pictures.** Use **Add pictures to this section**, or **Add pictures here** between two sections to start a new gallery.
 
+**Captions and groups.** Every photo or video in a gallery has a **Caption**, a **Group** and **More about it**. Type the same group name on each photo that belongs together, such as Education. The gallery then shows buttons for All, Photos, Videos and each group. You can switch the buttons off in the page editor.
+
+**Videos in a gallery.** Use **Add a video to this section** for one from the library, or **Add by address** for one from YouTube, TikTok or Facebook.
+
 **From the internet.** In the library window you can paste the address of a photo. Use only photos that CEVA is allowed to show. If the photo stays on the other website and is removed there, it disappears here too.
 
 ## Videos
@@ -223,6 +227,14 @@ Choose **Pages**, then **Edit** next to the page. A computer is easier than a ph
 Pages are built from ready-made sections, so they fit every screen. The most useful are **Page opening**, **Opening carousel**, **Text**, **Picture or video, and text**, **Cards**, **Gallery**, **List of entries** and **Call to action**.
 
 **The look of a section.** Open **Appearance** on the right. You can choose a background, your own colour or a picture behind the section, its height, width and spacing, the size and side of the words, a box around it, and how it appears. Words on your own colour turn black or white by themselves, so that they stay readable.
+
+**From edge to edge.** Under **Appearance**, set **Width** to **Edge to edge**. Pictures, videos, galleries, maps and cards then touch both sides of the screen, without margins or round corners. For a large opening picture, also set the layout of **Page opening** to **Words on top of the picture**. If the words are long, let them **Go under the picture** on phones. The same width choice is on **Pictures on pages**. News, events and other entries have **Size of the main photo or video**.
+
+**Cards without boxes.** Cards and lists of entries have **Look of each one**: with a box, without a box, or touching each other. Galleries can also be a mosaic, or a carousel with one large picture at a time.
+
+**The campaign on a page.** Add **Campaign that is running now** to show its picture, target and progress. It follows the Campaign screen by itself, and disappears when the campaign ends.
+
+**A live broadcast.** Start it on YouTube, copy its address, and add it with the **Video** section. Remove it or change the address afterwards.
 
 **More sections.** There are also **Tabs**, **Table** and **Buttons**.
 

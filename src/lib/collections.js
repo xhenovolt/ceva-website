@@ -1,4 +1,4 @@
-import { choice, file, image, link, list, longText, moving, placed, richText, safeHref, text, video, visual, when } from "./blocks/fields";
+import { choice, file, image, link, list, longText, placed, richText, safeHref, shotFields, text, video, when } from "./blocks/fields";
 
 const summary = longText("Summary", { max: 300, required: true, help: "One or two sentences, shown in lists." });
 const topics = text("Topics", { max: 200, help: "Optional. Separate them with commas, for example: Education, Water. A list on a page can show only one topic." });
@@ -11,11 +11,12 @@ const picture = (o) => ({
   video: video("Main video, instead of the photo"),
   videoUrl: link("Or a video address (YouTube, TikTok, Facebook, Vimeo or MP4)", { video: true }),
 });
-const shots = (label, o) => list(label, { picture: image("Photo", visual), ...moving, caption: text("Caption", { max: 200 }) }, o);
+const shots = (label, o) => list(label, shotFields("Photo"), o);
 /** Photos and videos that an entry shows beside its main one. */
 const more = {
-  gallery: shots("More photos and videos", { max: 40 }),
-  galleryAs: choice("Show them as", { grid: "A grid", carousel: "A carousel" }),
+  mainAs: choice("Size of the main photo or video", { normal: "As wide as the text", edge: "Across the whole screen" }),
+  gallery: shots("More photos and videos", { max: 100 }),
+  galleryAs: choice("Show them as", { grid: "A grid", carousel: "A carousel", wide: "A carousel, one large at a time", mosaic: "A mosaic, some larger" }),
   galleryAt: choice("Where they go", { after: "Under the text", before: "Above the text" }),
   placed,
 };

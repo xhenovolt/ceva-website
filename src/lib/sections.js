@@ -3,6 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { audit } from "./audit";
 import { entryTypes, formIds, hasBlock, mediaIds, parseSection, publishProblems, sharedIds } from "./blocks/data";
 import { COLLECTIONS, filesOf } from "./collections";
+import { getAnnouncement } from "./design";
 import { getCheckedMethods, getLiveDonations } from "./donations";
 import { buildLists, getLiveEntries } from "./entries";
 import { UserError } from "./errors";
@@ -110,15 +111,16 @@ const entryFiles = (entries) => Object.values(entries.lists).flat().flatMap(file
 
 /** Everything the editor can place on a page. Sections show what visitors see, or the draft if never published. */
 export async function getEditorParts() {
-  const [rows, forms, entries, donations] = await Promise.all([
+  const [rows, forms, entries, donations, campaign] = await Promise.all([
     prisma.section.findMany({ where: { deletedAt: null }, orderBy: { name: "asc" } }),
     getFormsForEditor(),
     buildLists(Object.keys(COLLECTIONS)),
     getCheckedMethods(),
+    getAnnouncement(),
   ]);
   const sections = rows.map((s) => ({ id: s.id, name: s.name, live: Boolean(s.published), content: parseSection(s.published ?? s.draft).content }));
   const files = [...sections.flatMap((s) => mediaIds(s.content)), ...entryFiles(entries)];
-  return { sections, forms, entries, donations, media: await loadMedia(files, { publicOnly: false }) };
+  return { sections, forms, entries, donations, campaign, media: await loadMedia(files, { publicOnly: false }) };
 }
 
 // ---------- What visitors see ----------
@@ -138,10 +140,11 @@ export async function getLiveParts(content) {
   const everything = [content, ...sections.values()];
   const types = [...new Set(everything.flatMap(entryTypes))].sort();
   const entries = types.length ? await getLiveEntries(types) : undefined;
-  const [media, forms, donations] = await Promise.all([
+  const [media, forms, donations, campaign] = await Promise.all([
     getLiveMedia([...new Set([...everything.flatMap(mediaIds), ...(entries ? entryFiles(entries) : [])])]),
     getLiveForms([...new Set(everything.flatMap(formIds))]),
     everything.some((part) => hasBlock(part, "Donate")) ? getLiveDonations() : [],
+    everything.some((part) => hasBlock(part, "Campaign")) ? getAnnouncement() : null,
   ]);
-  return { sections, media, forms, entries, donations };
+  return { sections, media, forms, entries, donations, campaign };
 }

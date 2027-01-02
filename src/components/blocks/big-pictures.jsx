@@ -4,10 +4,10 @@ import { useRef, useState } from "react";
 
 /** All about the picture behind a link, with the small one that is on the page already, to look at while the large one loads. */
 function big(link) {
-  const { alt, caption, w, h, linked } = link.dataset;
+  const { alt, caption, about, w, h, linked } = link.dataset;
   const small = link.parentElement.querySelector("img");
   const sizes = linked ? undefined : [640, 1280, 1920].map((width) => `${link.href.replace("w=1920", `w=${width}`)} ${width}w`).join(", ");
-  return { src: link.href, sizes, alt, caption, style: { "--shape": w / h, "--most": w > 100 ? `${w}px` : "100%", backgroundImage: small?.complete && small.naturalWidth ? `url("${small.currentSrc}")` : undefined } };
+  return { src: link.href, sizes, alt, caption, about, style: { "--shape": w / h, "--most": w > 100 ? `${w}px` : "100%", backgroundImage: small?.complete && small.naturalWidth ? `url("${small.currentSrc}")` : undefined } };
 }
 
 /** Lets visitors see the pictures of a gallery large, one after another. Without scripts, the links open the pictures themselves. */
@@ -33,13 +33,13 @@ export function BigPictures({ children }) {
     if (now.of > 1 && Math.abs(moved) > 50) show(now.at + (moved < 0 ? 1 : -1));
   }
   return (
-    <div ref={box} onClick={press}>
+    <div ref={box} className="b-wall" onClick={press}>
       {children}
       <dialog ref={dialog} aria-label="Picture" className="b-big-view" onClose={() => setNow(null)} onKeyDown={keys} onClick={(e) => { if (e.target === e.currentTarget) e.currentTarget.close(); }} onTouchStart={(e) => { touch.current = e.touches[0].clientX; }} onTouchEnd={lift}>
         {now && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element -- sizes come from our own media route */}
-            <figure><img key={now.src} srcSet={now.sizes} sizes="100vw" src={now.src} alt={now.alt} style={now.style} />{now.caption && <figcaption>{now.caption}</figcaption>}</figure>
+            <figure><img key={now.src} srcSet={now.sizes} sizes="100vw" src={now.src} alt={now.alt} style={now.style} />{(now.caption || now.about) && <figcaption>{now.caption && <strong>{now.caption}</strong>}{now.about && <span>{now.about}</span>}</figcaption>}</figure>
             <div className="b-big-tools">
               {now.of > 1 && <button type="button" aria-label="Picture before" onClick={() => show(now.at - 1)}>←</button>}
               {now.of > 1 && <span role="status">{now.at + 1} of {now.of}</span>}

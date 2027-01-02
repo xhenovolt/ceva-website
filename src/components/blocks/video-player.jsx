@@ -11,6 +11,9 @@ function isOver(message) {
   return data?.event === "ended" || data?.info?.playerState === 0 || (data?.event === "onStateChange" && data.info === 0) || (data?.type === "onStateChange" && data.value === 0);
 }
 
+/** Whether a video is at its end long before it can have played that far, as a live broadcast is. */
+export const atTheEndTooSoon = ({ length, currentTime, since }) => length > 20 && currentTime > length - 10 && since / 1000 < length / 2;
+
 /** People who asked for less movement or less data press play themselves. */
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(navigator.connection?.saveData);
 
@@ -44,12 +47,13 @@ function Moving({ src, title, onSound, children }) {
   const { origin } = new URL(src);
 
   useEffect(() => {
-    let timer, state, length = 0;
+    let timer, state, length = 0, live = false, began = Date.now();
     const showLater = (wait) => { clearTimeout(timer); timer = setTimeout(() => setShown(true), wait); };
     const say = (func, args = []) => frame.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), origin);
     function again() {
       setShown(false);
       clearTimeout(timer);
+      began = Date.now();
       timer = setTimeout(() => { say("seekTo", [0, true]); say("playVideo"); showLater(TITLE_GONE); }, FADE);
     }
     const listen = (event) => {
@@ -57,9 +61,11 @@ function Moving({ src, title, onSound, children }) {
       let data = event.data;
       if (typeof data === "string") try { data = JSON.parse(data); } catch { return; }
       clearInterval(asking);
-      const { playerState: now, duration, currentTime } = data?.info ?? {};
+      const { playerState: now, duration, currentTime, videoData } = data?.info ?? {};
       if (duration) length = duration;
-      if (length > NEAR_END * 2 && currentTime > length - NEAR_END) { length = 0; again(); }
+      // A broadcast that is going on is always at its end, so it must not start again. Others start at the beginning and need time to get there.
+      live ||= Boolean(videoData?.isLive) || atTheEndTooSoon({ length, currentTime, since: Date.now() - began });
+      if (!live && length > NEAR_END * 2 && currentTime > length - NEAR_END) { length = 0; again(); }
       if (now === undefined || now === state) return;
       state = now;
       // While it loads or stops, people see our cover and not a black box.

@@ -71,12 +71,17 @@ function DonatePreview(props) {
   return <Block {...props} methods={useContext(SharedContext).donations} />;
 }
 
+function CampaignPreview(props) {
+  const Block = BLOCKS.Campaign.render;
+  return <Block {...props} campaign={useContext(SharedContext).campaign} />;
+}
+
 function SharedPreview({ section, look, puck }) {
-  const { sections, forms, entries, donations, media } = useContext(SharedContext);
+  const { sections, forms, entries, donations, campaign, media } = useContext(SharedContext);
   const found = sections.find((s) => s.id === section?.id);
   return (
     <div className={look.hidden ? "b-is-hidden" : undefined}>
-      {found?.content.length ? <Blocks content={found.content} media={media} forms={new Map(forms.map((f) => [f.id, f.form]))} entries={entries} donations={donations} nested />
+      {found?.content.length ? <Blocks content={found.content} media={media} forms={new Map(forms.map((f) => [f.id, f.form]))} entries={entries} donations={donations} campaign={campaign} nested />
         : <p className="b-section"><Hint puck={puck}>{!section ? "Choose a shared section" : found ? `“${found.name}” is still empty` : "This shared section was removed"}</Hint></p>}
     </div>
   );
@@ -138,7 +143,7 @@ function toField(f) {
 const toFields = (fields) => Object.fromEntries(Object.entries(fields).map(([name, f]) => [name, toField(f)]));
 
 /** Blocks that show something kept elsewhere. */
-const LIVE = { Form: FormPreview, Entries: EntriesPreview, Donate: DonatePreview };
+const LIVE = { Form: FormPreview, Entries: EntriesPreview, Donate: DonatePreview, Campaign: CampaignPreview };
 
 const configFor = (allowed) => ({
   root: { fields: {}, render: ({ children }) => <div className="site">{children}</div> },

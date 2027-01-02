@@ -4,6 +4,8 @@ import { Children, useEffect, useRef, useState } from "react";
 
 /** How often the clock of a moving carousel ticks, in milliseconds. */
 const TICK = 250;
+/** With more places than this, a number is shown in place of dots. */
+const MANY = 12;
 /** A video that someone plays, with its sound. The carousel waits until it is over or closed. */
 const WATCHED = ".b-playing, [data-sound]";
 /** What a mouse can hold a big slide with. A video that waits to be pressed covers the whole slide, so it does not count. */
@@ -91,7 +93,7 @@ export function Carousel({ label, seconds = 0, filmSeconds = 0, variant = "cards
       {moves && (
         <div className="b-controls">
           <button suppressHydrationWarning type="button" onClick={() => go(at - 1)} aria-label="Previous">←</button>
-          <span ref={dots} className="b-dots" aria-hidden="true">{Array.from({ length: stops }, (_, i) => <i key={i} data-on={i === at || undefined} />)}</span>
+          {stops > MANY ? <span ref={dots} className="b-count" aria-hidden="true">{at + 1} / {stops}</span> : <span ref={dots} className="b-dots" aria-hidden="true">{Array.from({ length: stops }, (_, i) => <i key={i} data-on={i === at || undefined} />)}</span>}
           <button suppressHydrationWarning type="button" onClick={() => go(at + 1)} aria-label="Next">→</button>
           {seconds > 0 && <button suppressHydrationWarning type="button" onClick={() => setPlaying(!playing)}>{playing ? "Pause" : "Play"}</button>}
         </div>

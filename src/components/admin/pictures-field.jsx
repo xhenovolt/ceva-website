@@ -1,6 +1,8 @@
 "use client";
 
+import { useId } from "react";
 import { initialValues } from "@/lib/blocks/fields";
+import { groupsOf } from "@/lib/blocks/groups";
 import { FrameField } from "./frame-field";
 import { inputClass, quietButton } from "./styles";
 import { MediaField } from "./media-field";
@@ -8,6 +10,7 @@ import { VideoLink } from "./video-link";
 
 /** Photos and videos of an entry, each with an optional caption, in the order that visitors see. */
 export function PicturesField({ f, value, onChange }) {
+  const list = useId();
   const room = f.max - value.length;
   const change = (i, part) => onChange(value.map((item, n) => (n === i ? { ...item, ...part } : item)));
   const remove = (i) => onChange(value.filter((_, n) => n !== i));
@@ -33,6 +36,11 @@ export function PicturesField({ f, value, onChange }) {
                 <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Size and position</summary>
                 <FrameField value={item.frame} onChange={(frame) => change(i, { frame })} ratio="4x3" picture={item.video || item.videoUrl ? null : item.picture} film={item.video} address={item.videoUrl} />
               </details>
+              <details open={Boolean(item.group || item.about) || undefined}>
+                <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Group and more words</summary>
+                <label className="block text-sm font-semibold">Group<input value={item.group} maxLength={f.fields.group.max} list={list} placeholder="Education" onChange={(e) => change(i, { group: e.target.value })} className={`${inputClass} font-normal`} /></label>
+                <label className="mt-2 block text-sm font-semibold">More about it<textarea rows={2} value={item.about} maxLength={f.fields.about.max} onChange={(e) => change(i, { about: e.target.value })} className={`${inputClass} font-normal`} /></label>
+              </details>
               <div className="flex flex-wrap items-end gap-2">
                 <label className="grow text-sm font-semibold">Caption (optional)
                   <input suppressHydrationWarning value={item.caption} maxLength={f.fields.caption.max} onChange={(e) => change(i, { caption: e.target.value })} className={`${inputClass} font-normal`} />
@@ -45,6 +53,7 @@ export function PicturesField({ f, value, onChange }) {
           );
         })}
       </ol>
+      <datalist id={list}>{groupsOf(value).map(({ key, name }) => <option key={key} value={name} />)}</datalist>
       {room > 0 && (
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <MediaField kind="image" words="Add photos" value={null} onAdd={(pictures) => add(pictures.map((picture) => ({ picture })))} />

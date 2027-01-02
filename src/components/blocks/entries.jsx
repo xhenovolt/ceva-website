@@ -1,4 +1,4 @@
-import { autoplay, choice, link, text } from "@/lib/blocks/fields";
+import { autoplay, cardStyle, choice, link, text } from "@/lib/blocks/fields";
 import { COLLECTIONS } from "@/lib/collections";
 import { mediaUrl } from "@/lib/media/rules";
 import { Carousel } from "./carousel";
@@ -46,13 +46,14 @@ export const Entries = {
     order: choice("Order", { usual: "Usual order", reverse: "The other way round", title: "A to Z" }),
     limit: choice("How many at most", { 3: "3", 6: "6", 12: "12", 48: "48" }, { initial: "6" }),
     layout: choice("Layout, for entries shown as cards", { carousel: "Carousel", grid: "Side by side", rows: "One per row" }),
+    style: cardStyle(),
     seconds: autoplay,
     empty: text("Words when there is nothing to show (leave empty to hide the section)", { max: 200, initial: "Nothing here just now. Please look again soon." }),
     moreLabel: text("Button", { max: 40 }),
     moreLink: link("Button link"),
   },
   // `items` is chosen from the live entries, see `pickEntries`.
-  render: ({ heading, type, layout, seconds, items = [], empty, moreLabel, moreLink, puck }) => {
+  render: ({ heading, type, layout, style, seconds, items = [], empty, moreLabel, moreLink, puck }) => {
     const Special = items.length > 0 && AS_BLOCK[type];
     const more = moreLabel && moreLink && <p className="b-more"><Button href={moreLink} label={moreLabel} /></p>;
     if (Special) return <><Special heading={heading} seconds={seconds} items={items} puck={puck} />{more}</>;
@@ -73,8 +74,8 @@ export const Entries = {
         {heading && <Title>{heading}</Title>}
         {!items.length && (empty ? <p>{empty}</p> : <Hint puck={puck}>Nothing to show yet</Hint>)}
         {items.length > 0 && (layout === "carousel"
-          ? <Carousel label={heading || COLLECTIONS[type].label} seconds={puck?.isEditing ? 0 : Number(seconds)}>{cards}</Carousel>
-          : <ul className={`b-cards b-cards-${layout}`}>{cards.map((card) => <li key={card.key}>{card}</li>)}</ul>)}
+          ? <Carousel label={heading || COLLECTIONS[type].label} seconds={puck?.isEditing ? 0 : Number(seconds)} variant={`cards b-style-${style}`}>{cards}</Carousel>
+          : <ul className={`b-cards b-cards-${layout} b-style-${style}`}>{cards.map((card) => <li key={card.key}>{card}</li>)}</ul>)}
         {more}
       </>
     );

@@ -86,6 +86,9 @@ export const placed = list("Photos, videos and words placed anywhere", {
   spot: { kind: "free", label: "Place", initial: FREE_START },
 }, { max: 12, byHand: true });
 
+/** How much of the screen a section covers. */
+export const WIDTHS_OF_SECTION = { normal: "Normal", narrow: "Narrow", wide: "Wide", full: "The whole screen, with a small margin", edge: "Edge to edge, without margins or round corners" };
+
 /** Settings every block has. */
 export const look = group("Appearance", {
   placed,
@@ -95,7 +98,7 @@ export const look = group("Appearance", {
   backPicture: image("Own background picture"),
   backShade: percent("How dark the shade on that picture is", { initial: 55 }),
   spacing: choice("Space above and below", { normal: "Normal", small: "Small", large: "Large", huge: "Very large", none: "None" }),
-  width: choice("Width", { normal: "Normal", narrow: "Narrow", wide: "Wide", full: "The whole screen" }),
+  width: choice("Width", WIDTHS_OF_SECTION),
   align: choice("Text position", { left: "Left", center: "Centre", right: "Right" }),
   textSize: choice("Text size", { normal: "Normal", small: "Small", large: "Large", huge: "Very large" }),
   box: choice("Box around it", { none: "None", line: "Thin line", shadow: "Shadow", panel: "Filled, with a shadow" }),
@@ -109,6 +112,17 @@ export const look = group("Appearance", {
 export const autoplay = choice("Moves by itself", { 0: "No", 5: "Every 5 seconds", 7: "Every 7 seconds", 10: "Every 10 seconds", 15: "Every 15 seconds" }, { initial: "0" });
 /** Videos need longer than pictures: YouTube takes a few seconds to start. Used only when the carousel moves by itself. */
 export const filmStay = choice("A slide whose video plays by itself stays", { 10: "10 seconds", 0: "As long as the others", 15: "15 seconds", 20: "20 seconds", 30: "30 seconds", 60: "1 minute" }, { initial: "10" });
+
+/** How the items of a list are drawn. */
+export const cardStyle = () => choice("Look of each one", { box: "A card with a box", open: "Without a box", tile: "Touching each other, without gaps" });
+
+/** One photo or video of a gallery. */
+export const shotFields = (pictureLabel) => ({
+  picture: image(pictureLabel, visual), ...moving,
+  caption: text("Caption", { max: 200 }),
+  about: longText("More about it", { max: 500 }),
+  group: text("Group, such as Education", { max: 40 }),
+});
 
 /** Only web, email, phone and same-site links. Returns null for anything else. */
 export function safeHref(value) {

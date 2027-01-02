@@ -37,6 +37,35 @@ const join = (props = {}) => block("CallToAction", {
   buttonLabel: "Get involved", buttonLink: "/get-started", look: { background: "dusk" }, ...props,
 });
 
+const DAY = "8 February 2026";
+/** The photos of the Gallery page: what visitors read, and the group. Only what can be seen in the photo or is known from CEVA. */
+export const GALLERY = [
+  ["gathering", "A community meeting under the trees", "Community meetings", DAY],
+  ["materials", "Exercise books, pens and pencils, ready to hand out", "Education", DAY],
+  ["speaker-group", "Talking with women at a community meeting", "Community meetings", DAY],
+  ["women-meeting", "Women listening together", "Community meetings", DAY],
+  ["books-raised", "New exercise books, held up high", "Education", DAY],
+  ["books-group", "A group with their new exercise books", "Education", DAY],
+  ["team-materials", "Our team checks the lists before handing out books", "Education", DAY],
+  ["speaker-table", "A CEVA speaker opens the conversation", "Community meetings", DAY],
+  ["mats", "Women in the shade at a village meeting", "Community meetings", DAY],
+  ["mats-wide", "A village meeting with the CEVA team", "Community meetings", DAY],
+  ["village-talk", "Speaking with families in a village", "Community meetings", DAY],
+  ["village-books", "A village group with new school materials", "Education", DAY],
+  ["group", "CEVA staff and members together", "Our team and members"],
+  ["members", "Members welcome guests to an indoor meeting", "Our team and members"],
+  ["table", "Talking around a table under a tree", "Our team and members"],
+  ["office", "A discussion around the meeting table", "Our team and members"],
+  ["outdoor", "Speaking with community members outdoors", "Community meetings"],
+  ["water", "Filling jerrycans at a hand pump", "Water"],
+];
+/** Videos from CEVA's own YouTube channel that CEVA already shows on other pages. */
+export const FILMS = [
+  { videoUrl: "https://www.youtube.com/watch?v=dBAKexwa94c", caption: "Joy over new exercise books", group: "Education" },
+  { videoUrl: "https://www.youtube.com/watch?v=ZWZq2FQJCrk", caption: "Mothers speak about CEVA’s work", group: "Community meetings" },
+  { videoUrl: "https://www.youtube.com/shorts/tB2XvMCJvqU", caption: "A message from our CEO", group: "Our team and members" },
+];
+
 const PROGRAMMES = [
   {
     slug: "advocacy", icon: "voice", title: "Advocacy", photo: "listening",
@@ -323,8 +352,8 @@ export const PAGES = [
     key: "gallery", title: "Gallery", path: "/gallery", publish: false, seo: {},
     note: "Needs content from CEVA: consent for each photo, and captions.",
     blocks: [
-      block("Hero", { heading: "Our work in pictures", layout: "plain", look: { background: "glow", spacing: "small" } }),
-      block("Gallery", { layout: "carousel", items: ["gathering", "materials", "speaker-group", "women-meeting", "books-raised", "books-group", "team-materials", "speaker-table", "mats", "mats-wide", "village-talk", "village-books", "group", "members", "table", "office", "outdoor", "water"].map((k) => ({ picture: pic(k) })) }),
+      block("Hero", { heading: "Our work in pictures", intro: "Photos and videos of our work with families in Iganga, Uganda. Choose a group to see only what interests you, and press a photo to see it large.", layout: "plain", look: { background: "glow", spacing: "small" } }),
+      block("Gallery", { layout: "grid", items: GALLERY.flatMap(([key, caption, group, about = ""], i) => [...(i % 4 === 1 && FILMS[(i - 1) / 4] ? [FILMS[(i - 1) / 4]] : []), { picture: pic(key), caption, group, about }]) }),
     ],
   },
   {
@@ -332,14 +361,18 @@ export const PAGES = [
     seo: { title: "Donate to CEVA", description: "Give to CEVA’s work with vulnerable children, women and families in Iganga, Uganda. See the ways to give and what your gift supports." },
     note: "Needs content from CEVA: what a certain amount pays for, and whether givers get a receipt.",
     blocks: [
-      block("Hero", { heading: "Give to CEVA", intro: "Your gift supports vulnerable children, women and families in Iganga, Uganda.", mainLabel: "See the ways to give", mainLink: "#ways-to-give", mainTone: "donate", layout: "plain", look: { background: "glow" } }),
+      block("Hero", { heading: "Give to CEVA", intro: "Your gift supports vulnerable children, women and families in Iganga, Uganda.", mainLabel: "See the ways to give", mainLink: "#ways-to-give", mainTone: "donate", otherLabel: "Watch our work", otherLink: "#watch", layout: "over", videoUrl: FILMS[0].videoUrl, look: { width: "edge", anchor: "top" } }),
+      block("Campaign", { buttonLink: "#ways-to-give", look: { background: "glow" } }),
       block("Donate", { heading: "Ways to give", intro: "Please copy the details exactly, and check them again before you send.", look: { anchor: "ways to give" } }),
-      block("Cards", { heading: "The work your gift supports", layout: "carousel", items: programmeCards(), look: { background: "shaded" } }),
+      block("Gallery", { heading: "See the work for yourself", intro: "Short videos from CEVA’s own channel. Press “Play with sound” to hear people speak.", layout: "carousel", choose: false, items: [FILMS[1], FILMS[0], FILMS[2]], look: { background: "shaded", anchor: "watch" } }),
+      block("Cards", { heading: "How help reaches a family", layout: "grid", style: "open", items: [["Find", "people"], ["Visit", "home"], ["Help", "gift"], ["Strengthen", "leaf"]].map(([title, icon], i) => ({ title, icon, body: PROGRAMMES.find((p) => p.slug === "vulnerable-children-and-women").steps[i][1] })) }),
+      block("Cards", { heading: "The work your gift supports", layout: "carousel", seconds: "7", items: programmeCards(), look: { background: "shaded" } }),
       block("Cards", { heading: "Other ways to give", layout: "grid", items: [
         { title: "Give things", icon: "gift", body: "Please ask first, so that we can tell you what is needed now.", linkLabel: "Ask what is needed", href: "/contact" },
         { title: "Give your time", icon: "hand", body: "Offer your time and skills to people in Iganga.", linkLabel: "See how to help", href: "/get-started" },
         { title: "Give as an organisation", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "/contact" },
       ] }),
+      block("Share", { heading: "Tell others", body: "If you cannot give now, you can still help by sharing this page.", message: "See how to support vulnerable children, women and families in Iganga, Uganda:", look: { background: "dusk" } }),
       block("Questions", { heading: "Before you give", look: { background: "glow", width: "narrow" }, items: [
         { question: "How do I know these details are really from CEVA?", answer: "Use only the details on this page. If anyone sends you other payment details in our name, do not pay. Ask us first, through our contact page." },
         { question: "Will you ask me for my card number, PIN or password?", answer: "No. This website never asks for them, and nobody from CEVA should. If someone does, do not answer, and tell us." },
@@ -395,7 +428,7 @@ export function buildPage(page, photos) {
     return v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)])) : v;
   };
   const content = page.blocks.map((b, i) => ({ type: b.type, props: { id: `${b.type}-${page.key}-${i}`, ...swap(b.props) } }));
-  for (const { type, props } of content) if (type === "Gallery") props.items = props.items.filter((item) => item.picture);
+  for (const { type, props } of content) if (type === "Gallery") props.items = props.items.filter((item) => item.picture || item.videoUrl);
   const shown = content.filter(({ type, props }) => (type === "Gallery" ? props.items.length > 0 : type !== "ImageText" || props.picture));
   return { schemaVersion: 1, root: { props: {} }, content: shown };
 }

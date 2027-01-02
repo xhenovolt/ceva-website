@@ -31,22 +31,25 @@ function resolve(values, fields, parts) {
 
 /**
  * Draws checked page data. Rich text was cleaned by `parsePage`, which every caller must use.
- * @param {{ content: object[], media: Map<string, object>, sections?: Map<string, object[]>, forms?: Map<string, object>, entries?: object, donations?: object[] }} props
+ * @param {{ content: object[], media: Map<string, object>, sections?: Map<string, object[]>, forms?: Map<string, object>, entries?: object, donations?: object[], campaign?: object }} props
  * `media` holds only files this reader may see, and `sections` the shared sections by id.
  * `forms` holds the open forms by id, and `entries` the live entries that lists choose from.
- * `donations` holds the checked ways to give.
+ * `donations` holds the checked ways to give, and `campaign` the campaign that is running now.
  */
-export function Blocks({ content, media, sections, forms, entries, donations, nested = false }) {
+export function Blocks({ content, media, sections, forms, entries, donations, campaign, nested = false }) {
   const visible = content.filter((b) => !b.props.look.hidden);
   const opening = nested ? undefined : visible.find((b) => b.type === "Hero" || b.type === "Slides");
   return visible.map((block) => {
     const { render: Render, fields, topLevel } = BLOCKS[block.type];
-    const props = resolve(block.props, fields, { media, sections, forms, entries, donations });
+    const props = resolve(block.props, fields, { media, sections, forms, entries, donations, campaign });
     if (block.type === "Entries") props.items = pickEntries(block.props, entries, media);
     // A list with nothing to say leaves no empty band behind.
     if (block.type === "Entries" && !props.items.length && !props.empty.trim()) return null;
     if (block.type === "Free" && !props.look.placed.some(isPlaced)) return null;
     if (block.type === "Donate") props.methods = donations;
+    // Nothing is shown while no campaign is running.
+    if (block.type === "Campaign" && !campaign) return null;
+    if (block.type === "Campaign") props.campaign = campaign;
     // A shared section draws its own bands.
     if (topLevel) return <Render key={props.id} {...props} puck={PUCK} />;
     return <Section key={props.id} look={props.look} puck={PUCK}><Render {...props} secondary={block !== opening} puck={PUCK} /></Section>;

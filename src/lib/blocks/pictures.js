@@ -10,6 +10,10 @@ const pictureIn = (f) => Object.keys(f.fields).find((name) => f.fields[name].kin
 /** How the picture or video in a place is fitted, and the shape of that place. */
 const frameBeside = (fields, values, at) => (fields.frame ? { frame: { path: [...at, "frame"], value: values.frame, ratio: values.shape ?? (values.words in WIDE ? "16x9" : "4x3") } } : {});
 
+/** The words that go with one photo or video of a gallery. */
+const WORDS = ["caption", "about", "group"];
+const wordsBeside = (fields, values, at) => (fields.group ? { words: { path: at, value: Object.fromEntries(WORDS.map((key) => [key, values[key]])), limits: Object.fromEntries(WORDS.map((key) => [key, fields[key].max])) } } : {});
+
 /** The library video that is shown instead of a picture, or can be. */
 const filmBeside = (fields, values, at) => (fields.video?.kind === "video" ? { film: { path: [...at, "video"], value: values.video, address: fields.videoUrl && { path: [...at, "videoUrl"], value: values.videoUrl } } } : {});
 
@@ -30,7 +34,7 @@ export function picturePlaces(content, base = []) {
       if (!key) continue;
       const whole = Boolean(f.fields[key].required);
       section.heading ||= nameOf(props[name][0] ?? {});
-      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole, ...filmBeside(f.fields, item, [...at, name, n]), ...frameBeside(f.fields, item, [...at, name, n]) }));
+      props[name].forEach((item, n) => section.spots.push({ path: [...at, name, n, key], label: nameOf(item) || `${whole ? "Picture" : f.label} ${n + 1}`, value: item[key], whole, ...filmBeside(f.fields, item, [...at, name, n]), ...frameBeside(f.fields, item, [...at, name, n]), ...wordsBeside(f.fields, item, [...at, name, n]) }));
       if (whole) section.more = { path: [...at, name], key, room: f.max - props[name].length };
     }
     props.look.placed.forEach((item, n) => {
@@ -88,6 +92,9 @@ export function addFilm(content, { path }, video) {
   return change(content, path, (items) => [...items, entry("Gallery", "items", "video")(video)]);
 }
 
+/** Adds a place at the end of a gallery for a video that is kept elsewhere. */
+export const addAddress = (content, { path }) => change(content, path, (items) => [...items, initialValues(BLOCKS.Gallery.fields.items.fields)]);
+
 /** Adds one video between two sections, as a section of its own. */
 export function insertFilm(content, index, video, id) {
   return content.toSpliced(index, 0, { type: "PictureOnly", props: { ...structuredClone(BLOCKS.PictureOnly.initial), id, video, shape: "16x9" } });
@@ -96,7 +103,10 @@ export function insertFilm(content, index, video, id) {
 /** Adds an empty space on which anything can be placed. */
 export const insertFree = (content, index, id, part) => content.toSpliced(index, 0, { type: "Free", props: { ...structuredClone(BLOCKS.Free.initial), id, look: { ...structuredClone(BLOCKS.Free.initial.look), ...part } } });
 
-/** Changes what is placed by hand on a section. */
+/** Changes the words of one photo or video. */
+export const setWords = (content, { words }, part) => change(content, words.path, (item) => ({ ...item, ...part }));
+
+/** Changes the appearance of a section, such as what is placed on it or how wide it is. */
 export const setPlaced = (content, { path }, part) => change(content, [...path, "look"], (look) => ({ ...look, ...part }));
 
 /** Adds a new section of pictures so that it becomes number `index` on the page. */

@@ -1,4 +1,5 @@
 import { initialValues, look } from "@/lib/blocks/fields";
+import { Campaign } from "./campaign";
 import { Donate } from "./donate";
 import { Entries } from "./entries";
 import { Form } from "./form";
@@ -7,6 +8,7 @@ import { Hero, Slides } from "./hero";
 import { Columns, Divider, Video } from "./layout";
 import { Cards, Downloads, Gallery, Numbers, Questions, Testimonials, Timeline } from "./lists";
 import { Map } from "./map";
+import { Share } from "./share";
 import { Shared } from "./shared";
 import { CallToAction, ImageText, Quote, RichText } from "./words";
 
@@ -19,7 +21,7 @@ export const CATEGORIES = { main: "Words and pictures", lists: "Lists", media: "
  */
 export const BLOCKS = Object.fromEntries(
   Object.entries({
-    Hero, Slides, RichText, ImageText, Quote, CallToAction, Donate, Form,
+    Hero, Slides, RichText, ImageText, Quote, CallToAction, Donate, Campaign, Share, Form,
     Cards, Entries, Testimonials, Numbers, Timeline, Questions, Tabs, Table,
     PictureOnly, Gallery, Video, Map, Downloads,
     Free, Columns, Buttons, Divider, Shared,

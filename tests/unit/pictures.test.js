@@ -37,8 +37,8 @@ describe("the pictures of a page", () => {
     const { spots, more } = at(content, "gallery");
     expect(movePicture(content, spots[0], 1)[4].props.items[1].caption).toBe("First");
     expect(movePicture(content, spots[0], -1)[4].props.items[0].caption).toBe("First");
-    expect(more.room).toBe(38);
-    expect(addPictures(content, more, Array.from({ length: 50 }, () => pic("x")))[4].props.items).toHaveLength(40);
+    expect(more.room).toBe(98);
+    expect(addPictures(content, more, Array.from({ length: 120 }, () => pic("x")))[4].props.items).toHaveLength(100);
   });
   it("adds a new section that the page accepts as it is", () => {
     const next = insertPictures(content, 1, [pic("x"), pic("y")], "Gallery-1");

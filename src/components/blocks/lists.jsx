@@ -1,6 +1,8 @@
 import { autoplay, choice, file, filmStay, image, link, list, longText, moving, place as spot, shading, text, visual } from "@/lib/blocks/fields";
 import { placing } from "@/lib/blocks/place";
+import { videoSource } from "@/lib/media/address";
 import { mediaUrl } from "@/lib/media/rules";
+import { BigPictures } from "./big-pictures";
 import { Carousel } from "./carousel";
 import { Icon, ICON_CHOICES } from "./icons";
 import { Button, Heading, Hint, Picture, Title } from "./parts";
@@ -139,8 +141,9 @@ export const Gallery = {
     const over = place === "over" ? shadeOf({ shadeOn, shade }) : null;
     const box = over && put ? placing(put) : null;
     const pictures = items.filter((item) => hasVisual(item) || puck?.isEditing).map((item, i) => (
-            <figure key={i} className={over ? `b-figure-over${item.caption ? over.className : ""}` : undefined} style={over?.style}>
+            <figure key={i} className={over ? `b-figure-over${item.caption ? over.className : ""}` : "b-can-grow"} style={over?.style}>
               <Visual of={item} title={item.caption} ratio="4x3" puck={puck} sizes="(min-width: 48rem) 24rem, 80vw" />
+              {item.picture && !item.video && !videoSource(item.videoUrl) && !puck?.isEditing && <a className="b-big" data-big href={mediaUrl(item.picture.id, { w: 1920, v: item.picture.v })} data-alt={item.picture.alt} data-caption={item.caption || undefined} aria-label={`See it large: ${item.picture.alt || item.caption || "picture"}`} />}
               {item.caption && (box ? <figcaption {...box}><span className="b-over-text" data-words>{item.caption}</span></figcaption> : <figcaption>{item.caption}</figcaption>)}
             </figure>
     ));
@@ -148,9 +151,11 @@ export const Gallery = {
       <>
         {title && <Title>{title}</Title>}
         {!items.length && <Hint puck={puck}>Add pictures in the panel on the right</Hint>}
-        {layout === "carousel"
-          ? <Carousel label={title || "Pictures"} seconds={puck?.isEditing ? 0 : Number(seconds)} filmSeconds={Number(filmSeconds)}>{pictures}</Carousel>
-          : <ul className="b-gallery">{pictures.map((picture, i) => <li key={i}>{picture}</li>)}</ul>}
+        <BigPictures>
+          {layout === "carousel"
+            ? <Carousel label={title || "Pictures"} seconds={puck?.isEditing ? 0 : Number(seconds)} filmSeconds={Number(filmSeconds)}>{pictures}</Carousel>
+            : <ul className="b-gallery">{pictures.map((picture, i) => <li key={i}>{picture}</li>)}</ul>}
+        </BigPictures>
       </>
     );
   },

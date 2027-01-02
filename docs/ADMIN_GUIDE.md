@@ -191,9 +191,10 @@ Check that nothing covers words, buttons or faces.
 
 ## Show a place on a map
 
-1. In the page editor, drag **Google map** onto the page, or click the map that is there. **Contact** has one.
+1. The quickest way: open **Map** in the menu and press **Change the place**. What you save there is live at once. Or, in the page editor, drag **Google map** onto the page, or click the map that is there. **Contact** has one.
 2. Press **Choose the place**. Search for a name, paste an address from Google Maps, or drag the red pin. You can also press a spot on the map.
-3. On the right you see the map as visitors will see it.
+   Press **Satellite** to see roofs and roads from above. It is the best way to find the right building: zoom in with **+**, then drag the pin onto its roof.
+3. On the right you see the map as visitors will see it. Press **Street view** there to stand in the street at the pin. Google has no street pictures in many parts of Uganda.
 4. Write the name of the place, press **Use this place**, and publish the page.
 
 Do not show the exact place of a home, or of a school together with the names of its children.
@@ -271,7 +272,7 @@ Press **Settings and history** next to a page or entry. There you can:
 
 ## Read messages
 
-Messages from the website arrive in the **Inbox**. **The website does not send an email when a message comes, so open the inbox every working day.** The number of new messages shows in the menu.
+The **Contact** page has a form called “Contact CEVA”. Messages from the website arrive in the **Inbox**. **The website does not send an email when a message comes, so open the inbox every working day.** The number of new messages shows in the menu.
 
 - Press the email address or phone number to reply. The website does not send the reply itself.
 - Press **Mark as read** when it has been dealt with.

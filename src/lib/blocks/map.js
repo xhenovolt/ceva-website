@@ -12,6 +12,9 @@ export const near = (n) => Math.round(n * 100_000) / 100_000;
 const asked = ({ lat, lng, name, pin }) => (pin || !name ? `${lat},${lng}` : name);
 export const mapEmbed = (spot) => `https://www.google.com/maps?${new URLSearchParams({ q: asked(spot), z: spot.zoom, hl: "en", output: "embed" })}`;
 export const mapLink = (spot) => `https://www.google.com/maps/search/?${new URLSearchParams({ api: 1, query: asked(spot) })}`;
+/** The street as Google photographed it, and the same in a tab of its own. Many streets in Uganda have no such pictures. */
+export const streetEmbed = ({ lat, lng }) => `https://www.google.com/maps?${new URLSearchParams({ layer: "c", cbll: `${lat},${lng}`, cbp: "11,0,0,0,0", hl: "en", output: "svembed" })}`;
+export const streetLink = ({ lat, lng }) => `https://www.google.com/maps/@?${new URLSearchParams({ api: 1, map_action: "pano", viewpoint: `${lat},${lng}` })}`;
 
 /** Short addresses from the Share button in Google Maps. The server has to ask where they lead. */
 export const isShortMap = (value) => /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\/[\w-]+/.test(String(value).trim());

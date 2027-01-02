@@ -13,7 +13,12 @@ for (const width of [360, 768, 1440]) {
       const page = await context.newPage();
       const errors = [];
       page.on("pageerror", (error) => errors.push(error.message));
-      page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+      page.on("console", (message) => {
+        const from = message.location().url;
+        // YouTube turns away repeated test visits. What another company's server answers says nothing about our page.
+        const theirs = message.text().startsWith("Failed to load resource") && /^https:/.test(from);
+        if (message.type() === "error" && !theirs) errors.push(`${message.text()} ${from}`);
+      });
       expect((await page.goto(path)).status()).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
       // Staff choose the colours, and the theme editor warns them, so colours are not judged here.
@@ -76,7 +81,7 @@ test("strangers are kept out, and every answer is protected", async ({ request }
 
 test("pictures may be kept by the host for a while", async ({ page, request }) => {
   await page.goto("/about");
-  const picture = await request.get(await page.locator("main img").first().getAttribute("src"));
+  const picture = await request.get(await page.locator("main img[src^='/media/']:not([src*='/cover/'])").first().getAttribute("src"));
   expect(picture.headers()["cache-control"]).toBe("public, max-age=1800, s-maxage=1800");
   expect(picture.headers()["content-security-policy"]).toBe("default-src 'none'; sandbox");
 });

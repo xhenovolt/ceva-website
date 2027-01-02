@@ -121,6 +121,19 @@ const WHO = block("Cards", { heading: "The people we stand with", layout: "carou
   { title: "Older people", icon: "hand", body: "People who have given a lifetime to their families and now need support themselves." },
 ] });
 
+/** The form on the contact page. Answers arrive in the inbox of the admin area. */
+export const CONTACT_FORM = {
+  id: "contact-form", name: "Contact CEVA",
+  fields: [
+    { id: "name", kind: "shortText", label: "Your name", help: "", required: true, options: [] },
+    { id: "email", kind: "email", label: "Email address", help: "Give an email address or a phone number, so that CEVA can reply.", required: false, options: [] },
+    { id: "phone", kind: "phone", label: "Phone number", help: "", required: false, options: [] },
+    { id: "about", kind: "choice", label: "What is it about?", help: "", required: true, options: ["Asking for support", "Giving", "Volunteering", "Working together", "Something else"] },
+    { id: "message", kind: "longText", label: "Your message", help: "Please do not give a child’s full name or health details.", required: true, options: [] },
+  ],
+  settings: { why: "CEVA uses these details only to read and answer your message.", button: "Send message", thanks: "Thank you. CEVA has received your message." },
+};
+
 export const PAGES = [
   {
     key: "home", title: "Home", path: "/", publish: true,
@@ -247,7 +260,7 @@ export const PAGES = [
       block("Cards", { heading: "Three ways to help", layout: "grid", items: [
         { title: "Give", icon: "gift", body: "Support the education of vulnerable children and the work of vulnerable mothers. Write to us to ask how to give.", linkLabel: "Ask how to give", href: "mailto:info@cevacdo.org?subject=Giving%20to%20CEVA" },
         { title: "Volunteer", icon: "hand", body: "Offer your time and skills to people in Iganga.", linkLabel: "Offer your time", href: "mailto:info@cevacdo.org?subject=Volunteering%20with%20CEVA" },
-        { title: "Partner with us", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "mailto:info@cevacdo.org?subject=Partnering%20with%20CEVA" },
+        { title: "Partner with us", icon: "partner", body: "We work with organisations that share our aims, for the good of families and communities.", linkLabel: "Talk to us", href: "#write-to-us" },
       ] }),
       block("Cards", { heading: "Skills that help", layout: "grid", look: { background: "glow" }, items: [
         { title: "Teaching and tutoring", icon: "book", body: "Help children and young people with their learning." },
@@ -269,18 +282,19 @@ export const PAGES = [
     seo: { title: "Contact CEVA", description: "How to reach CEVA Community Development Organization in Iganga, Uganda." },
     note: "Needs content from CEVA: the correct phone number and street address. The old site shows three different ones.",
     blocks: [
-      block("Hero", { heading: "Talk to us", intro: "Our work is in Iganga Municipality and Iganga District, in the Eastern Region of Uganda.", mainLabel: "info@cevacdo.org", mainLink: "mailto:info@cevacdo.org", layout: "plain", look: { background: "glow" } }),
+      block("Hero", { heading: "Talk to us", intro: "Our work is in Iganga Municipality and Iganga District, in the Eastern Region of Uganda.", mainLabel: "Write to us", mainLink: "#write-to-us", otherLabel: "info@cevacdo.org", otherLink: "mailto:info@cevacdo.org", layout: "plain", look: { background: "glow" } }),
       block("Cards", { heading: "What would you like to do?", layout: "grid", items: [
-        { title: "Ask for support", icon: "care", body: "Tell us which area you live in, what is happening and how to reach you.", linkLabel: "Ask for support", href: "mailto:info@cevacdo.org?subject=Asking%20for%20support" },
+        { title: "Ask for support", icon: "care", body: "Tell us which area you live in, what is happening and how to reach you.", linkLabel: "Ask for support", href: "#write-to-us" },
         { title: "Work with us", icon: "partner", body: "Organisations, schools, churches, mosques and groups are welcome to write.", linkLabel: "Suggest working together", href: "mailto:info@cevacdo.org?subject=Partnering%20with%20CEVA" },
         { title: "Help out", icon: "hand", body: "See the ways to give and to volunteer.", linkLabel: "Ways to help", href: "/get-started" },
       ] }),
+      block("Form", { heading: "Write to us", intro: "Your message goes straight to CEVA.", form: { id: CONTACT_FORM.id, name: CONTACT_FORM.name }, look: { anchor: "write to us", background: "shaded", width: "narrow" } }),
       // The town only. CEVA still has to say where its office is, and staff then move the pin themselves.
       block("Map", { heading: "Where we work", spot: { lat: 0.6092, lng: 33.4686, zoom: 13, name: "Iganga, Uganda", pin: false }, words: "Our work is in Iganga Municipality and Iganga District, in the Eastern Region of Uganda. Please write to us before you travel, so that someone is there to meet you." }),
       block("Questions", { heading: "Good to know", look: { background: "glow", width: "narrow" }, items: [
         { question: "Where does CEVA work?", answer: "In Nakigo Sub-county, Bulamagi Sub-county and the Northern Division of Iganga Municipality. Our first work, in 2019, was in Mayuge District." },
-        { question: "Someone is in danger now. Who should I call?", answer: "Call the police on 999 or 112. For a child, call the Uganda Child Helpline free on 116, day or night. Please do not wait for an email to be answered." },
-        { question: "What should I leave out of an email?", answer: "Please do not send a child’s full name, photo or health details. Tell us the area and how to reach you." },
+        { question: "Someone is in danger now. Who should I call?", answer: "Call the police on 999 or 112. For a child, call the Uganda Child Helpline free on 116, day or night. Please do not wait for an answer to a message." },
+        { question: "What should I leave out of a message?", answer: "Please do not send a child’s full name, photo or health details. Tell us the area and how to reach you." },
       ] }),
       join(),
     ],

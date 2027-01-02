@@ -2,13 +2,13 @@
 // Safe to run again: it only adds what is missing and never changes staff edits.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { config } from "dotenv";
 import { Files } from "files-sdk";
 import { neon } from "files-sdk/neon";
 import pg from "pg";
 import sharp from "sharp";
-import { buildPage, NEWS, PAGES, PHOTOS } from "./content.mjs";
+import { buildPage, CONTACT_FORM, NEWS, PAGES, PHOTOS } from "./content.mjs";
 
 config({ path: [".env.local", ".env"], quiet: true });
 const folder = process.argv[2]?.startsWith("--") ? undefined : process.argv[2];
@@ -38,6 +38,9 @@ try {
   const photos = new Map(media.rows.map(({ seedKey, consent, ...m }) => [seedKey.slice(6), m]));
   // Visitors only get pictures that are described and cleared.
   const open = new Map(media.rows.filter((m) => m.alt && ["CONFIRMED", "NOT_NEEDED"].includes(m.consent)).map(({ seedKey, consent, ...m }) => [seedKey.slice(6), m]));
+  const { id, name, fields, settings } = CONTACT_FORM;
+  // Its address is random, like those of other forms, and it stays as staff leave it.
+  await db.query(`insert into "Form" (id, name, slug, fields, settings, active, "updatedAt") values ($1, $2, $3, $4, $5, true, date_trunc('milliseconds', now())) on conflict do nothing`, [id, name, randomBytes(9).toString("base64url"), JSON.stringify(fields), JSON.stringify(settings)]);
   let added = 0;
   for (const page of PAGES) {
     const seo = { title: page.seo.title ?? "", description: page.seo.description ?? "" };

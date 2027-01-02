@@ -1,17 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildPage, NEWS, PAGES, PHOTOS } from "../../prisma/content.mjs";
-
+import { buildPage, CONTACT_FORM, NEWS, PAGES, PHOTOS } from "../../prisma/content.mjs";
+import { formSchema } from "@/lib/forms/rules";
 vi.mock("server-only", () => ({}));
 const { parsePage, publishProblems, walkFields } = await import("@/lib/blocks/data");
 const photos = new Map(PHOTOS.map(([key, filename, alt]) => [key, { id: key, filename, alt, width: 100, height: 100 }]));
+const forms = new Map([[CONTACT_FORM.id, { ...CONTACT_FORM, active: true }]]);
 const live = PAGES.filter((p) => p.publish);
 
 describe("CEVA's starting pages", () => {
   it.each(PAGES.map((p) => [p.path, p]))("%s is valid, with and without pictures", (_path, page) => {
     parsePage(buildPage(page, photos));
     const data = parsePage(buildPage(page));
-    if (page.publish) expect(publishProblems(data, new Map())).toEqual([]);
+    if (page.publish) expect(publishProblems(data, new Map(), new Map(), forms)).toEqual([]);
     else expect(page.note).toMatch(/^Needs content from CEVA/);
+  });
+  it("has a contact form that passes the rules staff have to follow", () => {
+    expect(formSchema.parse(CONTACT_FORM)).toMatchObject({ name: CONTACT_FORM.name, fields: CONTACT_FORM.fields });
   });
   it("keeps news with gaps from going live", () => {
     for (const item of NEWS) { expect(item.body).toMatch(/Needs content from CEVA/); expect(photos.has(item.photo)).toBe(true); }

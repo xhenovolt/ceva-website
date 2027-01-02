@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { Blocks } from "@/components/blocks/render";
 import { inkOn } from "@/lib/blocks/colour";
-import { isShortMap, mapEmbed, readPlace } from "@/lib/blocks/map";
+import { isShortMap, mapEmbed, readPlace, streetEmbed, streetLink } from "@/lib/blocks/map";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/prisma", () => ({ prisma: {} }));
@@ -21,6 +21,10 @@ describe("the map", () => {
   it("refuses anything else", () => {
     for (const bad of ["", "Iganga", "99, 200", "https://evil.example/maps/@0.6,33.4,12z", "https://www.google.com.evil.example/maps/@0.6,33.4,12z", "%"]) expect(readPlace(bad), bad).toBeNull();
     expect([isShortMap("https://maps.app.goo.gl/AbC123"), isShortMap("https://evil.example/?https://maps.app.goo.gl/x")]).toEqual([true, false]);
+  });
+  it("asks Google for the street at the pin", () => {
+    expect(streetEmbed(spot)).toMatch(/^https:\/\/www\.google\.com\/maps\?layer=c&cbll=0\.6092%2C33\.4686&/);
+    expect(streetLink(spot)).toBe("https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=0.6092%2C33.4686");
   });
   it("shows the pin, or the town by its name, and only Google's own address", () => {
     expect(mapEmbed(spot)).toMatch(/^https:\/\/www\.google\.com\/maps\?q=0\.6092%2C33\.4686&z=13/);
@@ -50,5 +54,16 @@ describe("settings of one section", () => {
   it("keeps the place of words in text, and nothing else of their style", () => {
     const { body } = page("RichText", { body: '<p style="text-align:center;position:fixed">A <u>b</u></p>' }).content[0].props;
     expect(body).toBe('<p style="text-align:center">A <u>b</u></p>');
+  });
+});
+
+describe("a gallery", () => {
+  const photo = { id: "0b9f3a52-5f0e-4c11-9d6e-0d6c2f1f3a10", alt: "People at a meeting", filename: "a.webp", width: 800, height: 600 };
+  const media = new Map([[photo.id, photo]]);
+  it("opens its photos large, but not its videos", () => {
+    const out = html(page("Gallery", { layout: "grid", items: [{ picture: photo, caption: "A meeting" }, { picture: photo, videoUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }] }), media);
+    expect(out.match(/data-big/g)).toHaveLength(1);
+    expect(out).toContain('aria-label="See it large: People at a meeting"');
+    expect(out).toContain("w=1920");
   });
 });

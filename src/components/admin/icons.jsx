@@ -8,6 +8,7 @@ const PATHS = {
   sections: "M4 4h16v6H4zM4 14h7v6H4zM15 14h5v6h-5z",
   media: "M4 5h16v14H4zM4 16l5-5 4 4 2.5-2.5L20 17M15.5 9.5h.01",
   pictures: "M4 4h16v12H4zM4 13l4-4 4 4 2-2 6 5M8 20h8",
+  map: "M12 21s7-6 7-11.500a7 7 0 0 0-14 0C5 15 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z",
   calendar: "M4 6h16v14H4zM4 10h16M8 3v5M16 3v5M8 14h3",
   album: "M7 4h13v13H7zM4 8v12h12M7 14l4-4 3 3 2-2 4 4",
   stories: "M4 5h16v11H11l-4 4v-4H4zM8 9h8M8 12h5",

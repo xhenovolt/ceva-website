@@ -119,3 +119,7 @@
 | 115 | A reminder that staff removed stays removed, also when the starting content is loaded again | It is theirs to clear |
 | 116 | One window for placing by hand serves the page editor, Pictures on pages, and entries such as news and events | Staff learn it once, and it works the same everywhere |
 | 117 | Reads from the database and the photo store are tried up to three times when the connection drops, and recently made photo sizes stay in memory. Writes are never repeated, and consent is checked on every request | One lost connection used to leave a hole where a photo should be |
+| 118 | The Contact page has a form, and its messages arrive in the inbox | The inbox was empty because no page had a form. The page only had email links |
+| 119 | The admin menu has a Map screen for everyone who may publish. A new place is saved at once, in the draft and on the live page, and nothing else on the page changes | The map could only be changed inside the page editor, where staff did not find it |
+| 120 | Photos in a gallery open large, one after another. Without scripts they open as plain pictures | Visitors could only see small pictures |
+| 121 | The window for choosing a place also has satellite pictures (Esri World Imagery) and Google Street View. Neither needs a paid key. Both are for staff only | Staff can find the right roof from above. Street View has gaps in Uganda, so the window says what an empty picture means |

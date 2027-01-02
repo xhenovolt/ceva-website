@@ -16,7 +16,7 @@ This guide is for everyone who looks after the website. You do not need to know 
 - [Publish, schedule, take off and bring back](#publish-schedule-take-off-and-bring-back)
 - [Read messages](#read-messages)
 - [Forms](#forms)
-- [Announcement](#announcement)
+- [Campaign](#campaign)
 - [Menus](#menus)
 - [Colours, fonts, logo and icon](#colours-fonts-logo-and-icon)
 - [Site settings](#site-settings)
@@ -28,7 +28,7 @@ This guide is for everyone who looks after the website. You do not need to know 
 ## Five things to know first
 
 1. **Visitors do not see a draft.** Pages, news and pictures on pages save by themselves while you work. Visitors see the change only after someone presses **Publish**.
-2. **Some changes show without Publish.** These are the announcement, site settings, donation details, and the description, caption and consent of a photo. Check them before you save.
+2. **Some changes show without Publish.** These are the campaign, site settings, donation details, and the description, caption and consent of a photo. Check them before you save.
 3. **You can go back.** Older copies are kept under **Settings and history** or **Published before**. Things you remove go to the **Trash** first.
 4. **Every photo needs two things:** a description and a decision about consent. Until it has both, visitors cannot see it.
 5. **Write only what is true.** Do not guess numbers, dates, names or results.
@@ -52,7 +52,7 @@ The menu is on the left. On a phone, press the menu button at the top left. **Vi
 |---|---|
 | Viewer | Look at pages, lists, photos and visitor numbers. Change nothing. |
 | Author | Also write drafts, change pictures in drafts and upload photos. |
-| Editor | Also publish, delete, confirm consent, read messages, and change forms, menus and the announcement. |
+| Editor | Also publish, delete, confirm consent, read messages, and change forms, menus and the campaign. |
 | Admin | Also change colours, the logo, site settings and old addresses, see the activity log, and download or erase messages. |
 | Super Admin | Also manage staff and donation details. |
 
@@ -287,9 +287,17 @@ Choose **Forms** to change the questions people answer, the button and the thank
 
 To show a new form, add the block called **Form** to a page, choose the form, and publish the page. **Close** stops a form from taking messages and keeps the ones you have.
 
-## Announcement
+## Campaign
 
-**Announcement** is one short message across the top of every page, for an event, a closure or an urgent appeal. Write it, tick **Show the announcement**, and press **Save announcement**. It shows at once, unless you give a start time. Give it an end time so that it goes away by itself.
+**Campaign** is an appeal, an event or other news that every visitor should see. It can be a pop-up when someone opens the website, a bar at the top of every page, or both.
+
+1. Write the message. Under **More about it**, say who it helps and what the money pays for.
+2. Add a picture if you have a good one. Only pictures with a description and a decision about consent are shown.
+3. Under **Money**, write the target and the currency. If you also write what was raised so far, visitors see how far it is. The website cannot count gifts, so update this number yourself, and only with money that CEVA really received.
+4. Choose how often the same person sees the pop-up.
+5. Tick **Show the campaign** and press **Save campaign**. It shows at once, unless you give a start time. Give it an end time so that it goes away by itself.
+
+Visitors can always close the pop-up, and it does not open on the Donate page. When you change the message or the target, everyone sees it once more.
 
 ## Menus
 

@@ -143,7 +143,7 @@ export const Gallery = {
     const pictures = items.filter((item) => hasVisual(item) || puck?.isEditing).map((item, i) => (
             <figure key={i} className={over ? `b-figure-over${item.caption ? over.className : ""}` : "b-can-grow"} style={over?.style}>
               <Visual of={item} title={item.caption} ratio="4x3" puck={puck} sizes="(min-width: 48rem) 24rem, 80vw" />
-              {item.picture && !item.video && !videoSource(item.videoUrl) && !puck?.isEditing && <a className="b-big" data-big href={mediaUrl(item.picture.id, { w: 1920, v: item.picture.v })} data-alt={item.picture.alt} data-caption={item.caption || undefined} aria-label={`See it large: ${item.picture.alt || item.caption || "picture"}`} />}
+              {item.picture && !item.video && !videoSource(item.videoUrl) && !puck?.isEditing && <a className="b-big" data-big href={mediaUrl(item.picture.id, { w: 1920, v: item.picture.v })} data-alt={item.picture.alt} data-w={item.picture.width || 4} data-h={item.picture.height || 3} data-linked={item.picture.linked || undefined} data-caption={item.caption || undefined} aria-label={`See it large: ${item.picture.alt || item.caption || "picture"}`} />}
               {item.caption && (box ? <figcaption {...box}><span className="b-over-text" data-words>{item.caption}</span></figcaption> : <figcaption>{item.caption}</figcaption>)}
             </figure>
     ));

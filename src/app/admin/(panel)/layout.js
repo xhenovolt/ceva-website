@@ -27,7 +27,7 @@ const GROUPS = [
     { href: "/admin/theme", label: "Theme", icon: "theme", needs: "theme.manage" },
     { href: "/admin/brand", label: "Logo and icon", icon: "brand", needs: "theme.manage" },
     { href: "/admin/menus", label: "Menus", icon: "menus", needs: "menu.manage" },
-    { href: "/admin/announcement", label: "Announcement", icon: "announcement", needs: "content.publish" },
+    { href: "/admin/announcement", label: "Campaign", icon: "announcement", needs: "content.publish" },
   ] },
   { title: "Manage", links: [
     { href: "/admin/donations", label: "Donations", icon: "donations", needs: "donation.manage" },

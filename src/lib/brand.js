@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { safeHref } from "./blocks/fields";
+import { AGAIN, CURRENCIES, PLACES } from "./campaign";
 
 const picture = z.object({ id: z.string().min(1).max(60) }).nullable().default(null);
 
@@ -13,6 +14,9 @@ const when = z.union([
 
 export const TONES = { accent: "Highlight", primary: "Main colour", donate: "Donate colour" };
 
+/** An amount as people type it: 5,000,000 or 5 000 000. Empty means unknown. */
+const amount = z.string().trim().default("").transform((v) => v.replace(/[,\s]/g, "")).refine((v) => /^\d{0,13}$/.test(v), "Write amounts as whole numbers, such as 5,000,000.").transform((v) => (v ? Number(v) : null));
+
 /** What the announcement form sends. */
 export const announcementForm = z.object({
   on: z.literal("on").optional().transform(Boolean),
@@ -22,11 +26,20 @@ export const announcementForm = z.object({
   tone: z.enum(Object.keys(TONES)),
   from: when,
   until: when,
+  where: z.enum(Object.keys(PLACES)).default("both"),
+  again: z.enum(Object.keys(AGAIN)).default("visit"),
+  details: z.string().trim().max(600, "Keep the explanation under 600 characters.").default(""),
+  picture: z.string().max(60).default(""),
+  target: amount,
+  raised: amount,
+  currency: z.enum(Object.keys(CURRENCIES)).default("UGX"),
 }).superRefine((a, ctx) => {
   const say = (path, message) => ctx.addIssue({ code: "custom", path: [path], message });
   if (a.on && !a.text) say("text", "Write the announcement first.");
   if (a.link && !safeHref(a.link)) say("link", "That link does not look right. Start it with https:// or /");
   if (Boolean(a.link) !== Boolean(a.linkLabel)) say("link", "A link needs both its words and its address.");
+  if (a.target === 0) say("target", "The target must be more than zero. Leave it empty if there is none.");
+  if (a.raised !== null && !a.target) say("target", "Write the target too, so that the amount raised makes sense.");
   if (a.from && a.until && a.from >= a.until) say("until", "The end must be after the start.");
 });
 

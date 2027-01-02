@@ -113,3 +113,28 @@ html:has(> body > .s-header) { background: var(--c-background); color-scheme: va
 .s-cookies-again { min-height: 2.75rem; margin-left: 0.75rem; text-decoration: underline; text-underline-offset: 0.18em; cursor: pointer; }
 @media (max-width: 47.99rem) { .s-cookies { inset: auto 0.5rem 0.5rem; padding: 1rem; font-size: 0.95rem; } .s-cookies div { flex: 1; } .s-cookies button { flex: 1; } }
 @media print { .s-cookies { display: none; } }
+
+/* A campaign that opens by itself. */
+.s-note-sums { white-space: normal; font-weight: 400; }
+.s-campaign { width: min(34rem, calc(100vw - 2rem)); max-height: min(44rem, calc(100dvh - 2rem)); margin: auto; padding: 0; overflow-y: auto; border: 0; border-radius: var(--radius); background: var(--c-background); color: var(--c-foreground); box-shadow: 0 24px 70px rgb(0 0 0 / 0.4); font: 400 1.05rem/1.6 var(--f-body); overflow-wrap: anywhere; }
+.s-campaign::backdrop { background: rgb(0 0 0 / 0.55); }
+.s-campaign > div { position: relative; }
+.s-campaign-close { position: absolute; z-index: 1; top: 0.75rem; right: 0.75rem; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--c-background); color: var(--c-foreground); border: 2px solid currentColor; font: 700 1.5rem/1 var(--f-body); cursor: pointer; }
+.s-campaign img.s-campaign-picture { display: block; width: 100%; height: auto; max-height: 18rem; object-fit: cover; }
+.s-campaign-words { display: grid; gap: 1rem; padding: 1.5rem; }
+.s-campaign h2 { font: 700 1.6rem/1.25 var(--f-heading); }
+.s-campaign-words:first-of-type:not(img ~ *) h2 { padding-right: 3rem; }
+.s-campaign-details { white-space: pre-line; }
+.s-campaign-sums { display: grid; gap: 0.4rem; }
+.s-campaign-sums strong { font-size: 1.4rem; }
+.s-campaign progress { width: 100%; height: 0.9rem; appearance: none; border: 0; border-radius: 1rem; overflow: hidden; background: color-mix(in srgb, currentColor 18%, transparent); }
+.s-campaign progress::-webkit-progress-bar { background: transparent; }
+.s-campaign progress::-webkit-progress-value { background: var(--c-donate); border-radius: 1rem; }
+.s-campaign progress::-moz-progress-bar { background: var(--c-donate); border-radius: 1rem; }
+.s-campaign-links { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.s-campaign-links:empty { display: none; }
+.s-campaign :focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.s-campaign .b-button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.6rem 1.35rem; border: 2px solid transparent; border-radius: var(--button-radius); font-weight: 700; text-decoration: none; }
+.s-campaign .b-button-donate { background: var(--button-donate); color: var(--button-donate-text); border-color: var(--button-donate-line); }
+.s-campaign .b-button-quiet { border-color: currentColor; }
+@media (prefers-reduced-motion: no-preference) { .s-campaign[open] { animation: s-campaign-in 0.25s ease-out; } @keyframes s-campaign-in { from { opacity: 0; transform: translateY(1rem); } } }

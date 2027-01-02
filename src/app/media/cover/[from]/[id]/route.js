@@ -1,4 +1,7 @@
 import sharp from "sharp";
+import { createRecent } from "@/lib/media/recent";
+
+const recent = createRecent(12 * 1024 * 1024);
 
 /** Tries twice. A site that does not answer is an error, which is not the same as a still that does not exist. */
 async function ask(url, tries = 2) {
@@ -20,12 +23,14 @@ const fromOembed = (address) => async (id) => {
   return still && still.protocol === "https:" && /\.(vimeocdn\.com|tiktokcdn(-\w+)?\.com|ibyteimg\.com)$/.test(still.hostname) ? ask(still) : null;
 };
 
-/** Where each cover comes from. The id is checked first, so nothing else can be asked for. */
+/** Where each cover comes from. YouTube has a small still as well, for when the large one is missing or too slow. The id is checked first, so nothing else can be asked for. */
 const COVERS = {
-  youtube: [/^[\w-]{11}$/, async (id) => (await ask(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`)) ?? ask(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)],
+  youtube: [/^[\w-]{11}$/, async (id) => (await ask(`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, 1).catch(() => null)) ?? ask(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`)],
   vimeo: [/^\d{1,15}$/, fromOembed((id) => `https://vimeo.com/api/oembed.json?width=1280&url=https://vimeo.com/${id}`)],
   tiktok: [/^\d{8,25}$/, fromOembed((id) => `https://www.tiktok.com/oembed?url=https://www.tiktok.com/@_/video/${id}`)],
 };
+
+const NONE = "no such still";
 
 /** A still of a video elsewhere. Visitors get it from us, so YouTube and TikTok do not hear of them before they press play. */
 export async function GET(request, { params }) {
@@ -35,13 +40,16 @@ export async function GET(request, { params }) {
   if (!shape?.test(id)) return missing(86400);
   const width = new URL(request.url).searchParams.get("w") === "640" ? 640 : 1280;
   try {
-    const found = await find(id);
-    if (!found) return missing(600);
-    // Older YouTube stills have black bars, which trimming takes off.
-    const picture = sharp(found, { limitInputPixels: 20_000_000 });
-    const body = await (from === "youtube" ? picture.trim({ background: "#000000", threshold: 18 }) : picture).resize({ width, height: 1280, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
+    const body = await recent([from, id, width].join("|"), async () => {
+      const found = await find(id);
+      if (!found) throw new Error(NONE);
+      // Older YouTube stills have black bars, which trimming takes off.
+      const picture = sharp(found, { limitInputPixels: 20_000_000 });
+      return (from === "youtube" ? picture.trim({ background: "#000000", threshold: 18 }) : picture).resize({ width, height: 1280, fit: "inside", withoutEnlargement: true }).webp({ quality: 76 }).toBuffer();
+    });
     return new Response(body, { headers: { "Content-Type": "image/webp", "Content-Length": String(body.length), "X-Content-Type-Options": "nosniff", "Cache-Control": "public, max-age=86400, s-maxage=604800" } });
-  } catch {
+  } catch (error) {
+    if (error.message === NONE) return missing(600);
     // Not remembered, so the next visitor gets the still as soon as the other site answers again.
     return new Response("Not available now", { status: 503, headers: { "Cache-Control": "no-store" } });
   }

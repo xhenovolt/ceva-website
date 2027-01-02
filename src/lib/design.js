@@ -162,12 +162,15 @@ export async function getBrand() {
 
 export async function getAnnouncement() {
   "use cache";
-  cacheTag("announcement");
+  cacheTag("announcement", "media");
   const saved = (await prisma.setting.findUnique({ where: { key: "announcement" } }))?.value;
   const { show, changes } = announcementNow(saved);
   // Look again soon only while it is waiting to start or end.
   cacheLife(changes ? "minutes" : "days");
-  return show ? { text: saved.text, linkLabel: saved.linkLabel, link: saved.link, tone: saved.tone } : null;
+  if (!show) return null;
+  const { on: _on, from: _from, until: _until, picture, where = "both", again = "visit", currency = "UGX", ...rest } = saved;
+  const files = picture ? await loadMedia([picture], { publicOnly: true }) : new Map();
+  return { ...rest, where, again, currency, picture: files.get(picture) ?? null };
 }
 
 /** The menus, and the contact details in the footer. */
@@ -186,6 +189,7 @@ export async function getSiteFrame() {
     menu: resolveMenus({ header: menu("header"), footer: menu("footer") }, pages, redirects),
     settings: siteSettingsSchema.safeParse(saved?.value ?? {}).data ?? {},
     privacy: pages.some((page) => page.path === "/privacy"),
+    donate: pages.some((page) => page.path === "/donate"),
   };
 }
 

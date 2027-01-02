@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const PAGES = ["/", "/about", "/what-we-do", "/what-we-do/advocacy", "/get-started", "/donate", "/contact", "/testimonials", "/events", "/news", "/admin/login"];
+const PAGES = ["/", "/about", "/what-we-do", "/what-we-do/advocacy", "/get-started", "/donate", "/gallery", "/contact", "/testimonials", "/events", "/news", "/admin/login"];
 const RULES = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
 
 test.describe.configure({ mode: "parallel" });
@@ -15,7 +15,7 @@ for (const width of [360, 768, 1440]) {
       page.on("pageerror", (error) => errors.push(error.message));
       page.on("console", (message) => {
         const from = message.location().url;
-        // YouTube turns away repeated test visits. What another company's server answers says nothing about our page.
+        // What another company's server answers says nothing about our page.
         const theirs = message.text().startsWith("Failed to load resource") && /^https:/.test(from);
         if (message.type() === "error" && !theirs) errors.push(`${message.text()} ${from}`);
       });
@@ -131,4 +131,20 @@ test("no video starts by itself for people who asked for less movement", async (
   await page.goto("/");
   await page.waitForTimeout(1500);
   await expect(page.locator("iframe")).toHaveCount(0);
+});
+
+test("a campaign opens by itself, can be closed, and stays closed for the visit", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 360, height: 740 }, storageState: { cookies: [], origins: [] } });
+  const page = await context.newPage();
+  await page.goto("/contact", { waitUntil: "domcontentloaded" });
+  test.skip(!(await page.locator("dialog.s-campaign").count()), "No campaign has a pop-up now");
+  const open = page.locator("dialog.s-campaign[open]");
+  await expect(open).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).include("dialog.s-campaign").withTags(RULES).disableRules(["color-contrast"]).analyze();
+  expect(violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(open).toHaveCount(0);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(2500);
+  await expect(open).toHaveCount(0);
 });
